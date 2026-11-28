@@ -11,13 +11,23 @@ happened in other modules only through their events.
 
 ## Requirements
 
-### CHR-001 The character has up to six stats
+### CHR-001 The character has up to six stats, from one shared fixed list
 - **Status:** accepted
 - **Acceptance:**
   1. The character has at least one and at most six stats.
   2. A stat is archived, never deleted, because past points reference it (ADR 0009).
-- **Open:** the final set. The candidates are finance, physical strength, mind power and community
-  (context §5.2); craft was proposed in the brainstorm.
+  3. The stats are one shared fixed list: a core enum file in `api/src/enums/` (ADR 0011 rule 5)
+     that the habits module (HAB-004) and the character module both use, without either importing
+     the other's files. Validation refuses any stat that is not in the list.
+- **Open:**
+  - The final set. The candidates are finance, physical strength, mind power and community
+    (context §5.2); craft was proposed in the brainstorm. The owner's synthetic examples on
+    2026-11-28 also named social, physique and mental.
+  - What archiving a stat means now that the stats are an enum: the value stays in the list,
+    marked retired, so past points still resolve?
+- **History:** 2026-11-28: the stats became one shared fixed list (a core enum) that habits and
+  character both use, because habits must name the stats they feed and the owner said the stats
+  will not change out of nowhere (habits spec decision H1). AC3 and the second Open item added.
 
 ### CHR-002 Points reach stats through events, with weights per habit
 - **Status:** accepted
@@ -65,3 +75,14 @@ happened in other modules only through their events.
     it relates to the skill tree (#30).
   - Who sets goals: the owner in the browser, Hermes through MCP, or both.
   - Is there one mission at a time, and what happens when it ends?
+
+### CHR-007 The character page shows a heatmap per stat
+- **Status:** accepted
+- **Acceptance:**
+  1. The character page shows a GitHub-style heatmap for each active stat, showing how much the
+     stat was developed each day (context §5.2).
+  2. The heatmaps are drawn in the frontend from the points already stored; no heatmap data is
+     stored.
+  3. A day with no points shows as empty, not as an error.
+- **Open:** what a cell's shade reflects (the day's points, or the share of a daily maximum), and how
+  far back a heatmap goes.
