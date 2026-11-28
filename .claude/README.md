@@ -15,6 +15,7 @@ Translated from the Copilot structure of the *AI Agent Engineering Workshop* (`.
 | `.github/agents/feature-builder.agent.md` | `agents/feature-builder.md` + `skills/build-feature` | `tools: Agent(...)` works when run as main agent; the skill runs the same loop from any session |
 | *(new)* | `agents/issue-manager.md` + `skills/github-issues`, `skills/ticket` | The only agent that writes to GitHub Issues |
 | *(new)* | `agents/spec-writer.md` | Owns `docs/specs/`: the living module specs (ADR 0015) |
+| *(new)* | `skills/feature-breakdown` | Feature → epic + tasks: the owner's questions, spec PR, tasks citing IDs, blocked-by links, roadmap |
 | *(new)* | `agents/factory-steward.md` + `skills/retro` | The learning loop (ADR 0014): Lessons → `factory:lesson` issues → fix PRs |
 | `github-issues-readonly` / `github-repos-readonly` MCP | `gh` CLI + `hooks/bash-guard.mjs gh-readonly` | Read-only enforced per agent in frontmatter `hooks:` |
 | `.github/skills/adr` | `skills/adr` | |

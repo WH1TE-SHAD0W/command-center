@@ -23,6 +23,11 @@ conflicts with your own default workflow, **this file wins**.
   "Q1. Column type for `servings`: a) integer, b) text such as '2–3'. I recommend a."
 - Never change `context.md`, an ADR's decision, or `wrangler.jsonc` bindings or IDs, unless the
   issue explicitly asks.
+- Record every owner decision or convention where every lane reads it: a spec PR, the issue, or a
+  repository file. Never keep one only in an agent's local memory, which the Hermes workers and CI
+  never see (#101).
+- Features are epics and tasks are issues, and every issue belongs to an epic. Breaking a feature
+  down follows `.claude/skills/feature-breakdown/SKILL.md`.
 
 ## 2. One issue → one branch → one PR → the owner merges
 
