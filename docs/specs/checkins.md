@@ -1,0 +1,113 @@
+# Spec: checkins
+
+- **Module:** `checkins` · **Prefix:** `CHK` · **Epic:** #57
+- **Intent:** context.md §5 (#1), §5.2 (the day), §5.3, §6 · **ADRs:** 0003, 0007, 0009, 0010, 0011, 0013
+
+## Purpose
+Stores the nightly check-in Hermes holds with the owner at 23:30, one per day. The answers are a
+format-neutral list of questions and answers, because the check-in format is still open (context
+§8). Input comes from Hermes only, and Hermes gets only an acknowledgement back: it never reads
+check-ins. The browser is read-only. Habit ticks travel on in an event for the habits module (#5),
+and Hermes also reports the nightly check-in as a job (`jobs.md`). Check-ins are the most
+sensitive data in the app.
+
+## Requirements
+
+### CHK-001 A check-in is stored once per day, as a format-neutral list of answers
+- **Status:** accepted
+- **Delivered by:** #69
+- **Acceptance:**
+  1. A check-in has an id, a unique `external_id`, a unique `day` (`YYYY-MM-DD`), answers (JSON
+     `[{ question, answer }]`), optional habit ticks (JSON), `submitted_at` and `created_at`.
+  2. Nothing is deleted (ADR 0009).
+  3. The migration is generated into `api/migrations/` (ADR 0013), and a check-in with synthetic
+     questions and answers round-trips through the local D1 unchanged.
+- **Open:**
+  - The table name (`checkins_checkins` or `checkins_entries`).
+  - The id type (kitchen chose a text UUID).
+  - The tick shape, for example `[{ habit_id, value? }]`, where `value` is for counted habits.
+    Habits are not defined yet (#5), and links between modules are ids only until M13 is settled.
+  - Whether `answer` is text only, or text, number or yes/no.
+  - Whether check-ins get `archived_at` (ADR 0009 archives owner records, but check-ins are never
+    edited).
+
+### CHK-002 Hermes submits a check-in in one call, and a second one for the same day is refused
+- **Status:** accepted
+- **Delivered by:** #70
+- **Acceptance:**
+  1. The input is validated server-side: an `external_id`, a non-empty list of
+     `{ question, answer }`, optional habit ticks and an optional `day`.
+  2. A second check-in for a day that already has one is refused with a duplicate error carrying
+     the existing check-in's id and day.
+  3. A retry with the same `external_id` stores nothing and returns the original acknowledgement
+     with `duplicate: true`.
+  4. Answers are never logged and never echoed in an error.
+- **Open:** the limits: the maximum number of answers and the maximum length of each.
+
+### CHK-003 The API works out the check-in's day, and Hermes may backfill
+- **Status:** accepted
+- **Delivered by:** #70
+- **Acceptance:**
+  1. Without `day`, the day comes from the submission time through the day boundary (PLT-014): a
+     check-in at 01:30 Dublin time counts for the previous day.
+  2. With `day`, the check-in is a backfill for that day. A future day is refused.
+
+### CHK-004 A submitted check-in emits an event with the habit ticks, never the answers
+- **Status:** accepted
+- **Delivered by:** #70
+- **Acceptance:**
+  1. On success the service dispatches `checkin.submitted` (PLT-013) with the check-in's id, day,
+     `submitted_at` and habit ticks, and not the answers.
+  2. With no listener registered, the submission still succeeds.
+- **Open:**
+  - The event name (`checkin.submitted` proposed) and its exact payload.
+  - Whether a retry with the same `external_id` dispatches the event again (CHR-002 already asks
+    listeners not to count a repeated event twice).
+
+### CHK-005 Hermes submits through one MCP tool and never reads check-ins back
+- **Status:** accepted
+- **Delivered by:** #71
+- **Acceptance:**
+  1. One tool submits a check-in, and `checkins` is listed in `modules.ts`. The tool only
+     validates and calls the check-ins service, with the same schema.
+  2. The response is the acknowledgement only: the check-in's id, its day and the duplicate flag.
+     It never returns answers.
+  3. No MCP tool reads check-ins back: `tools/list` holds no such tool for this module.
+  4. A second check-in for the same day returns error text Hermes can relay: the day, already
+     submitted.
+- **Open:** the tool name (`submit_checkin` proposed).
+
+### CHK-006 The owner reads check-ins through read-only HTTP routes
+- **Status:** accepted
+- **Delivered by:** #72
+- **Acceptance:**
+  1. Routes list check-ins by date range and get one by day. There is no create, update or
+     `DELETE` route, because input comes from Hermes only.
+  2. A malformed date or range gets `400`. A day without a check-in gets `404`.
+  3. Only the owner's Access JWT is accepted (PLT-002): without it, `401`, and a service token is
+     refused.
+  4. Responses carry `Cache-Control: private, no-store`.
+- **Open:**
+  - The paths, for example `GET /api/checkins?from=&to=` and `GET /api/checkins/:day`.
+  - The maximum range per request.
+
+### CHK-007 The check-in history page lists past check-ins
+- **Status:** accepted
+- **Delivered by:** #73 (on hold until UI design exists)
+- **Acceptance:**
+  1. The page lists check-ins newest first by day, and a single day opens with all its questions
+     and answers.
+  2. A day without a check-in shows an empty state, not an error.
+  3. Escaping only, never `{@html}`.
+- **Open:** design pending (ADR 0016, `theme.md`); these criteria may change with it.
+
+### CHK-008 The dashboard widget shows whether tonight's check-in is done
+- **Status:** accepted
+- **Delivered by:** #74 (on hold until UI design exists)
+- **Acceptance:**
+  1. The widget shows whether today's check-in (the owner's day, PLT-014) is submitted, and the
+     date of the latest one.
+  2. A failed fetch shows the shared error card (ADR 0011 rule 8).
+  3. Built from the shared component library only. No answer text is shown on the dashboard
+     unless the design decides otherwise.
+- **Open:** design pending (ADR 0016, `theme.md`).
