@@ -1,6 +1,6 @@
 # Spec: watchtower
 
-- **Module:** `watchtower` · **Prefix:** `WTC` · **Epic:** none yet (#2, to be superseded)
+- **Module:** `watchtower` · **Prefix:** `WTC` · **Epic:** #102 (supersedes #2)
 - **Intent:** context.md §4, §5 (#2), §8 Q7, Q8, Q13 · **ADRs:** 0003, 0004, 0009, 0011
 
 ## Purpose

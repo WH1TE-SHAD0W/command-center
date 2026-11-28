@@ -1,8 +1,10 @@
 # Data model (draft)
 
 > A sketch for the brainstorm. The real schema is whatever `api/src/schema/<module>.ts` (Drizzle)
-> says once written (ADR 0010). The `ideas`, `watchtower`, `jobs` and `checkins` sketches below
-> predate Drizzle and those modules' definitions; they will be redone.
+> says once written (ADR 0010). The `ideas`, `watchtower`, `jobs`, `checkins` and `habits` sketches
+> below predate Drizzle and those modules' specs. What each table must hold is now in
+> `docs/specs/` (IDA-001, WTC-001, JOB-002, CHK-001, HAB-003); where a sketch disagrees, the spec
+> wins.
 
 Rules for every module:
 - Nothing is deleted; owner records are archived (ADR 0009).

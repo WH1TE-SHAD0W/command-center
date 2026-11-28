@@ -1,6 +1,6 @@
 # Spec: habits
 
-- **Module:** `habits` · **Prefix:** `HAB` · **Epic:** #5
+- **Module:** `habits` · **Prefix:** `HAB` · **Epic:** #103 (supersedes #5)
 - **Intent:** context.md §5.2, §5.3 · **ADRs:** 0006, 0007, 0009, 0011, 0016
 
 ## Purpose
