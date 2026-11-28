@@ -18,17 +18,21 @@ On every command-center Kanban card. The card title is `#<issue> <role>: <issue 
 2. `cd "$HERMES_KANBAN_WORKSPACE"` and check `git branch --show-current` matches the branch in the
    body. Never switch branches.
 3. Read, in this order: `CLAUDE.md`, `context.md` (CLAUDE.md imports it with `@context.md`),
-   `.claude/rules/*.md`, and your persona `.claude/agents/<role>.md` (pr role:
+   `.claude/rules/*.md`, the module's spec in `docs/specs/` (the requirements the issue cites are
+   what you build; ADR 0015), and your persona `.claude/agents/<role>.md` (pr role:
    `.claude/agents/pr-manager.md`). The personas mention Claude Code tools (Agent, Skill); ignore
    those tool names, the rules still apply. A `.claude/skills/<name>/SKILL.md` they point to is a
    file you read.
-4. List the acceptance criteria as numbered items. If any is ambiguous, or the issue is too big for
-   one slice, `kanban_block(kind="needs_input", reason="<the question>")` and stop.
+4. List the cited requirements and their acceptance items. Tests name the requirement ID
+   (`KIT-005 AC2: …`), and the implementation sets its Status to `implemented`. If a requirement is
+   not `accepted`, has an **Open:** line, is ambiguous, or the issue is too big for one slice, `kanban_block(kind="needs_input", reason="<the question>")` and stop.
 5. Do your section below. Commit only your own files with Conventional Commits ending
    `Refs #<issue>`. Never push (except the pr role), never `wrangler deploy`, never apply remote D1
    migrations, never edit an applied migration, never change `wrangler.jsonc` bindings.
 6. Finish as your section says. Put the facts in the summary: files changed, commands run, the
-   exact test summary line. Never claim something passed without running it.
+   exact test summary line. Never claim something passed without running it. End the summary with
+   `Lessons: <what the factory should learn, or none>` (ADR 0014): retries, unclear rules, tool
+   friction. No personal data.
 
 ## developer
 Implement the criteria in `api/src/`, `api/migrations/`, `web/src/`, `web/worker/` only, following
@@ -44,7 +48,8 @@ line. If tests fail because of the code, commit the tests and
 with `kanban_request_review(reviewer="reviewer", summary="<tests added; summary line>")`.
 
 ## documenter
-Update `docs/` only, following `.claude/agents/documenter.md`. For a decision worth recording, write
+Update `docs/` and the root `README.md`, following `.claude/agents/documenter.md`, including its
+public docs table (README capability list, guide page, quick start, roadmap; FAC-005). For a decision worth recording, write
 an ADR with `.claude/skills/adr/SKILL.md`; otherwise state "no ADR needed: <reason>". Finish with
 `kanban_request_review(reviewer="reviewer", summary="<docs changed; ADR path or reason>")`.
 
@@ -62,8 +67,8 @@ Never edit files.
 Follow `.claude/agents/pr-manager.md` and `.claude/skills/git-pr-summary/`.
 1. `git -c credential.helper='!gh auth git-credential' push -u origin HEAD` (never force).
 2. `gh pr create --repo <Repository> --base main --head <branch>` with a body that has
-   `Closes #<issue>`, the tester's summary line and the reviewer's recommendations from the parent
-   results.
+   `Closes #<issue>`, the tester's summary line, the reviewer's recommendations from the parent
+   results, and a `## Lessons` section collecting every card's `Lessons:` line (or "none").
 3. `gh issue edit <issue> --repo <Repository> --add-label status:in-review --remove-label status:in-progress`.
 4. `kanban_complete(summary="<PR URL>", metadata={"published_pr": "<PR URL>"})`. The card only
    completes once the PR's required checks pass; if completion is refused, read

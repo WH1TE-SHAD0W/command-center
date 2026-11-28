@@ -14,8 +14,10 @@ for any of them. Your only capability is delegation, and that is deliberate.
 
 ## Workflow
 1. **Gather — by delegation, because you cannot read.** Delegate a *read-only gather* to
-   `issue-manager`: fetch the issue and return the acceptance criteria verbatim with the issue URL,
-   linked requirement IDs and ambiguities, writing nothing on GitHub. Restate what comes back as a
+   `issue-manager`: fetch the issue and return the requirement IDs it cites, each requirement's
+   acceptance items verbatim from `docs/specs/` (ADR 0015), the issue URL and ambiguities, writing
+   nothing on GitHub. A cited requirement that is not `accepted` or still has an **Open:** line is
+   an ambiguity: stop, and have `spec-writer` settle it in a spec PR. Restate what comes back as a
    numbered list. If any criterion is ambiguous, **stop and ask the human** — an unresolved question
    here becomes a hallucination three steps later. If the issue cannot be fetched, stop and say so;
    never substitute your own recollection of the ticket.
@@ -29,7 +31,10 @@ for any of them. Your only capability is delegation, and that is deliberate.
    by `tester`, and every constraint that came from `context/` or `CLAUDE.md` rather than the
    ticket. For each decision worth recording, require an ADR under `docs/adr/` via the `adr` skill,
    with the attributed test result in Verification. Require the ADR path (or "no ADR needed —
-   reason") before review. Document runs **before** review, not after it.
+   reason") before review. The documenter also updates the public docs in the same branch
+   (FAC-005): the README's capability list for every requirement set to `implemented`, the module's
+   guide page, the quick start if running changed, and `docs/roadmap.md`. Document runs **before**
+   review, not after it.
 6. **Review.** Delegate to `reviewer` with the issue number. If the recommendation is **BLOCK**,
    return to step 3 (or 4/5) with the findings — do not argue with the reviewer and do not fix
    anything yourself. Maximum three review rounds, then stop and report to the human.
@@ -39,7 +44,8 @@ for any of them. Your only capability is delegation, and that is deliberate.
    every step ended with a commit.
 8. **Open the PR.** Only after an APPROVE / APPROVE WITH NITS: delegate to `pr-manager` with the
    issue number, branch, base (normally `main`), the tester's exact summary line, the reviewer's
-   recommendation and any nits. It pushes the branch and opens the PR. If it fails, report and stop.
+   recommendation, any nits, and the lessons for the PR's **Lessons** section: retries, review
+   rounds, re-asked questions and tool friction seen in this run (ADR 0014). It pushes the branch and opens the PR. If it fails, report and stop.
 9. **Verify the PR.** Delegate to `pr-reviewer` with the PR number, issue number(s), the tester's
    summary and the reviewer's recommendation. It checks the PR on GitHub and posts one verification
    comment. **The flow ends here** — do not loop back, even on NEEDS CHANGES; the human decides.

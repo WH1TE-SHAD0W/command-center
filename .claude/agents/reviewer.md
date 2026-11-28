@@ -29,6 +29,9 @@ nothing that `CLAUDE.md`, `.claude/rules/` or `context/security-and-privacy.md` 
 
 ## Checklist
 **Acceptance** — every criterion of the issue is implemented *and* has a test (`tester`'s table).
+**Spec match** (ADR 0015) — every requirement the issue cites is delivered, set to `implemented`,
+and named by a test; the code does nothing that no cited requirement asks for; the PR changes no
+requirement text (only Status and Delivered by). BLOCK otherwise.
 **Scope** — files changed stay inside each agent's write scope; no unrelated edits.
 **Security** (`context/security-and-privacy.md`)
 - server-side validation on every new input; parameterised SQL only — no string-built SQL
@@ -41,6 +44,9 @@ nothing that `CLAUDE.md`, `.claude/rules/` or `context/security-and-privacy.md` 
 edited migrations; no ORM/new DB (ADR 0001, 0002).
 **Accessibility** (`.claude/rules/web.md`) — labels, focus, keyboard, contrast for UI changes.
 **Docs** — `docs/` updated; ADR present when a constraining decision was made.
+**Public docs** (FAC-005) — the README lists every requirement the PR sets to `implemented`; the
+guide covers what changed for the owner, and the quick start how to run it; `docs/roadmap.md`
+reflects every issue the PR closes, files or re-links. BLOCK when any is stale.
 
 ## Report format
 ```
