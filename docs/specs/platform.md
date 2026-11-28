@@ -1,11 +1,12 @@
 # Spec: platform
 
-- **Module:** the shared foundation (no module of its own) · **Prefix:** `PLT` · **Epic:** none (#9–#15, #36, #40, #42)
-- **Intent:** context.md §3, §4, §6 · **ADRs:** 0001, 0002, 0003, 0005, 0007, 0011, 0013
+- **Module:** the shared foundation (no module of its own) · **Prefix:** `PLT` · **Epic:** #56 from PLT-013 on; none before it (#9–#15, #36, #40, #42)
+- **Intent:** context.md §3, §4, §5.2 (the day), §6 · **ADRs:** 0001, 0002, 0003, 0005, 0007, 0011, 0013
 
 ## Purpose
-The two workers, the Access check, the MCP server with OAuth, the module registry and the data
-layer that every module builds on. Nothing here belongs to a single module.
+The two workers, the Access check, the MCP server with OAuth, the module registry, the data
+layer, events between modules, the owner's day and scheduled work, which every module builds on.
+Nothing here belongs to a single module.
 
 ## Requirements
 
@@ -116,3 +117,52 @@ layer that every module builds on. Nothing here belongs to a single module.
   1. `/mcp`, `/token`, `/register`, `/.well-known/oauth-*`, `/authorize` and `/uploads/*` go over
      the binding with method, headers and body unchanged, and the API's response comes back as is.
   2. Every other path is handled by Astro.
+
+### PLT-013 Modules react to each other through typed synchronous events
+- **Status:** accepted
+- **Delivered by:** #58
+- **Acceptance:**
+  1. `api/src/events/` defines each event as a typed name plus a zod payload schema. Dispatching
+     an unknown event, or a payload of the wrong shape, fails to typecheck, and an invalid payload
+     is refused at runtime.
+  2. A module registers its listeners from `api/src/listeners/<module>.ts`. Listeners exist only
+     for modules listed in `modules.ts` (ADR 0011 rule 2).
+  3. Dispatch is synchronous, in the same request: the emitting service awaits every listener, in
+     registration order.
+  4. A listener imports only `events/` and its own module's services, and the architecture check
+     (PLT-005) still passes.
+- **Open:**
+  - What happens when a listener throws: the error propagates and the emitting action fails, or
+    it is isolated and recorded while the action succeeds. D1 has no interactive transactions, so
+    a failure does not roll back what the emitter already wrote.
+  - The registration shape: how a module in `modules.ts` lists its listeners.
+
+### PLT-014 The owner's day ends at 03:00 Europe/Dublin
+- **Status:** accepted
+- **Delivered by:** #68
+- **Acceptance:**
+  1. A pure function returns the owner's day (`YYYY-MM-DD`) for an instant. Before 03:00
+     Europe/Dublin it is the previous calendar day: 01:30 on 2026-03-11 is day 2026-03-10.
+  2. It is correct across both daylight-saving changes (the last Sunday of March and of October),
+     at 02:59 and 03:00 on those days, and at midnight.
+  3. It lives in a core file that any module may import, and the architecture check (PLT-005)
+     allows the import.
+- **Open:**
+  - Where the file lives, for example `api/src/time/day.ts`. ADR 0011's list of shared core files
+    (`app.ts`, `routes.ts`, `events/`, `enums/`) does not cover it, so the list, and maybe the ADR,
+    needs to grow.
+  - Whether the cutoff hour and the timezone are constants or configuration.
+
+### PLT-015 Scheduled work runs from one `scheduled()` handler and the entries in `schedule.ts`
+- **Status:** accepted
+- **Acceptance:**
+  1. The API worker exports a `scheduled()` handler that runs the cron entries listed in
+     `api/src/schedule.ts` (ADR 0011). The watchtower's UptimeRobot sync (WTC-003) is the first
+     entry to need it.
+  2. An entry only calls a module's service (ADR 0011 rule 1), and entries exist only for modules
+     listed in `modules.ts` (rule 2).
+  3. A test invokes the handler with a synthetic event and shows that each listed entry runs.
+- **Open:**
+  - Adding `triggers.crons` to the API's `wrangler.jsonc` needs the owner's explicit OK.
+  - The cron expression or expressions, and how an entry picks the trigger it runs on.
+  - What happens to the other entries when one throws.

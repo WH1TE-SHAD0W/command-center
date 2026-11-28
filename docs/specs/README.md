@@ -9,11 +9,15 @@ requirement of its own.
 
 | Spec | Module | Prefix |
 |---|---|---|
-| [platform.md](platform.md) | the shared foundation: workers, auth, MCP, registry, data layer | `PLT` |
+| [platform.md](platform.md) | the shared foundation: workers, auth, MCP, registry, data layer, events, the day, schedule | `PLT` |
 | [kitchen.md](kitchen.md) | `kitchen` (epic #6) | `KIT` |
 | [factory.md](factory.md) | the software factory: how `.claude/` works, its agents, and its promises | `FAC` |
 | [character.md](character.md) | `character` (planned; #5, #30) | `CHR` |
 | [theme.md](theme.md) | the web interface's theme layer (#92) | `THM` |
+| [jobs.md](jobs.md) | `jobs` (epic #57) | `JOB` |
+| [checkins.md](checkins.md) | `checkins` (epic #57) | `CHK` |
+| [ideas.md](ideas.md) | `ideas` (epic #77) | `IDA` |
+| [watchtower.md](watchtower.md) | `watchtower` (no epic yet; #2) | `WTC` |
 
 A new module gets its spec, with its own prefix, in a spec PR before any of its issues start.
 
