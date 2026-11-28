@@ -13,6 +13,7 @@ requirement of its own.
 | [kitchen.md](kitchen.md) | `kitchen` (epic #6) | `KIT` |
 | [factory.md](factory.md) | the software factory: how `.claude/` works, its agents, and its promises | `FAC` |
 | [character.md](character.md) | `character` (planned; #5, #30) | `CHR` |
+| [habits.md](habits.md) | `habits` (epic #5) | `HAB` |
 | [theme.md](theme.md) | the web interface's theme layer (#92) | `THM` |
 | [jobs.md](jobs.md) | `jobs` (epic #57) | `JOB` |
 | [checkins.md](checkins.md) | `checkins` (epic #57) | `CHK` |
