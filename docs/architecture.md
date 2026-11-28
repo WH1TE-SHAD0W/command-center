@@ -148,8 +148,9 @@ export const routes = new Hono<AppEnv>()
 ## Ingest contract (LAN probe; the Hermes rows are superseded)
 
 > Since ADR 0007, Hermes writes through MCP tools, not these endpoints. The `job-runs`, `ideas` and
-> `checkins` rows become MCP tools when those modules are defined. Only `checks` (the LAN probe)
-> may stay an HTTP endpoint.
+> `checkins` rows are now MCP tools in the module specs (JOB-006, IDA-006, CHK-005), so those rows
+> will not be built. Only `checks` stays an HTTP endpoint, for a future LAN probe; the watchtower
+> starts without one (`docs/specs/watchtower.md`).
 
 | Endpoint | Sender | Body (JSON) |
 |---|---|---|
@@ -170,5 +171,6 @@ Rules: `content-type: application/json` only; size-capped; `external_id` makes a
 | `0 3 * * *` | Prune `checks` older than 30 days; mark a LAN target `stale` if no push for 15 min |
 
 Entries live in `api/src/schedule.ts`; the `scheduled()` handler dispatches them. Each entry calls
-a service function, the same as routes do. These examples belong to the watchtower module, which
-is not defined yet.
+a service function, the same as routes do. These examples predate the watchtower spec: the
+watchtower now starts with an UptimeRobot sync and stores no check data in D1 (WTC-003, WTC-004),
+and the handler itself is PLT-015 (#104). Nothing here is built yet.
