@@ -83,16 +83,24 @@ Write bodies to a temp file in the session scratchpad (or `$TMPDIR`), never inli
 
 ## Epics
 
-1. Create each child feature/chore issue (with `Part of epic: <epic title>` in Notes).
-2. Create the epic with a task list referencing the children:
+**Features are epics, tasks are issues** (owner, 2026-11-28). A feature is a page, a module and a
+fully working data flow. **Every issue belongs to an epic**: if none fits, make a new one
+(foundation work goes in #56, factory work in #100). Breaking down an original ticket makes a new
+epic, and the original is closed as superseded. The whole method, from the owner's questions to the
+roadmap, is the `feature-breakdown` skill.
+
+1. Create the epic first, with a task list referencing the children:
    ```markdown
-   ## Goal
-   <outcome, requirement IDs>
-   ## Issues
+   ### Goal
+   <outcome; the spec and its requirement IDs>
+   ### Issues
    - [ ] #12 Users table and migration
    - [ ] #13 Login and logout endpoints
+   ### Out of scope
+   ### Notes
    ```
-3. Edit each child's Notes to `Part of #<epic>`.
+2. Create each child task with `Part of #<epic>` in its Notes.
+3. Set a GitHub "blocked by" link for every **Depends on** line.
 4. Record the mapping in `context/backlog.md` (`E1 → #11`) only when asked.
 
 ## Bootstrap labels (run once, only when asked)

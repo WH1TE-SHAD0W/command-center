@@ -62,6 +62,7 @@ end are the factory's promises, at the level you would show a customer.
 | `/ticket` | drafts an issue from a one-line idea and files it after confirmation |
 | `/build-feature` | runs steps 2–7 for one issue through the agents |
 | `/retro` | runs step 8 for one roadmap wave |
+| `feature-breakdown` | turns a feature into an epic and its tasks: the owner's questions, a spec PR, then the tasks citing requirement IDs, blocked-by links and the roadmap |
 | `/git-commit`, `/git-pr-summary` | write the commit message and the PR body |
 | `adr` | writes an Architecture Decision Record |
 | `github-issues` | issue, label and status conventions |
