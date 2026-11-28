@@ -50,7 +50,7 @@ async function columns(table: string): Promise<Record<string, Omit<Column, "name
 describe("#17 kitchen schema and its first migration", () => {
   const db = createDb(env.DB);
 
-  it("AC4: the migrations apply to the local D1 and one synthetic recipe with ingredients round-trips", async () => {
+  it("KIT-003 AC4: the migrations apply to the local D1 and one synthetic recipe with ingredients round-trips", async () => {
     const recipe = syntheticRecipe("Roundtrip");
     const [created] = await db.insert(kitchenRecipes).values(recipe).returning();
 
@@ -78,7 +78,7 @@ describe("#17 kitchen schema and its first migration", () => {
     expect(raw).toEqual({ first: "test flour", tagCount: 2 });
   });
 
-  it("AC1: kitchen_recipes has every listed column, with servings, source URL and steps optional", async () => {
+  it("KIT-003 AC1: kitchen_recipes has every listed column, with servings, source URL and steps optional", async () => {
     expect(await columns("kitchen_recipes")).toEqual({
       id: { type: "TEXT", notnull: 1, pk: 1 },
       name: { type: "TEXT", notnull: 1, pk: 0 },
@@ -96,7 +96,7 @@ describe("#17 kitchen schema and its first migration", () => {
     });
   });
 
-  it("AC1: a minimal recipe gets a UUID, empty tags and ingredients, null optionals and timestamps", async () => {
+  it("KIT-003 AC1: a minimal recipe gets a UUID, empty tags and ingredients, null optionals and timestamps", async () => {
     const [created] = await db
       .insert(kitchenRecipes)
       .values({ name: "Synthetic Tea", nameNormalized: "synthetic tea", type: RecipeType.Drink })
@@ -115,7 +115,7 @@ describe("#17 kitchen schema and its first migration", () => {
     expect(created.createdAt.getTime()).toBe(created.updatedAt.getTime());
   });
 
-  it("AC1: updating a recipe moves updated_at forward and keeps created_at", async () => {
+  it("KIT-003 AC1: updating a recipe moves updated_at forward and keeps created_at", async () => {
     const [created] = await db.insert(kitchenRecipes).values(syntheticRecipe("Update")).returning();
     await new Promise((resolve) => setTimeout(resolve, 5));
 
@@ -129,7 +129,7 @@ describe("#17 kitchen schema and its first migration", () => {
     expect(updated.updatedAt.getTime()).toBeGreaterThan(created.updatedAt.getTime());
   });
 
-  it("AC1: a second original with the same normalised name is refused", async () => {
+  it("KIT-003 AC1: a second original with the same normalised name is refused", async () => {
     const recipe = syntheticRecipe("Unique");
     await db.insert(kitchenRecipes).values(recipe);
 
@@ -138,7 +138,7 @@ describe("#17 kitchen schema and its first migration", () => {
     ).toMatch(/UNIQUE constraint failed: kitchen_recipes\.name_normalized, kitchen_recipes\.variant/);
   });
 
-  it("AC1: a named variant of the same dish is allowed once", async () => {
+  it("KIT-003 AC1: a named variant of the same dish is allowed once", async () => {
     const recipe = syntheticRecipe("Variant");
     await db.insert(kitchenRecipes).values(recipe);
 
@@ -153,7 +153,7 @@ describe("#17 kitchen schema and its first migration", () => {
     ).toMatch(/UNIQUE constraint failed: kitchen_recipes\.name_normalized, kitchen_recipes\.variant/);
   });
 
-  it("AC1: an archived recipe does not block a new one with the same name and variant (#18)", async () => {
+  it("KIT-003 AC1: an archived recipe does not block a new one with the same name and variant (#18)", async () => {
     const recipe = syntheticRecipe("Rearchived");
     const [first] = await db.insert(kitchenRecipes).values(recipe).returning();
     await db
@@ -173,7 +173,7 @@ describe("#17 kitchen schema and its first migration", () => {
     ).toMatch(/UNIQUE constraint failed: kitchen_recipes\.name_normalized, kitchen_recipes\.variant/);
   });
 
-  it("AC2: kitchen_recipe_photos has id, recipe id, R2 key, archived_at and created_at", async () => {
+  it("KIT-004 AC2: kitchen_recipe_photos has id, recipe id, R2 key, archived_at and created_at", async () => {
     expect(await columns("kitchen_recipe_photos")).toEqual({
       id: { type: "TEXT", notnull: 1, pk: 1 },
       recipe_id: { type: "TEXT", notnull: 1, pk: 0 },
@@ -183,7 +183,7 @@ describe("#17 kitchen schema and its first migration", () => {
     });
   });
 
-  it("AC2: a photo belongs to an existing recipe, and an R2 key is used once", async () => {
+  it("KIT-004 AC2: a photo belongs to an existing recipe, and an R2 key is used once", async () => {
     const [recipe] = await db.insert(kitchenRecipes).values(syntheticRecipe("Photo")).returning();
     const [photo] = await db
       .insert(kitchenRecipePhotos)
@@ -199,7 +199,7 @@ describe("#17 kitchen schema and its first migration", () => {
     ).toMatch(/UNIQUE constraint failed: kitchen_recipe_photos\.r2_key/);
   });
 
-  it("AC2: recipes and photos are archived, not deleted (ADR 0009)", async () => {
+  it("KIT-004 AC2: recipes and photos are archived, not deleted (ADR 0009)", async () => {
     const [recipe] = await db.insert(kitchenRecipes).values(syntheticRecipe("Archive")).returning();
     const [photo] = await db
       .insert(kitchenRecipePhotos)
@@ -216,7 +216,7 @@ describe("#17 kitchen schema and its first migration", () => {
     expect(photos.map((p) => p.archivedAt)).toEqual([archivedAt]);
   });
 
-  it("AC3: the kitchen migration was generated into api/migrations/ and is applied", async () => {
+  it("KIT-003 AC3: the kitchen migration was generated into api/migrations/ and is applied", async () => {
     const names = env.TEST_MIGRATIONS.map((m) => m.name);
     expect(names).toContain("0000_kitchen_schema.sql");
 

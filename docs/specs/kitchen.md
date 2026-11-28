@@ -27,8 +27,8 @@ no meal plan and no grocery list, and nothing is ever deleted.
   2. Validation rejects any other value. The list is an enum that is easy to extend.
 
 ### KIT-003 A recipe holds every field the owner gives it
-- **Status:** accepted
-- **Delivered by:** #17 (PR #50, open)
+- **Status:** implemented
+- **Delivered by:** #17 (PR #50)
 - **Acceptance:**
   1. A recipe has a text UUID id, a name, a normalised name, a variant label (`""` for the
      original), a type (KIT-001), tags (KIT-002, default none), optional servings, an optional
@@ -40,8 +40,8 @@ no meal plan and no grocery list, and nothing is ever deleted.
   4. A recipe with ingredients round-trips through the database unchanged.
 
 ### KIT-004 A recipe has photos
-- **Status:** accepted
-- **Delivered by:** #17 (PR #50, open)
+- **Status:** implemented
+- **Delivered by:** #17 (PR #50)
 - **Acceptance:**
   1. A photo has an id, its recipe's id, its R2 key, `created_at` and `archived_at`.
   2. Photos are archived, never deleted.

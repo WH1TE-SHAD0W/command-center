@@ -30,6 +30,8 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 ### Kitchen ([spec](docs/specs/kitchen.md))
 - **KIT-001** Recipe types are a fixed list in menu order
 - **KIT-002** Recipe tags are a fixed, extendable list
+- **KIT-003** A recipe holds every field the owner gives it
+- **KIT-004** A recipe has photos
 
 ### Factory ([spec](docs/specs/factory.md))
 How the app is built, as promises the factory keeps:

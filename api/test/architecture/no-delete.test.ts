@@ -28,7 +28,7 @@ function deletions(path: string, text: string): string[] {
     .map(({ number }) => `${path.replace("../../", "")}:${number}`);
 }
 
-describe("#17 kitchen schema: nothing is deleted (ADR 0009)", () => {
+describe("KIT-004 #17 kitchen schema: nothing is deleted (ADR 0009)", () => {
   it("AC2: no application code or migration deletes rows", () => {
     expect(Object.keys(sources)).toEqual(
       expect.arrayContaining(["../../src/schema/kitchen.ts", "../../migrations/0000_kitchen_schema.sql"]),
