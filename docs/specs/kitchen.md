@@ -129,7 +129,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
 
 ### KIT-013 The menu page groups dishes by type
 - **Status:** accepted
-- **Delivered by:** #25 (on hold until UI design exists)
+- **Delivered by:** #25 (design: `docs/design/zora/replicator-menu.html`)
 - **Acceptance:**
   1. Active recipes are grouped by type in KIT-001 order; empty groups are hidden.
   2. Each dish shows its name and first photo, if any; tapping it opens the recipe page.
@@ -138,7 +138,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
 
 ### KIT-014 The recipe page shows every field
 - **Status:** accepted
-- **Delivered by:** #26 (on hold until UI design exists)
+- **Delivered by:** #26 (design: `docs/design/zora/replicator-recipe.html`)
 - **Acceptance:**
   1. It shows the name, type, servings, tags, source link (`rel="noopener noreferrer"`),
      ingredients (amount, unit, name, note), photos through KIT-012, and the steps if present.

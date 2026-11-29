@@ -1,6 +1,6 @@
 # Spec: character
 
-- **Module:** `character` (planned) · **Prefix:** `CHR` · **Epic:** none yet (#30; its breakdown is queued after habits, #103)
+- **Module:** `character` (planned) · **Prefix:** `CHR` · **Epic:** #131 (the Captain's Record page; the module's own breakdown is still queued after habits, #30, #103)
 - **Intent:** context.md §5.2 · **ADRs:** 0009, 0011
 
 ## Purpose

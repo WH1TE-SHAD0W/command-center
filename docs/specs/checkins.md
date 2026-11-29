@@ -1,6 +1,6 @@
 # Spec: checkins
 
-- **Module:** `checkins` · **Prefix:** `CHK` · **Epic:** #57
+- **Module:** `checkins` · **Prefix:** `CHK` · **Epic:** #132 (split from #57 on 2026-11-29)
 - **Intent:** context.md §5 (#1), §5.2 (the day), §5.3, §6 · **ADRs:** 0003, 0007, 0009, 0010, 0011, 0013
 
 ## Purpose
@@ -93,7 +93,7 @@ sensitive data in the app.
 
 ### CHK-007 The check-in history page lists past check-ins
 - **Status:** accepted
-- **Delivered by:** #73 (on hold until UI design exists)
+- **Delivered by:** #73 (design: `docs/design/zora/evening-log.html`)
 - **Acceptance:**
   1. The page lists check-ins newest first by day, and a single day opens with all its questions
      and answers.
@@ -103,7 +103,7 @@ sensitive data in the app.
 
 ### CHK-008 The dashboard widget shows whether tonight's check-in is done
 - **Status:** accepted
-- **Delivered by:** #74 (on hold until UI design exists)
+- **Delivered by:** #74 (design: `docs/design/zora/bridge.html`)
 - **Acceptance:**
   1. The widget shows whether today's check-in (the owner's day, PLT-014) is submitted, and the
      date of the latest one.

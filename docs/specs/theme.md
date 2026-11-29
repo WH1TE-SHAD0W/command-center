@@ -1,6 +1,6 @@
 # Spec: theme
 
-- **Module:** the web interface's theme layer (no API module of its own) · **Prefix:** `THM` · **Epic:** none (#92)
+- **Module:** the web interface's theme layer (no API module of its own) · **Prefix:** `THM` · **Epic:** #56 (the theme layer #92, the component kit #133, the avatar trigger #134) and #130 (the Bridge: THM-005, THM-007)
 - **Intent:** context.md §3 (dashboard), §6 (look) · **ADRs:** 0005, 0011, 0016
 
 ## Purpose

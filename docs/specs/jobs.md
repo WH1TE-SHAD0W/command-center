@@ -117,7 +117,7 @@ missed-run detection, and alerts belong to the watchtower, not here. Nothing is 
 
 ### JOB-008 The dashboard widget shows each job's last run
 - **Status:** accepted
-- **Delivered by:** #65 (on hold until UI design exists)
+- **Delivered by:** #65 (design: `docs/design/zora/bridge.html`)
 - **Acceptance:**
   1. The widget shows every non-archived job with its last run's status, fetched through JOB-007.
   2. A failed fetch shows the shared error card (ADR 0011 rule 8); no jobs shows an empty state.
@@ -126,7 +126,7 @@ missed-run detection, and alerts belong to the watchtower, not here. Nothing is 
 
 ### JOB-009 Each job has a page with its run history
 - **Status:** accepted
-- **Delivered by:** #66 (on hold until UI design exists)
+- **Delivered by:** #66 (design: `docs/design/zora/tasks.html`)
 - **Acceptance:**
   1. The page shows the job's name, kind and schedule text, and its runs newest first (status,
      start, duration, summary), paginated.

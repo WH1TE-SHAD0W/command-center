@@ -12,11 +12,11 @@ requirement of its own.
 | [platform.md](platform.md) | the shared foundation: workers, auth, MCP, registry, data layer, events, the day, schedule | `PLT` |
 | [kitchen.md](kitchen.md) | `kitchen` (epic #6) | `KIT` |
 | [factory.md](factory.md) | the software factory: how `.claude/` works, its agents, and its promises | `FAC` |
-| [character.md](character.md) | `character` (planned; #30, breakdown queued) | `CHR` |
+| [character.md](character.md) | `character` (planned; epic #131 for its page, module breakdown queued, #30) | `CHR` |
 | [habits.md](habits.md) | `habits` (epic #103) | `HAB` |
-| [theme.md](theme.md) | the web interface's theme layer (#92) | `THM` |
+| [theme.md](theme.md) | the web interface's theme layer (epics #56 and #130) | `THM` |
 | [jobs.md](jobs.md) | `jobs` (epic #57) | `JOB` |
-| [checkins.md](checkins.md) | `checkins` (epic #57) | `CHK` |
+| [checkins.md](checkins.md) | `checkins` (epic #132) | `CHK` |
 | [ideas.md](ideas.md) | `ideas` (epic #77) | `IDA` |
 | [watchtower.md](watchtower.md) | `watchtower` (epic #102) | `WTC` |
 

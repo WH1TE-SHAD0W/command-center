@@ -1,0 +1,532 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Systems — Wiring v3</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#09090b',
+            cyan: {
+              DEFAULT: '#4fd8ff',
+              line: 'rgba(125, 225, 255, 0.35)',
+              strong: '#7de1ff',
+              dim: 'rgba(79, 216, 255, 0.15)',
+              faint: 'rgba(120, 220, 255, 0.04)'
+            },
+            status: {
+              ok: '#5ef2b0',
+              warn: '#ffb347',
+              fault: '#ff5d73'
+            },
+            gold: '#f2c14e'
+          },
+          fontFamily: {
+            display: ['"Exo 2"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      background-color: #09090b;
+      color: #e8f6ff;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Minimalist holographic corner ticks */
+    .corner-tick {
+      position: relative;
+    }
+    .corner-tick::before, .corner-tick::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+    }
+    .corner-tick::before {
+      top: -1px;
+      left: -1px;
+      border-top: 1.5px solid #7de1ff;
+      border-left: 1.5px solid #7de1ff;
+    }
+    .corner-tick::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 1.5px solid #7de1ff;
+      border-right: 1.5px solid #7de1ff;
+    }
+
+    .corner-tick-tr-bl {
+      position: relative;
+    }
+    .corner-tick-tr-bl::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 8px;
+      height: 8px;
+      border-top: 1.5px solid #7de1ff;
+      border-right: 1.5px solid #7de1ff;
+      pointer-events: none;
+    }
+    .corner-tick-tr-bl::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: -1px;
+      width: 8px;
+      height: 8px;
+      border-bottom: 1.5px solid #7de1ff;
+      border-left: 1.5px solid #7de1ff;
+      pointer-events: none;
+    }
+
+    .cell-nominal {
+      background-color: #5ef2b0;
+      box-shadow: 0 0 4px rgba(94, 242, 176, 0.4);
+    }
+    .cell-degraded {
+      background-color: #ffb347;
+      box-shadow: 0 0 4px rgba(255, 179, 71, 0.5);
+    }
+    .cell-fault {
+      background-color: #ff5d73;
+      box-shadow: 0 0 5px rgba(255, 93, 115, 0.7);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-[#e8f6ff] flex flex-col justify-between selection:bg-cyan/20">
+<!-- TOP HEADER / NAV BAR -->
+<header class="fixed top-0 left-0 right-0 z-50 h-[56px] flex items-center justify-between border-b" style="background-color: rgba(9, 9, 11, 0.8); backdrop-filter: blur(12px); border-bottom-color: rgba(125, 225, 255, 0.35); padding: 0px 32px; white-space: nowrap;">
+<div class="flex items-center" style="gap: 32px;">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 300; font-size: 20px; letter-spacing: 0.3em; color: #bbecff;">HERMES</span>
+<nav class="flex items-center" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; gap: 18px; color: #8aa4b4;">
+<a class="hover:text-[#4fd8ff] transition-colors" href="#">BRIDGE</a>
+<a class="hover:text-[#4fd8ff] transition-colors" href="#">ROUTINES</a>
+<a class="hover:text-[#4fd8ff] transition-colors" href="#">CAPTAIN'S RECORD</a>
+<a class="hover:text-[#4fd8ff] transition-colors" href="#">EVENING LOG</a>
+<a class="hover:text-[#4fd8ff] transition-colors" href="#">REPLICATOR</a>
+<a class="relative text-[#4fd8ff]" href="#" style="padding-bottom: 6px;">SYSTEMS<span class="absolute left-0 right-0 bottom-0" style="height: 1px; background-color: #4fd8ff;"></span></a>
+<a class="hover:text-[#4fd8ff] transition-colors" href="#">TASKS</a>
+<a class="hover:text-[#4fd8ff] transition-colors" href="#">STAR CHART</a>
+</nav>
+</div>
+<div class="flex items-center" style="gap: 16px;">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8aa4b4;">4821.09 · 04:19 UTC</span>
+<div class="inline-flex items-center rounded-full" style="border: 1px solid rgba(255, 93, 115, 0.4); padding: 4px 12px; gap: 6px; background-color: rgba(255, 93, 115, 0.1);">
+<span class="rounded-full animate-pulse" style="width: 6px; height: 6px; background-color: #ff5d73;"></span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: #ff5d73;">1 FAULT</span>
+</div>
+<button class="flex items-center cursor-pointer border-0 bg-transparent p-0 focus:outline-none" style="gap: 6px;"><div class="rounded-full flex items-center justify-center flex-shrink-0" style="width: 28px; height: 28px; background-color: rgba(120, 220, 255, 0.08); border: 1px solid rgba(125, 225, 255, 0.35); font-family: 'Space Grotesk', sans-serif; font-weight: 300; font-size: 12px; color: #bbecff;">C</div><svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L5 5L9 1" stroke="#8aa4b4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+</header>
+<!-- MAIN VIEWPORT -->
+<main class="max-w-[1280px] mx-auto flex-1 flex flex-col space-y-4 w-full" style="padding: 80px 32px 24px;">
+<!-- HERMES VOICE LINE -->
+<div class="flex items-center space-x-3 px-4 py-3 rounded-full border" style="background-color: rgba(120, 220, 255, 0.04); border-color: rgba(125, 225, 255, 0.2);">
+<div class="rounded-full flex-shrink-0" style="width: 6px; height: 6px; background-color: #f2c14e; box-shadow: 0 0 8px #f2c14e;"></div>
+<p style="font-family: 'Inter', sans-serif; font-size: 16px; color: #e8f6ff; letter-spacing: 0.02em; margin: 0;">
+        “The LAN probe has been silent for 14 minutes, Captain. Power or internet at home may be down.”
+      </p>
+</div>
+<!-- PANEL 1: TOPOLOGY ARCHITECTURE // BLUEPRINT WIRING DIAGRAM -->
+<section class="corner-tick corner-tick-tr-bl rounded-xl border border-[rgba(125,225,255,0.2)] bg-[rgba(120,220,255,0.02)] p-5 relative" style="background-color: rgba(120, 220, 255, 0.04); border-color: rgba(125, 225, 255, 0.2); border-radius: 12px; padding: 24px;">
+<!-- Section Header -->
+<div class="flex items-center justify-between pb-3 border-b border-[rgba(125,225,255,0.1)] mb-2">
+<div class="flex items-center space-x-2" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em;">
+<span style="width: 6px; height: 6px; background-color: #4fd8ff; display: inline-block;"></span>
+<span style="color: #4fd8ff;">TOPOLOGY ARCHITECTURE</span>
+<span style="color: #8aa4b4;">// BLUEPRINT WIRING DIAGRAM</span>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: rgb(138, 164, 180); text-transform: uppercase;">
+          SYS.VIEW // 4.0.2
+        </div>
+</div>
+<!-- ONE Inline SVG Blueprint Schematic -->
+<div class="w-full overflow-hidden flex items-center justify-center py-1">
+<svg class="w-full select-none" height="auto" viewBox="0 0 1080 440" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<!-- Node drop shadow glow (only for node rects) -->
+<filter height="120%" id="node-glow" width="120%" x="-10%" y="-10%">
+<feDropShadow dx="0" dy="0" flood-color="#4fd8ff" flood-opacity="0.12" stdDeviation="3"></feDropShadow>
+</filter>
+<filter height="120%" id="fault-glow" width="120%" x="-10%" y="-10%">
+<feDropShadow dx="0" dy="0" flood-color="#ff5d73" flood-opacity="0.35" stdDeviation="5"></feDropShadow>
+</filter>
+</defs>
+<!-- BOUNDARY & ZONE LABELS -->
+<!-- Dashed vertical line at x=600 -->
+<line stroke="rgba(125,225,255,0.2)" stroke-dasharray="4,4" stroke-width="1" x1="600" x2="600" y1="15" y2="425"></line>
+<!-- Zone Headers -->
+<text fill="#4fd8ff" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" letter-spacing="1.5" x="30" y="32">EDGE // CLOUDFLARE</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="500" letter-spacing="1.5" x="660" y="32">LAN // ON-PREMISE</text>
+<!-- ==================== WIRING LINES ==================== -->
+<!-- 1. SERVICE BINDING LINE (web worker -> api worker) -->
+<line stroke="#4fd8ff" stroke-opacity="0.25" stroke-width="6" x1="150" x2="200" y1="214" y2="214"></line>
+<line stroke="#4fd8ff" stroke-width="2" x1="150" x2="200" y1="214" y2="214"></line>
+<!-- Hollow 6x6 cyan square ports at (147,211) and (197,211) -->
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="147" y="211"></rect>
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="197" y="211"></rect>
+<!-- Filled 4x4 cyan square at (173,212) -->
+<rect fill="#4fd8ff" height="4" width="4" x="173" y="212"></rect>
+<!-- Label "SERVICE BINDING" at (175,182) -->
+<text fill="#4fd8ff" font-family="'JetBrains Mono', monospace" font-size="9" font-weight="600" letter-spacing="1" text-anchor="middle" x="175" y="182">SERVICE BINDING</text>
+<!-- 2. cron -> api (275,108 -> 275,190) "cron trigger" -->
+<line stroke="rgba(125,225,255,0.45)" stroke-width="1" x1="275" x2="275" y1="108" y2="190"></line>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="272" y="108"></rect>
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="272" y="184"></rect>
+<!-- Midpoint marker (275, 149) -->
+<rect fill="#4fd8ff" height="4" width="4" x="273" y="147"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="0.5" x="283" y="151">cron trigger</text>
+<!-- 3. api -> D1 (350,204 -> 390,204 -> 390,134 -> 430,134) "d1 binding" -->
+<polyline fill="none" points="350,204 390,204 390,134 430,134" stroke="rgba(125,225,255,0.45)" stroke-width="1"></polyline>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="350" y="201"></rect>
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="424" y="131"></rect>
+<!-- Midpoint marker at (390, 169) -->
+<rect fill="#4fd8ff" height="4" width="4" x="388" y="167"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="0.5" x="398" y="171">d1 binding</text>
+<!-- 4. api -> R2 (350,224 -> 390,224 -> 390,314 -> 430,314) "r2 binding" -->
+<polyline fill="none" points="350,224 390,224 390,314 430,314" stroke="rgba(125,225,255,0.45)" stroke-width="1"></polyline>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="350" y="221"></rect>
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="424" y="311"></rect>
+<!-- Midpoint marker at (390, 269) -->
+<rect fill="#4fd8ff" height="4" width="4" x="388" y="267"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="0.5" x="398" y="271">r2 binding</text>
+<!-- 5. api -> portfolio (275,238 -> 275,340) dashed "public /status" -->
+<line stroke="rgba(125,225,255,0.45)" stroke-dasharray="3,3" stroke-width="1" x1="275" x2="275" y1="238" y2="340"></line>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="272" y="238"></rect>
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="272" y="334"></rect>
+<!-- Midpoint marker at (275, 289) -->
+<rect fill="#4fd8ff" height="4" width="4" x="273" y="287"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="0.5" x="283" y="291">public /status</text>
+<!-- 6. hermes host -> web worker (660,84 -> 630,84 -> 630,36 -> 80,36 -> 80,190) "mcp · oauth" -->
+<polyline fill="none" points="660,84 630,84 630,36 80,36 80,190" stroke="rgba(125,225,255,0.4)" stroke-width="1"></polyline>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="654" y="81"></rect>
+<rect fill="#09090b" height="6" stroke="#4fd8ff" stroke-width="1" width="6" x="77" y="184"></rect>
+<!-- Midpoint marker along top line (355, 36) -->
+<rect fill="#4fd8ff" height="4" width="4" x="353" y="34"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="0.5" text-anchor="middle" x="355" y="28">mcp · oauth</text>
+<!-- 7. lan-probe -> web worker (660,284 -> 630,284 -> 630,412 -> 80,412 -> 80,238) red 1.25px "push · /api/ingest/checks" -->
+<polyline fill="none" points="660,284 630,284 630,412 80,412 80,238" stroke="#ff5d73" stroke-width="1.25"></polyline>
+<!-- Red Ports -->
+<rect fill="#09090b" height="6" stroke="#ff5d73" stroke-width="1" width="6" x="654" y="281"></rect>
+<rect fill="#09090b" height="6" stroke="#ff5d73" stroke-width="1" width="6" x="77" y="238"></rect>
+<!-- Red Midpoint marker along bottom run (355, 412) -->
+<rect fill="#ff5d73" height="4" width="4" x="353" y="410"></rect>
+<text fill="#ff5d73" font-family="'JetBrains Mono', monospace" font-size="8.5" font-weight="500" letter-spacing="0.5" text-anchor="middle" x="355" y="426">push · /api/ingest/checks</text>
+<!-- 8. hermes host -> lan-probe (735,118 -> 735,250) dim "checked" -->
+<line stroke="rgba(125,225,255,0.22)" stroke-width="1" x1="735" x2="735" y1="118" y2="250"></line>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="rgba(125,225,255,0.4)" stroke-width="1" width="6" x="732" y="118"></rect>
+<rect fill="#09090b" height="6" stroke="rgba(125,225,255,0.4)" stroke-width="1" width="6" x="732" y="244"></rect>
+<!-- Midpoint marker at (735, 184) -->
+<rect fill="rgba(125,225,255,0.4)" height="4" width="4" x="733" y="182"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8" letter-spacing="0.5" x="744" y="186">checked</text>
+<!-- 9. truenas -> lan-probe (900,184 -> 860,184 -> 860,264 -> 810,264) dim "checked" -->
+<polyline fill="none" points="900,184 860,184 860,264 810,264" stroke="rgba(125,225,255,0.22)" stroke-width="1"></polyline>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="rgba(125,225,255,0.4)" stroke-width="1" width="6" x="894" y="181"></rect>
+<rect fill="#09090b" height="6" stroke="rgba(125,225,255,0.4)" stroke-width="1" width="6" x="810" y="261"></rect>
+<!-- Midpoint marker along (860, 224) -->
+<rect fill="rgba(125,225,255,0.4)" height="4" width="4" x="858" y="222"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8" letter-spacing="0.5" x="868" y="226">checked</text>
+<!-- 10. router -> lan-probe (900,354 -> 860,354 -> 860,284 -> 810,284) dim "checked" -->
+<polyline fill="none" points="900,354 860,354 860,284 810,284" stroke="rgba(125,225,255,0.22)" stroke-width="1"></polyline>
+<!-- Ports -->
+<rect fill="#09090b" height="6" stroke="rgba(125,225,255,0.4)" stroke-width="1" width="6" x="894" y="351"></rect>
+<rect fill="#09090b" height="6" stroke="rgba(125,225,255,0.4)" stroke-width="1" width="6" x="810" y="281"></rect>
+<!-- Midpoint marker along (860, 319) -->
+<rect fill="rgba(125,225,255,0.4)" height="4" width="4" x="858" y="317"></rect>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="8.5" letter-spacing="0.5" x="868" y="321">checked</text>
+<!-- ==================== NODES ==================== -->
+<!-- Node: worker cron (200,60) 150x48 -->
+<g transform="translate(200,60)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="32" y="22">worker cron</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">freq 60s · ok</text>
+</g>
+<!-- Node: web worker (10,190) width 140 -->
+<g transform="translate(10,190)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="140"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="30" y="22">web worker</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="30" y="36">14ms · ok</text>
+</g>
+<!-- Node: api worker (200,190) 150x48 solid cyan stroke -->
+<g transform="translate(200,190)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="#4fd8ff" stroke-width="1.5" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="600" x="32" y="22">api worker</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">22ms · ok</text>
+</g>
+<!-- Node: D1 SQL (430,110) 150x48 -->
+<g transform="translate(430,110)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="32" y="22">D1 SQL</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">9ms · ok</text>
+</g>
+<!-- Node: R2 object (430,290) 150x48 -->
+<g transform="translate(430,290)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="32" y="22">R2 object</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">31ms · ok</text>
+</g>
+<!-- Node: portfolio (200,340) 150x48 -->
+<g transform="translate(200,340)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="32" y="22">portfolio</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">19ms · ok</text>
+</g>
+<!-- Node: hermes host (660,70) 150x48 -->
+<g transform="translate(660,70)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="32" y="22">hermes host</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">local · up</text>
+</g>
+<!-- Node: lan-probe (660,250) 150x48 red stroke, red dot -->
+<g transform="translate(660,250)">
+<rect fill="#171214" filter="url(#fault-glow)" height="48" rx="6" stroke="#ff5d73" stroke-width="1.25" width="150"></rect>
+<circle cx="18" cy="24" fill="#ff5d73" r="3.5"></circle>
+<text fill="#ff8093" font-family="'Inter', sans-serif" font-size="12.5" font-weight="600" x="32" y="22">lan-probe</text>
+<text fill="#ff5d73" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">silent · 14m</text>
+</g>
+<!-- Node: truenas (900,160) 150x48 -->
+<g transform="translate(900,160)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="32" y="22">truenas</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">zfs ok</text>
+</g>
+<!-- Node: router (900,330) 150x48 -->
+<g transform="translate(900,330)">
+<rect fill="#121719" filter="url(#node-glow)" height="48" rx="6" stroke="rgba(79,216,255,0.25)" stroke-width="1" width="150"></rect>
+<circle cx="18" cy="24" fill="#5ef2b0" r="3.5"></circle>
+<text fill="#e8f6ff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="500" x="32" y="22">router</text>
+<text fill="#8aa4b4" font-family="'JetBrains Mono', monospace" font-size="9.5" x="32" y="36">gateway · 2ms</text>
+</g>
+</svg>
+</div>
+</section>
+<!-- PANEL 2: UPTIME · 30 DAYS // ROLLING WINDOW -->
+<section class="corner-tick corner-tick-tr-bl rounded-xl border border-[rgba(125,225,255,0.2)] bg-[rgba(120,220,255,0.02)] p-5 relative" style="background-color: rgba(120, 220, 255, 0.04); border-color: rgba(125, 225, 255, 0.2); border-radius: 12px; padding: 24px;">
+<!-- Section Header -->
+<div class="flex items-center justify-between pb-3 border-b border-[rgba(125,225,255,0.1)] mb-3">
+<div class="flex items-center space-x-2" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em;">
+<span style="width: 6px; height: 6px; background-color: #4fd8ff; display: inline-block;"></span>
+<span style="color: #4fd8ff;">UPTIME · 30 DAYS</span>
+<span style="color: #8aa4b4;">// ROLLING WINDOW</span>
+</div>
+<div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: rgb(138, 164, 180); text-transform: uppercase;">
+          30 DAYS AGO → TODAY
+        </div>
+</div>
+<!-- 9 Uptime Rows -->
+<div class="space-y-2 text-xs font-mono">
+<!-- Row 1: web worker (100.00% 14ms) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">web worker</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">100.00%</span>
+<span class="text-[#8aa4b4] w-12 text-right">14ms</span>
+</div>
+</div>
+<!-- Row 2: api worker (99.98% 22ms one amber cell) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">api worker</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-degraded"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">99.98%</span>
+<span class="text-[#8aa4b4] w-12 text-right">22ms</span>
+</div>
+</div>
+<!-- Row 3: D1 (100.00% 9ms) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">D1</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">100.00%</span>
+<span class="text-[#8aa4b4] w-12 text-right">9ms</span>
+</div>
+</div>
+<!-- Row 4: R2 (100.00% 31ms) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">R2</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">100.00%</span>
+<span class="text-[#8aa4b4] w-12 text-right">31ms</span>
+</div>
+</div>
+<!-- Row 5: portfolio (100.00% 19ms) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">portfolio</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">100.00%</span>
+<span class="text-[#8aa4b4] w-12 text-right">19ms</span>
+</div>
+</div>
+<!-- Row 6: router (100.00% 2ms) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">router</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">100.00%</span>
+<span class="text-[#8aa4b4] w-12 text-right">2ms</span>
+</div>
+</div>
+<!-- Row 7: truenas (99.91% 4ms one amber cell) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">truenas</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-degraded"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">99.91%</span>
+<span class="text-[#8aa4b4] w-12 text-right">4ms</span>
+</div>
+</div>
+<!-- Row 8: hermes host (100.00% 3ms) -->
+<div class="flex items-center justify-between py-1 px-2 rounded hover:bg-white/[0.02] transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#5ef2b0]"></span>
+<span class="text-[#e8f6ff] text-xs">hermes host</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#e8f6ff]">100.00%</span>
+<span class="text-[#8aa4b4] w-12 text-right">3ms</span>
+</div>
+</div>
+<!-- Row 9: lan-probe (94.20% -- last 3 cells red, row tinted red) -->
+<div class="flex items-center justify-between py-1 px-2 rounded bg-[#ff5d73]/[0.08] border border-[#ff5d73]/20 transition-colors">
+<div class="flex items-center space-x-2 w-36">
+<span class="w-2 h-2 rounded-full bg-[#ff5d73] animate-pulse"></span>
+<span class="text-[#ff5d73] font-medium text-xs">lan-probe</span>
+</div>
+<div class="flex items-center space-x-1 flex-1 max-w-[620px] mx-4">
+<!-- 27 green cells + last 3 red cells -->
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span><span class="h-3 flex-1 rounded-sm cell-nominal"></span>
+<span class="h-3 flex-1 rounded-sm cell-fault"></span><span class="h-3 flex-1 rounded-sm cell-fault"></span><span class="h-3 flex-1 rounded-sm cell-fault"></span>
+</div>
+<div class="flex items-center space-x-6 text-right w-36 justify-end font-mono">
+<span class="text-[#ff5d73] font-semibold">94.20%</span>
+<span class="text-[#ff5d73] w-12 text-right">--</span>
+</div>
+</div>
+</div>
+<!-- Legend & Sweep Status -->
+<div class="flex items-center justify-between pt-4 mt-3 border-t border-[rgba(125,225,255,0.1)] text-[10.5px] font-mono tracking-wider text-[#8aa4b4]">
+<div class="flex items-center space-x-5">
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-sm bg-[#5ef2b0]"></span>
+<span>NOMINAL</span>
+</div>
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-sm bg-[#ffb347]"></span>
+<span>DEGRADED</span>
+</div>
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-sm bg-[#ff5d73]"></span>
+<span class="text-[#ff5d73]">FAULT / SILENT</span>
+</div>
+</div>
+<div class="text-[#8aa4b4]/80">
+          NEXT CRON SWEEP IN 46S
+        </div>
+</div>
+</section>
+</main>
+<!-- FOOTER -->
+<footer class="border-t w-full" style="border-top-color: rgba(125, 225, 255, 0.35); padding: 24px 32px; font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; color: rgb(138, 164, 180);">
+<div class="max-w-[1280px] mx-auto flex items-center justify-between">
+<div>ZORA COMMAND CENTER // SYSTEMS</div>
+<div class="flex items-center space-x-2">
+<span>SYS.VER 4.0.2</span>
+<span>·</span>
+<span class="rounded-full inline-block" style="width: 6px; height: 6px; background-color: #5ef2b0;"></span>
+<span>ONLINE</span>
+</div>
+</div>
+</footer>
+
+
+</body></html>
