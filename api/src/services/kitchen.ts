@@ -34,6 +34,16 @@ export class RecipeNotFoundError extends Error {
   }
 }
 
+/**
+ * What may be logged about an unexpected failure: its type, the SQLite code and a missing table's
+ * name. Never the message itself, which can carry recipe values.
+ */
+export function failureReason(error: unknown): string {
+  if (!(error instanceof Error)) return "unknown";
+  const detail = String(error.cause ?? error.message).match(/no such table: \w+|SQLITE_[A-Z_]+/g);
+  return [error.name, ...(detail ?? [])].join(", ");
+}
+
 export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
   const parsed = schema.safeParse(input);
   if (parsed.success) return parsed.data;
