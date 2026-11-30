@@ -30,7 +30,9 @@ function literals(source: string): string[] {
     .replace(/^---[\s\S]*?\n---/, "")
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "")
     .replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/g, "");
-  const text = markup.matchAll(/(?<![=-])[>}]([^<>{}]*\p{L}[^<>{}]*)(?=[<{])/gu);
+  // Tags are emptied first, so braces and names inside them are not read as text.
+  const bare = markup.replace(/<(\/?[\w:.-]+)(?:\{[^{}]*\}|"[^"]*"|[^<>{}"])*>/g, "<$1>");
+  const text = bare.matchAll(/(?<![=-])[>}]([^<>{}]*\p{L}[^<>{}]*)(?=[<{])/gu);
   const attributes = markup.matchAll(/\s(?:aria-label|placeholder|title|alt)="([^"{}]*\p{L}[^"{}]*)"/gu);
   return [...text, ...attributes].map((match) => match[1].trim());
 }
