@@ -39,6 +39,14 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-009** The kitchen has HTTP routes
 - **KIT-010** Hermes manages recipes through MCP tools
 
+### Theme ([spec](docs/specs/theme.md))
+- **THM-001** The interface renders through a swappable theme layer
+- **THM-002** Modules and the API return meaning, never display words or colours
+- **THM-003** Adding or removing a theme touches no module
+- **THM-004** The Zora-style theme is the first and default theme
+- **THM-006** Holographic visuals are translated to a flat web page
+- **THM-008** The theme speaks a starship's language
+
 ### Factory ([spec](docs/specs/factory.md))
 How the app is built, as promises the factory keeps:
 - **FAC-001** Every change is specified before it is built

@@ -1,0 +1,53 @@
+/* The Zora theme's tokens (THM-004). Fonts are self-hosted (THM-001 AC3). */
+:root {
+  --bg: #09090b;
+  --header-bg: rgba(9, 9, 11, 0.8);
+  --panel: rgba(125, 225, 255, 0.025);
+  --fg: #e8f6ff;
+  --muted: #8aa4b4;
+  --cyan: #4fd8ff;
+  --cyan-bright: #7de1ff;
+  --line: rgba(125, 225, 255, 0.35);
+  --border: rgba(125, 225, 255, 0.15);
+  --gold: #f2c14e;
+  --ok: #5ef2b0;
+  --error: #ff6b7a;
+  --display: "Space Grotesk", "Exo 2", sans-serif;
+  --body: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+code,
+.mono {
+  font-family: var(--mono);
+}
+:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}
+/* Motion stops when the browser asks for it (THM-006 AC2). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

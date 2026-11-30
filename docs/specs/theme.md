@@ -12,7 +12,7 @@ the owner is the captain, and Hermes is the mind that knows them.
 ## Requirements
 
 ### THM-001 The interface renders through a swappable theme layer
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #92
 - **Acceptance:**
   1. A theme lives in its own folder under `web/src/themes/<theme>/` and supplies tokens (CSS
@@ -24,7 +24,7 @@ the owner is the captain, and Hermes is the mind that knows them.
 - **History:** 2026-11-30: the owner chose the fonts and how they are hosted (AC3).
 
 ### THM-002 Modules and the API return meaning, never display words or colours
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #92
 - **Acceptance:**
   1. API responses and widget props carry values such as `status: "fault"` or `points: 40`, never a
@@ -33,7 +33,7 @@ the owner is the captain, and Hermes is the mind that knows them.
      outside a theme folder.
 
 ### THM-003 Adding or removing a theme touches no module
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #92
 - **Acceptance:**
   1. A second theme can be added as a new folder plus one registry entry, with no change under
@@ -41,7 +41,7 @@ the owner is the captain, and Hermes is the mind that knows them.
   2. Removing a theme that is not active leaves every page rendering.
 
 ### THM-004 The Zora-style theme is the first and default theme
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #92
 - **Acceptance:**
   1. It is the default theme.
@@ -65,7 +65,7 @@ the owner is the captain, and Hermes is the mind that knows them.
   as input and is hidden without it.
 
 ### THM-006 Holographic visuals are translated to a flat web page
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #92
 - **Acceptance:**
   1. Depth is shown with layering, translucency and thin geometry, not 3D scenes or head-tracked
@@ -81,7 +81,7 @@ the owner is the captain, and Hermes is the mind that knows them.
      hexagon radar, the habits year ring, the watchtower schematic), not the dashboard panels.
 
 ### THM-008 The theme speaks a starship's language
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #92
 - **Acceptance:**
   1. Module names, states and alerts come from the theme's lexicon in starship terms, for example

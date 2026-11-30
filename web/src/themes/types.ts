@@ -1,0 +1,45 @@
+/** What every theme supplies (THM-001). Pages and widgets give meaning; the theme gives the rest. */
+
+/** The pages of the app, in navigation order (THM-008 AC3). */
+export const NAV_KEYS = [
+  "bridge",
+  "routines",
+  "record",
+  "eveningLog",
+  "replicator",
+  "systems",
+  "tasks",
+  "starChart",
+] as const;
+export type NavKey = (typeof NAV_KEYS)[number];
+
+export interface Lexicon {
+  /** The ship's intelligence, as the header shows it. */
+  agent: string;
+  nav: Record<NavKey, string>;
+  navLabel: string;
+  documentTitle: (page: string) => string;
+  footer: (page: string) => string;
+  version: (version: string) => string;
+  online: string;
+  health: {
+    ok: string;
+    errorTitle: string;
+    status: (status: number) => string;
+    notOk: string;
+    unreachable: string;
+  };
+}
+
+export interface Glyphs {
+  ornament: string;
+}
+
+export interface Theme {
+  lexicon: Lexicon;
+  glyphs: Glyphs;
+  /** The frame around every page: an Astro component taking `page: NavKey` and a slot. */
+  Shell: (props: any) => any;
+  /** The theme's way of writing a moment, shown next to the real date and time. */
+  stardate: (date: Date) => string;
+}

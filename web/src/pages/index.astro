@@ -2,21 +2,30 @@
 import { env } from "cloudflare:workers";
 import Base from "../layouts/Base.astro";
 import { getApiHealth } from "../lib/api";
+import { activeTheme } from "../themes";
 
 // Forwards the incoming request's Access assertion to the API (#40).
 const health = await getApiHealth(env.API, Astro.request);
+const words = activeTheme().lexicon.health;
+const error = health.ok
+  ? ""
+  : health.reason === "status"
+    ? words.status(health.status)
+    : health.reason === "not-ok"
+      ? words.notOk
+      : words.unreachable;
 ---
 
-<Base title="Dashboard">
+<Base page="bridge">
   {
     health.ok ? (
       <section class="card ok" role="status" data-state="ok">
-        <p class="mono">API ok</p>
+        <p class="mono">{words.ok}</p>
       </section>
     ) : (
       <section class="card error" role="alert" data-state="error">
-        <h2 class="mono">API error</h2>
-        <p>{health.error}</p>
+        <h2 class="mono">{words.errorTitle}</h2>
+        <p>{error}</p>
       </section>
     )
   }
