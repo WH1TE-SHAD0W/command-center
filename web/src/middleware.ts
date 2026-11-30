@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from "astro";
 import { env } from "cloudflare:workers";
+import { forwardImage, isImagePath } from "./lib/images";
 import { forwardToApi, isPassthroughPath } from "./lib/passthrough";
 
 /**
@@ -9,6 +10,9 @@ import { forwardToApi, isPassthroughPath } from "./lib/passthrough";
 export const onRequest: MiddlewareHandler = (context, next) => {
   if (isPassthroughPath(context.url.pathname)) {
     return forwardToApi(context.request, env.API);
+  }
+  if (context.request.method === "GET" && isImagePath(context.url.pathname)) {
+    return forwardImage(context.request, env.API);
   }
   return next();
 };

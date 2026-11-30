@@ -104,7 +104,6 @@ describe("PLT-012 #15 the web worker forwards the MCP, OAuth and upload paths to
       "/uploads/",
       "/uploads/a/b",
       "/.well-known/openid-configuration",
-      "/img/synthetic-key",
     ];
     for (const path of rendered) {
       it(`${path} is not forwarded; Astro handles it`, async () => {

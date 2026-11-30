@@ -140,6 +140,6 @@ export const registerKitchenTools: McpRegistrar = (server, context) => {
       inputSchema: attachPhotoSchema.extend({ id: idSchema }),
     },
     ({ id, ...input }) =>
-      answer("attach_photo", () => attachPhoto(db, context.env.FILES, id, input)),
+      answer("attach_photo", () => attachPhoto(db, context.env.FILES, context.env.PHOTO_QUEUE, id, input)),
   );
 };

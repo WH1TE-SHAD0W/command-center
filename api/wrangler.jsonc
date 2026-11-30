@@ -22,6 +22,12 @@
       "bucket_name": "command-center"
     }
   ],
+  // Photos are resized once, in the background (ADR 0018).
+  "images": { "binding": "IMAGES" },
+  "queues": {
+    "producers": [{ "binding": "PHOTO_QUEUE", "queue": "command-center-photo-resize" }],
+    "consumers": [{ "queue": "command-center-photo-resize", "max_retries": 3 }]
+  },
   "kv_namespaces": [
     {
       "binding": "OAUTH_KV",

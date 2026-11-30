@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "../db";
+import { ImageWidth } from "../enums/image-width";
 import { PhotoType } from "../enums/photo-type";
 import {
   kitchenRecipePhotos,
@@ -12,6 +13,7 @@ import {
 } from "../schema/kitchen";
 import {
   attachPhotoSchema,
+  photoQuerySchema,
   UPLOAD_MAX_BYTES,
   UPLOAD_TTL_MS,
   createRecipeSchema,
@@ -365,10 +367,14 @@ export async function storeUpload(db: Db, files: R2Bucket, token: string, upload
   return { key };
 }
 
-/** Links an uploaded object to a recipe (KIT-011 AC4). */
+/**
+ * Links an uploaded object to a recipe (KIT-011 AC4) and queues its resizing (KIT-016). Attaching
+ * it again queues it again, which fills in any copy that is still missing.
+ */
 export async function attachPhoto(
   db: Db,
   files: R2Bucket,
+  jobs: Pick<Queue<{ key: string }>, "send">,
   recipeId: string,
   input: unknown,
 ): Promise<KitchenRecipePhoto> {
@@ -385,5 +391,47 @@ export async function attachPhoto(
   if (photo.recipeId !== recipeId) {
     throw new UploadError(409, "this photo is already on another recipe");
   }
+  await jobs.send({ key });
   return photo;
+}
+
+/** Where the copy of one width is stored, next to its original. */
+export const variantKey = (key: string, width: ImageWidth) =>
+  `${key.slice(0, key.lastIndexOf("."))}/w${width}.webp`;
+
+const WIDTHS = Object.values(ImageWidth).filter((value) => typeof value === "number");
+
+/**
+ * Stores the WebP copies of a photo that are still missing (KIT-016). `scale-down` never enlarges.
+ * The original is only read.
+ */
+export async function resizePhoto(files: R2Bucket, images: ImagesBinding, job: unknown) {
+  const { key } = parseInput(attachPhotoSchema, job);
+  for (const width of WIDTHS) {
+    const target = variantKey(key, width);
+    if (await files.head(target)) continue;
+    const original = await files.get(key);
+    if (!original) return;
+    const result = await images
+      .input(original.body)
+      .transform({ width, fit: "scale-down" })
+      .output({ format: "image/webp" });
+    // R2 needs the length up front, so the copy is read whole before it is stored.
+    await files.put(target, await result.response().arrayBuffer(), {
+      httpMetadata: { contentType: "image/webp" },
+    });
+  }
+}
+
+/**
+ * The copy of a photo at one width, or the original while the copy is not there yet (KIT-012).
+ * `null` when there is no such photo.
+ */
+export async function getPhoto(files: R2Bucket, key: string, input: unknown) {
+  const { w } = parseInput(photoQuerySchema, input);
+  if (!attachPhotoSchema.safeParse({ key }).success) return null;
+  const copy = await files.get(variantKey(key, Number(w)));
+  if (copy) return { object: copy, resized: true };
+  const original = await files.get(key);
+  return original && { object: original, resized: false };
 }
