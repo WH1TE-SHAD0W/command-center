@@ -38,6 +38,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-008** Search finds recipes by name, tag or ingredient, ignoring accents
 - **KIT-009** The kitchen has HTTP routes
 - **KIT-010** Hermes manages recipes through MCP tools
+- **KIT-013** The menu page groups dishes by type
 
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer

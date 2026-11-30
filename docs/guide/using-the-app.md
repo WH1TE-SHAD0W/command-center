@@ -16,6 +16,12 @@ The home page shows whether the API is reachable (PLT-010):
 - **API error** (red edge) with a reason: for example, the API's Access settings are missing, or the
   API is down. The reason never includes secrets.
 
+## Pages
+
+Every page has the same frame: **Zora** in the header, links to the pages that exist, and the
+stardate next to the real date and time in UTC (THM-008). **Replicator** is the
+[recipe menu](kitchen.md).
+
 ## Connecting Hermes
 
 Hermes Agent talks to the app's MCP server at `/mcp` (PLT-007).

@@ -5,7 +5,7 @@ import type { AppType } from "../../../api/src/app";
  * The service binding ignores the host, so any absolute base URL works; this one only makes the
  * URL valid. The request never leaves Cloudflare (ADR 0005).
  */
-const BINDING_BASE_URL = "https://command-center-api.internal";
+export const BINDING_BASE_URL = "https://command-center-api.internal";
 
 /**
  * The header Cloudflare Access adds to the incoming request. The API validates it on every call
@@ -15,7 +15,7 @@ const BINDING_BASE_URL = "https://command-center-api.internal";
 const ACCESS_JWT_HEADER = "Cf-Access-Jwt-Assertion";
 
 /** The headers to forward from the incoming request: the Access assertion, if present, and nothing else. */
-function forwardedHeaders(request: Request): Record<string, string> {
+export function forwardedHeaders(request: Request): Record<string, string> {
   const assertion = request.headers.get(ACCESS_JWT_HEADER);
   return assertion === null ? {} : { [ACCESS_JWT_HEADER]: assertion };
 }
