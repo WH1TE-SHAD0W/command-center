@@ -20,6 +20,7 @@ export const RECIPE_LIMITS = {
   note: 500,
   steps: 100,
   step: 2000,
+  query: 100,
 } as const;
 
 const text = (max: number) => z.string().trim().max(max);
@@ -61,5 +62,10 @@ const fields = createInsertSchema(kitchenRecipes, {
 
 /** Unknown keys are refused, so a mistyped field is never silently dropped. */
 export const createRecipeSchema = fields.strict();
+
+/** A search query (KIT-008): it needs at least one letter or digit to search for. */
+export const searchRecipesSchema = z.strictObject({
+  q: text(RECIPE_LIMITS.query).regex(/[\p{L}\p{N}]/u, "query must contain a letter or a digit"),
+});
 
 export type CreateRecipeInput = z.input<typeof createRecipeSchema>;
