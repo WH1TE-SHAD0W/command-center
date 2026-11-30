@@ -47,8 +47,8 @@ no meal plan and no grocery list, and nothing is ever deleted.
   2. Photos are archived, never deleted.
 
 ### KIT-005 Creating a recipe refuses a duplicate, ignoring case and accents
-- **Status:** accepted
-- **Delivered by:** #18
+- **Status:** implemented
+- **Delivered by:** #18 (PR #153)
 - **Acceptance:**
   1. Input is validated server-side, and the recipe is stored.
   2. Creating "Bryndzové halušky" while an active "bryndzove halusky" with the same variant exists
@@ -56,6 +56,12 @@ no meal plan and no grocery list, and nothing is ever deleted.
   3. An archived recipe does not block a new one with the same name.
   4. An unknown type or tag, an empty name or a malformed ingredient is refused with a field-level
      validation error.
+  5. Input over a limit is refused the same way. Limits: name 200 characters, variant 100,
+     servings a whole number from 1 to 100, source URL http or https and 2000 characters, 100
+     ingredients (name 200, unit 30, note 500, amount 0 or more), 100 steps of 2000 characters.
+  6. Variant labels ignore case and accents, as names do. The label is stored in lowercase without
+     accents.
+- **History:** 2026-11-30: the owner set the input limits and the variant rule (AC5, AC6).
 
 ### KIT-006 A recipe can be updated
 - **Status:** accepted
@@ -72,8 +78,10 @@ no meal plan and no grocery list, and nothing is ever deleted.
   2. Archived recipes are left out of lists by default; getting one by id still returns it, marked
      archived.
   3. Unarchiving clears `archived_at`.
-- **Open:** does unarchiving run the KIT-005 duplicate check against an active recipe with the same
-  name and variant? Settle in a spec PR before #19 starts.
+  4. Unarchiving runs the KIT-005 duplicate check: with an active recipe of the same name and
+     variant, it is refused with the duplicate error. The owner may give a new variant label with
+     the unarchive, which then applies.
+- **History:** 2026-11-30: the owner settled that unarchiving runs the duplicate check (AC4).
 
 ### KIT-008 Search finds recipes by name, tag or ingredient, ignoring accents
 - **Status:** accepted
@@ -85,6 +93,9 @@ no meal plan and no grocery list, and nothing is ever deleted.
      recipes.
   3. Archived recipes aren't returned, and the index stays correct after create, update and archive.
   4. An empty or over-long query gets a validation error. The query is parameterised.
+  5. Each word of the query matches the start of a word ("halus" finds "halušky"), and every word
+     must match. A query is at most 100 characters.
+- **History:** 2026-11-30: the owner set how a query matches and its limit (AC5).
 
 ### KIT-009 The kitchen has HTTP routes
 - **Status:** accepted

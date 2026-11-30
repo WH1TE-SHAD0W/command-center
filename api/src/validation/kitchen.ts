@@ -1,0 +1,65 @@
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+import { recipeTagSchema } from "../enums/recipe-tag";
+import { recipeTypeSchema } from "../enums/recipe-type";
+import { kitchenRecipes } from "../schema/kitchen";
+
+/**
+ * Input validation for the kitchen, shared by the HTTP routes and the MCP tools. The limits are
+ * the owner's (KIT-005 AC5). No field has a default, so the same fields can build a partial
+ * update schema; the database supplies the defaults on create.
+ */
+export const RECIPE_LIMITS = {
+  name: 200,
+  variant: 100,
+  servings: 100,
+  sourceUrl: 2000,
+  ingredients: 100,
+  ingredientName: 200,
+  unit: 30,
+  note: 500,
+  steps: 100,
+  step: 2000,
+} as const;
+
+const text = (max: number) => z.string().trim().max(max);
+
+export const ingredientSchema = z.strictObject({
+  name: text(RECIPE_LIMITS.ingredientName).min(1),
+  amount: z.number().min(0).nullable().optional(),
+  unit: text(RECIPE_LIMITS.unit).nullable().optional(),
+  note: text(RECIPE_LIMITS.note).nullable().optional(),
+});
+
+const fields = createInsertSchema(kitchenRecipes, {
+  name: text(RECIPE_LIMITS.name).min(1),
+  variant: text(RECIPE_LIMITS.variant).optional(),
+  type: recipeTypeSchema,
+  servings: z.number().int().min(1).max(RECIPE_LIMITS.servings).nullable().optional(),
+  tags: z.array(recipeTagSchema).max(50).optional(),
+  sourceUrl: z
+    .url({ protocol: /^https?$/ })
+    .max(RECIPE_LIMITS.sourceUrl)
+    .nullable()
+    .optional(),
+  ingredients: z.array(ingredientSchema).max(RECIPE_LIMITS.ingredients).optional(),
+  steps: z
+    .array(text(RECIPE_LIMITS.step).min(1))
+    .max(RECIPE_LIMITS.steps)
+    .nullable()
+    .optional(),
+}).pick({
+  name: true,
+  variant: true,
+  type: true,
+  servings: true,
+  tags: true,
+  sourceUrl: true,
+  ingredients: true,
+  steps: true,
+});
+
+/** Unknown keys are refused, so a mistyped field is never silently dropped. */
+export const createRecipeSchema = fields.strict();
+
+export type CreateRecipeInput = z.input<typeof createRecipeSchema>;
