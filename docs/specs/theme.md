@@ -19,7 +19,9 @@ the owner is the captain, and Hermes is the mind that knows them.
      variables), a lexicon (every UI string), glyphs (status and module marks) and a shell (the
      layout around every page).
   2. Every page and widget takes its colours, strings, marks and frame from the active theme.
-  3. Theme fonts are self-hosted; a theme loads nothing from an external host (CLAUDE.md).
+  3. Theme fonts are self-hosted; a theme loads nothing from an external host (CLAUDE.md). The Zora
+     theme uses Space Grotesk, Inter, JetBrains Mono and Exo 2, from `@fontsource` packages.
+- **History:** 2026-11-30: the owner chose the fonts and how they are hosted (AC3).
 
 ### THM-002 Modules and the API return meaning, never display words or colours
 - **Status:** accepted
@@ -46,9 +48,9 @@ the owner is the captain, and Hermes is the mind that knows them.
   2. Its look: a near-black field, cyan for structure and nominal states, gold for "you are here"
      and highlights, red only for faults; circles, arcs, tick rings and pills instead of boxes; thin
      lines.
-  3. The ship's intelligence is Hermes, the owner's agent (ADR 0006).
-- **Open:** does Hermes keep its own name in the theme (recommended, and it keeps a show
-  character's name out of the public repo), or take a ship-intelligence name?
+  3. The ship's intelligence is the owner's agent, Hermes (ADR 0006). The theme calls it **Zora**,
+     including in the header.
+- **History:** 2026-11-30: the owner named the ship's intelligence Zora in this theme (AC3).
 
 ### THM-005 Hermes is at the centre of the home page
 - **Status:** accepted
@@ -59,6 +61,8 @@ the owner is the captain, and Hermes is the mind that knows them.
 - **Open:** do pages carry a line from Hermes, and who writes it: API templates from module data,
   Hermes through a new MCP tool, or both? Suggested actions ("remind me at 22:00") would need a
   queue in the API that Hermes reads over MCP, because the worker cannot reach the LAN (context §4).
+- **History:** 2026-11-30: until this is settled, pages show no line; the component takes the text
+  as input and is hidden without it.
 
 ### THM-006 Holographic visuals are translated to a flat web page
 - **Status:** accepted
@@ -84,8 +88,12 @@ the owner is the captain, and Hermes is the mind that knows them.
      the bridge (home), alerts as yellow and red alert, and dates as a stardate next to the real
      date.
   2. A plain date and time stay available wherever a stardate is shown.
-- **Open:** the exact terms. Candidates from the brainstorm: bridge, personnel file, routines,
-  evening log, replicator programs, star chart, tasks, systems.
+  3. The navigation terms are Bridge, Routines, Captain's Record, Evening Log, Replicator, Systems,
+     Tasks and Star Chart, in that order. Only pages that exist are shown.
+  4. The stardate is computed from the current UTC time as `1000 * (year + 377 - 2323 + f)`, where
+     `f` is the elapsed fraction of the UTC year, with one decimal (2026-11-30 is about 80913).
+     The real date and time in UTC stand next to it.
+- **History:** 2026-11-30: the owner set the terms, the hidden pages and the stardate (AC3, AC4).
 
 ### THM-009 The active theme is chosen at runtime
 - **Status:** accepted
