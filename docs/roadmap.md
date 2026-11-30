@@ -18,7 +18,7 @@ and a fully working data flow. Every issue belongs to an epic. How a feature is 
 |---|---|---|
 | **Done** | closed (merged) | #9, #10, #11, #12, #13, #14, #15, #16, #17, #36, #40, #42, #52, #75, #89, #94, #18, #20, #19, #22 |
 | **Startable** | every dependency is closed and nothing is undecided in its requirements | #23 |
-| **Unblocked, needs your decision** | every dependency is closed, but a cited requirement still has an **Open:** line (or the issue has a **Decision needed**) | #21, #41, #54, #92, #58, #59, #68, #69, #78, #104, #105, #107, #114, #115 |
+| **Unblocked, needs your decision** | every dependency is closed, but a cited requirement still has an **Open:** line (or the issue has a **Decision needed**) | #21, #41, #54, #92, #58, #59, #68, #69, #78, #104, #105, #107, #114, #115, #157 |
 | **Locked** | at least one dependency is still open | #24–#26, #60–#67, #70–#74, #79–#85, #88, #106, #108–#113, #116–#124, #127, #133–#150 |
 | **Design pending** | no page design yet, even once unlocked | #86, #87, #125, #126 |
 | **Blocked outside this repo** | waits for work elsewhere | #4 (the portfolio's own worker first) |
@@ -38,7 +38,7 @@ requirement (owner, 2026-11-29: file now, settle in a spec PR before the task st
 | #130 | Bridge, the home page | `theme.md` (THM-005, THM-007), PLT-010 | #135 |
 | #131 | Captain's Record, the character page | `character.md` (CHR) | #137–#141 |
 | #6 | Kitchen recipe menu: the Replicator pages | `kitchen.md` (KIT) | #16–#26, #146–#148 |
-| #56 | Shared module foundation, and the shell of every page | `platform.md` (PLT-013 to PLT-015), `theme.md` | #58, #68, #104, #92, #133, #134 |
+| #56 | Shared module foundation, and the shell of every page | `platform.md` (PLT-013 to PLT-016), `theme.md` | #58, #68, #104, #92, #133, #134, #157 |
 | #57 | Cron jobs: the Tasks page (with #132, supersedes #1) | `jobs.md` (JOB) | #59–#67 |
 | #132 | Nightly check-ins: the Evening Log (split from #57) | `checkins.md` (CHK) | #69–#74, #144, #145 |
 | #77 | Meetup ideas backlog: the Star Chart (supersedes #3) | `ideas.md` (IDA) | #78–#88 |
@@ -83,6 +83,7 @@ flowchart LR
     I92["#92 Theme layer + shell"]
     I133["#133 Component kit"]
     I134["#134 Avatar trigger"]
+    I157["#157 Workers AI binding + connector"]
   end
 
   subgraph B["Bridge, epic #130"]
@@ -259,7 +260,7 @@ flowchart LR
 
   class I9,I10,I11,I12,I13,I14,I15,I16,I17,I36,I40,I42,I18,I20,I19,I22 done
   class I23 ready
-  class I21,I41,I54,I58,I59,I68,I69,I78,I92,I104,I105,I107,I114,I115 decide
+  class I21,I41,I54,I58,I59,I68,I69,I78,I92,I104,I105,I107,I114,I115,I157 decide
   class I24,I25,I26,I60,I61,I62,I63,I64,I65,I66,I67,I70,I71,I72,I73,I74,I79,I80,I81,I82,I83,I84,I85,I88,I106,I108,I109,I110,I111,I112,I113,I116,I117,I118,I119,I120,I121,I122,I123,I124,I127 locked
   class I133,I134,I135,I136,I137,I138,I139,I140,I141,I142,I143,I144,I145,I146,I147,I148,I149,I150 locked
   class I86,I87,I125,I126 design
@@ -273,7 +274,7 @@ waits for the **Open:** items of the requirements it cites.
 
 | Wave | Kitchen, foundation and shell | The other epics |
 |---|---|---|
-| 0 | #9 ✅ | — |
+| 0 | #9 ✅, #157 | — |
 | 1 | #10 ✅, #11 ✅, #12 ✅, #14 ✅, #16 ✅ | — |
 | 2 | #13 ✅, #15 ✅, #17 ✅, #36 ✅, #40 ✅, #41, #42 ✅, #92 | #58, #59, #68, #69, #78, #104, #105, #107, #114, #115 |
 | 3 | #18 ✅, #20 ✅, #23, #54, #133, #134 | #60, #70, #72, #79, #81, #106, #116 |
@@ -320,6 +321,7 @@ merges `main` in (no rebase, no force-push) before it is merged.
 | 92 | Build the theme layer with a Zora-style first theme (header, nav, footer) | #10 | Claude Code | THM-001–004, 006, 008; **open**: THM-004 and THM-008, which the design answers once a spec PR records them |
 | 133 | Build the shared Zora component kit | #92 | Claude Code | THM-001, 006, 007; who writes the Hermes line (THM-005) |
 | 134 | Add the avatar menu trigger to the header | #92 | Claude Code | no requirement yet; opens nothing (settings live in D1, changed through Hermes) |
+| 157 | Add the Workers AI binding and a model connector | — | not set | PLT-016, ADR 0017 (open items: failed or used-up calls, what data may go to a model) |
 
 ### Kitchen (epic #6)
 
