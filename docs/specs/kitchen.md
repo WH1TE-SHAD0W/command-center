@@ -65,14 +65,14 @@ no meal plan and no grocery list, and nothing is ever deleted.
 
 ### KIT-006 A recipe can be updated
 - **Status:** implemented
-- **Delivered by:** #19 (PR #?)
+- **Delivered by:** #19 (PR #155)
 - **Acceptance:**
   1. An update changes only the given fields and re-validates them.
   2. Changing the name runs the KIT-005 duplicate check.
 
 ### KIT-007 A recipe can be archived and unarchived, never deleted
 - **Status:** implemented
-- **Delivered by:** #19 (PR #?)
+- **Delivered by:** #19 (PR #155)
 - **Acceptance:**
   1. Archiving sets `archived_at`; archiving twice is harmless. Nothing is ever deleted.
   2. Archived recipes are left out of lists by default; getting one by id still returns it, marked
