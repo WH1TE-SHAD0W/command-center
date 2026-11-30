@@ -36,6 +36,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-006** A recipe can be updated
 - **KIT-007** A recipe can be archived and unarchived, never deleted
 - **KIT-008** Search finds recipes by name, tag or ingredient, ignoring accents
+- **KIT-010** Hermes manages recipes through MCP tools
 
 ### Factory ([spec](docs/specs/factory.md))
 How the app is built, as promises the factory keeps:

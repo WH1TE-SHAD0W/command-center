@@ -102,12 +102,13 @@ describe("PLT-007 #15 Serve the MCP server at /mcp with workers-oauth-provider",
   });
 
   describe("AC4: tools/list returns the tools registered by listed modules", () => {
-    it("lists no tools with the default module list (none yet)", async () => {
+    it("lists the listed modules' tools with the default module list", async () => {
       const defaultWorker = createWorker();
       const { access_token } = await connect(defaultWorker);
       const res = await mcp(defaultWorker, "tools/list", {}, access_token);
       expect(res.status).toBe(200);
-      expect((await rpcResult<ToolList>(res)).result?.tools).toEqual([]);
+      const names = (await rpcResult<ToolList>(res)).result?.tools.map((tool) => tool.name).sort();
+      expect(names).toEqual(["create_recipe", "get_recipe", "search_recipes", "update_recipe"]);
     });
 
     it("lists a listed module's tools and not an unlisted module's", async () => {

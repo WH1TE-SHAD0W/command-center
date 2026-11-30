@@ -110,8 +110,8 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **Open:** the unarchive route's path. Settle in a spec PR before #21 starts.
 
 ### KIT-010 Hermes manages recipes through MCP tools
-- **Status:** accepted
-- **Delivered by:** #22
+- **Status:** implemented
+- **Delivered by:** #22 (PR #156)
 - **Acceptance:**
   1. The tools `search_recipes`, `get_recipe`, `create_recipe` and `update_recipe` exist and only
      call the kitchen service.
