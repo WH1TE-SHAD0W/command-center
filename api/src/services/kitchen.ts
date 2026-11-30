@@ -1,8 +1,13 @@
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "../db";
-import { kitchenRecipes, type KitchenRecipe } from "../schema/kitchen";
-import { createRecipeSchema, searchRecipesSchema } from "../validation/kitchen";
+import { kitchenRecipes, type KitchenRecipe, type NewKitchenRecipe } from "../schema/kitchen";
+import {
+  createRecipeSchema,
+  searchRecipesSchema,
+  unarchiveRecipeSchema,
+  updateRecipeSchema,
+} from "../validation/kitchen";
 
 /** The kitchen's logic, and the only place that queries its tables (ADR 0011). */
 
@@ -19,6 +24,13 @@ export class DuplicateRecipeError extends Error {
   constructor(readonly existing: { id: string; name: string }) {
     super("a recipe with this name and variant already exists");
     this.name = "DuplicateRecipeError";
+  }
+}
+
+export class RecipeNotFoundError extends Error {
+  constructor(readonly id: string) {
+    super("recipe not found");
+    this.name = "RecipeNotFoundError";
   }
 }
 
@@ -120,4 +132,67 @@ export async function searchRecipes(db: Db, input: unknown): Promise<KitchenReci
       ),
     )
     .orderBy(asc(kitchenRecipes.nameNormalized), asc(kitchenRecipes.variant));
+}
+
+/** One recipe by id, archived ones included (KIT-007). */
+export async function getRecipe(db: Db, id: string): Promise<KitchenRecipe> {
+  const [row] = await db.select().from(kitchenRecipes).where(eq(kitchenRecipes.id, id)).limit(1);
+  if (!row) throw new RecipeNotFoundError(id);
+  return row;
+}
+
+/** Recipes by name; archived ones only on request (KIT-007). */
+export async function listRecipes(
+  db: Db,
+  { includeArchived = false }: { includeArchived?: boolean } = {},
+): Promise<KitchenRecipe[]> {
+  return db
+    .select()
+    .from(kitchenRecipes)
+    .where(includeArchived ? undefined : isNull(kitchenRecipes.archivedAt))
+    .orderBy(asc(kitchenRecipes.nameNormalized), asc(kitchenRecipes.variant));
+}
+
+async function write(db: Db, id: string, values: Partial<NewKitchenRecipe>): Promise<KitchenRecipe> {
+  const [row] = await db.update(kitchenRecipes).set(values).where(eq(kitchenRecipes.id, id)).returning();
+  return row;
+}
+
+/** Changes only the given fields (KIT-006). */
+export async function updateRecipe(db: Db, id: string, input: unknown): Promise<KitchenRecipe> {
+  const data = parseInput(updateRecipeSchema, input);
+  const current = await getRecipe(db, id);
+  if (Object.keys(data).length === 0) return current;
+
+  const nameNormalized = data.name === undefined ? current.nameNormalized : foldName(data.name);
+  const variant = data.variant === undefined ? current.variant : fold(data.variant);
+  const values = {
+    ...data,
+    nameNormalized,
+    variant,
+    ...(data.tags ? { tags: [...new Set(data.tags)] } : {}),
+  };
+
+  // An archived recipe cannot collide: only active ones are unique (KIT-003).
+  if (current.archivedAt) return write(db, id, values);
+  return guardDuplicate(db, nameNormalized, variant, id, () => write(db, id, values));
+}
+
+/** Archives, never removes (ADR 0009). Archiving again keeps the first time. */
+export async function archiveRecipe(db: Db, id: string): Promise<KitchenRecipe> {
+  const current = await getRecipe(db, id);
+  if (current.archivedAt) return current;
+  return write(db, id, { archivedAt: new Date() });
+}
+
+/** Makes a recipe active again, unless an active one has its name and variant (KIT-007 AC4). */
+export async function unarchiveRecipe(db: Db, id: string, input: unknown = {}): Promise<KitchenRecipe> {
+  const data = parseInput(unarchiveRecipeSchema, input);
+  const current = await getRecipe(db, id);
+  if (!current.archivedAt) return current;
+
+  const variant = data.variant === undefined ? current.variant : fold(data.variant);
+  return guardDuplicate(db, current.nameNormalized, variant, id, () =>
+    write(db, id, { archivedAt: null, variant }),
+  );
 }
