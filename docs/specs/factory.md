@@ -67,6 +67,7 @@ end are the factory's promises, at the level you would show a customer.
 | `adr` | writes an Architecture Decision Record |
 | `github-issues` | issue, label and status conventions |
 | `pii-sanitizer` | privacy rules and the redaction helper |
+| `tasteofux` | a short UX intake before a new or materially changed screen or flow is designed or built, and a review of the result |
 
 ## Hooks (`.claude/hooks/`) and rules (`.claude/rules/`)
 

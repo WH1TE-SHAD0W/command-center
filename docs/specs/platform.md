@@ -1,7 +1,7 @@
 # Spec: platform
 
 - **Module:** the shared foundation (no module of its own) · **Prefix:** `PLT` · **Epic:** #56 from PLT-013 on; none before it (#9–#15, #36, #40, #42)
-- **Intent:** context.md §3, §4, §5.2 (the day), §6 · **ADRs:** 0001, 0002, 0003, 0005, 0007, 0011, 0013
+- **Intent:** context.md §3, §4, §5.2 (the day), §6 · **ADRs:** 0001, 0002, 0003, 0005, 0007, 0011, 0013, 0017
 
 ## Purpose
 The two workers, the Access check, the MCP server with OAuth, the module registry, the data
@@ -166,3 +166,16 @@ Nothing here belongs to a single module.
   - Adding `triggers.crons` to the API's `wrangler.jsonc` needs the owner's explicit OK.
   - The cron expression or expressions, and how an entry picks the trigger it runs on.
   - What happens to the other entries when one throws.
+
+### PLT-016 AI models the API runs itself run on Cloudflare Workers AI
+- **Status:** accepted
+- **Acceptance:**
+  1. Every model call the API worker makes itself (for example embeddings, generation or
+     classification) goes to Cloudflare Workers AI. The API calls no other AI provider (ADR 0017).
+  2. Usage stays within the free daily allocation of Workers AI. No paid usage.
+  3. Every call goes through a connector (ADR 0011 rule 6): services never use the AI binding
+     directly, and tests run against a fake model.
+  4. This covers only the API's own calls. Hermes keeps its own models.
+- **Open:**
+  - What an action does when the model call fails or the allocation is used up.
+  - Which data may be sent to a model, in particular check-in answers.
