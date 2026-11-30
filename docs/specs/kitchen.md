@@ -48,7 +48,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
 
 ### KIT-005 Creating a recipe refuses a duplicate, ignoring case and accents
 - **Status:** implemented
-- **Delivered by:** #18 (PR #?)
+- **Delivered by:** #18 (PR #153)
 - **Acceptance:**
   1. Input is validated server-side, and the recipe is stored.
   2. Creating "Bryndzové halušky" while an active "bryndzove halusky" with the same variant exists
