@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import type { Hono } from "hono";
+import { Hono } from "hono";
 import type { AppEnv, Bindings } from "./app";
+import { registerKitchenTools } from "./mcp/kitchen";
 import type { OAuthProps } from "./oauth";
 
 /** What a module's MCP tools get for one request: the worker's bindings and the token's props. */
@@ -33,4 +34,7 @@ export interface Module {
 }
 
 /** The explicit module list. Add a module here, and remove it here. */
-export const modules: readonly Module[] = [];
+export const modules: readonly Module[] = [
+  // The kitchen has no HTTP routes yet (#21).
+  { name: "kitchen", routes: new Hono<AppEnv>(), mcp: registerKitchenTools },
+];
