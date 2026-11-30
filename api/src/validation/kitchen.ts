@@ -68,4 +68,12 @@ export const searchRecipesSchema = z.strictObject({
   q: text(RECIPE_LIMITS.query).regex(/[\p{L}\p{N}]/u, "query must contain a letter or a digit"),
 });
 
+/** Any subset of the create fields; absent fields keep their value (KIT-006). */
+export const updateRecipeSchema = fields.partial().strict();
+
+/** Unarchiving may carry a new variant label, to step around a duplicate (KIT-007). */
+export const unarchiveRecipeSchema = z.strictObject({
+  variant: text(RECIPE_LIMITS.variant).optional(),
+});
+
 export type CreateRecipeInput = z.input<typeof createRecipeSchema>;
