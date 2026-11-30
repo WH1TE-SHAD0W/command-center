@@ -119,6 +119,11 @@ describe("#18 create recipes with a duplicate check", () => {
     }
   });
 
+  it("KIT-005 AC2: letters of other scripts stay distinct (kana voicing marks)", async () => {
+    await createRecipe(db, recipe("かき"));
+    expect((await createRecipe(db, recipe("がき"))).nameNormalized).toBe("がき");
+  });
+
   it("KIT-005 AC6: variant labels ignore case and accents and are stored folded", async () => {
     await createRecipe(db, recipe("Synthetic Risotto"));
     const variant = await createRecipe(db, recipe("Synthetic Risotto", { variant: "Végétarien" }));
