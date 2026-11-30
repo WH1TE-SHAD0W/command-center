@@ -98,7 +98,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **History:** 2026-11-30: the owner set how a query matches and its limit (AC5).
 
 ### KIT-009 The kitchen has HTTP routes
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #21
 - **Acceptance:**
   1. `GET` and `POST /api/kitchen/recipes` (list with an optional search query, create),

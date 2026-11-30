@@ -6,6 +6,7 @@ import type { KitchenRecipe } from "../schema/kitchen";
 import {
   createRecipe,
   DuplicateRecipeError,
+  failureReason,
   getRecipe,
   RecipeNotFoundError,
   RecipeValidationError,
@@ -24,16 +25,6 @@ const reply = (value: unknown): CallToolResult => ({
 
 const refuse = (text: string): CallToolResult => ({ content: [{ type: "text", text }], isError: true });
 
-/**
- * What may be logged about an unexpected failure: its type, the SQLite code and a missing table's
- * name. Never the message itself, which can carry recipe values.
- */
-function reason(error: unknown): string {
-  if (!(error instanceof Error)) return "unknown";
-  const detail = String(error.cause ?? error.message).match(/no such table: \w+|SQLITE_[A-Z_]+/g);
-  return [error.name, ...(detail ?? [])].join(", ");
-}
-
 /** Turns the service's errors into text Hermes can relay. Recipes are personal: none are logged. */
 async function answer(tool: string, run: () => Promise<unknown>): Promise<CallToolResult> {
   try {
@@ -51,7 +42,7 @@ async function answer(tool: string, run: () => Promise<unknown>): Promise<CallTo
       return refuse(`Invalid input: ${JSON.stringify(error.fields)}`);
     }
     // A database error message carries the query's values, so it is not passed on.
-    console.error(`${tool} failed: ${reason(error)}`);
+    console.error(`${tool} failed: ${failureReason(error)}`);
     return refuse("The kitchen could not complete this. Try again.");
   }
 }
