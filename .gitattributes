@@ -1,0 +1,2 @@
+# D1 splits migrations into statements itself; CRLF can break trigger bodies there.
+api/migrations/*.sql text eol=lf

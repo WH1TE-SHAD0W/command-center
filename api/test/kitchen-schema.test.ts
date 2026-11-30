@@ -221,7 +221,7 @@ describe("#17 kitchen schema and its first migration", () => {
     expect(names).toContain("0000_kitchen_schema.sql");
 
     const { results } = await env.DB.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'kitchen_%' ORDER BY name",
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'kitchen_%' AND name NOT LIKE 'kitchen_recipes_fts%' ORDER BY name",
     ).all<{ name: string }>();
     expect(results.map((r) => r.name)).toEqual(["kitchen_recipe_photos", "kitchen_recipes"]);
   });

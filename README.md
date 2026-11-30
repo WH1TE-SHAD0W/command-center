@@ -33,6 +33,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-003** A recipe holds every field the owner gives it
 - **KIT-004** A recipe has photos
 - **KIT-005** Creating a recipe refuses a duplicate, ignoring case and accents
+- **KIT-008** Search finds recipes by name, tag or ingredient, ignoring accents
 
 ### Factory ([spec](docs/specs/factory.md))
 How the app is built, as promises the factory keeps:
