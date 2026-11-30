@@ -1,6 +1,12 @@
 # Kitchen
 
-Saving and finding the dishes you have cooked, by chat. There is no kitchen web page yet.
+Saving and finding the dishes you have cooked: by chat, and on the menu page.
+
+## The menu page (KIT-013)
+
+Open **Replicator** in the top bar. The menu lists your dishes grouped by type, with servings and
+tags. Type in the search line and press Enter (accents are ignored), or pick a course to show only
+that type. Opening a single recipe is not built yet, so a dish link shows "not found".
 
 ## Connect once
 
@@ -27,4 +33,4 @@ Say it in plain words, for example "save today's synthetic bean soup, 4 servings
 
 ## Not there yet
 
-Photos, a menu page, listing every recipe at once, and archiving by chat.
+Photos, the recipe page, and archiving by chat.

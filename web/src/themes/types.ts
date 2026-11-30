@@ -1,3 +1,6 @@
+import type { RecipeTag } from "../../../api/src/enums/recipe-tag";
+import type { RecipeType } from "../../../api/src/enums/recipe-type";
+
 /** What every theme supplies (THM-001). Pages and widgets give meaning; the theme gives the rest. */
 
 /** The pages of the app, in navigation order (THM-008 AC3). */
@@ -22,6 +25,20 @@ export interface Lexicon {
   footer: (page: string) => string;
   version: (version: string) => string;
   online: string;
+  kitchen: {
+    title: string;
+    subtitle: (dishes: number) => string;
+    search: string;
+    searchHint: string;
+    courseLabel: string;
+    allCourses: string;
+    courses: Record<`${RecipeType}`, string>;
+    tags: Record<`${RecipeTag}`, string>;
+    serves: (servings: number) => string;
+    empty: string;
+    noMatch: string;
+    errorTitle: string;
+  };
   health: {
     ok: string;
     errorTitle: string;

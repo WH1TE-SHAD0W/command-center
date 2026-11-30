@@ -139,7 +139,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
   3. The route is behind Access, and the web worker forwards `/img/*` over the binding.
 
 ### KIT-013 The menu page groups dishes by type
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #25 (design: `docs/design/zora/replicator-menu.html`)
 - **Acceptance:**
   1. Active recipes are grouped by type in KIT-001 order; empty groups are hidden.
