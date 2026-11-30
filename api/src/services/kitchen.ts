@@ -1,8 +1,8 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "../db";
 import { kitchenRecipes, type KitchenRecipe } from "../schema/kitchen";
-import { createRecipeSchema } from "../validation/kitchen";
+import { createRecipeSchema, searchRecipesSchema } from "../validation/kitchen";
 
 /** The kitchen's logic, and the only place that queries its tables (ADR 0011). */
 
@@ -96,4 +96,28 @@ export async function createRecipe(db: Db, input: unknown): Promise<KitchenRecip
       .returning();
     return created;
   });
+}
+
+/**
+ * Active recipes matching every word of the query as the start of a word in the name, a tag or an
+ * ingredient name, ignoring case and accents (KIT-008). Only letters and digits reach the FTS
+ * expression, each quoted, and it is bound as a parameter. Raw SQL is for FTS5 only (ADR 0010).
+ */
+export async function searchRecipes(db: Db, input: unknown): Promise<KitchenRecipe[]> {
+  const { q } = parseInput(searchRecipesSchema, input);
+  const match = fold(q)
+    .match(/[\p{L}\p{N}]+/gu)!
+    .map((word) => `"${word}"*`)
+    .join(" ");
+
+  return db
+    .select()
+    .from(kitchenRecipes)
+    .where(
+      and(
+        isNull(kitchenRecipes.archivedAt),
+        sql`${kitchenRecipes.id} IN (SELECT recipe_id FROM kitchen_recipes_fts WHERE kitchen_recipes_fts MATCH ${match})`,
+      ),
+    )
+    .orderBy(asc(kitchenRecipes.nameNormalized), asc(kitchenRecipes.variant));
 }

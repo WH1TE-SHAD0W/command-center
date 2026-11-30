@@ -84,8 +84,8 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **History:** 2026-11-30: the owner settled that unarchiving runs the duplicate check (AC4).
 
 ### KIT-008 Search finds recipes by name, tag or ingredient, ignoring accents
-- **Status:** accepted
-- **Delivered by:** #20
+- **Status:** implemented
+- **Delivered by:** #20 (PR #?)
 - **Acceptance:**
   1. An FTS5 index covers name, tags and ingredient names, with a tokenizer that removes diacritics;
      its migration is in the shared `api/migrations/` folder.
