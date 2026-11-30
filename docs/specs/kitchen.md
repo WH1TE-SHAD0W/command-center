@@ -102,12 +102,12 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **Delivered by:** #21
 - **Acceptance:**
   1. `GET` and `POST /api/kitchen/recipes` (list with an optional search query, create),
-     `GET` and `PATCH /api/kitchen/recipes/:id`, `POST /api/kitchen/recipes/:id/archive`, and an
-     unarchive route. There is no `DELETE` route.
+     `GET` and `PATCH /api/kitchen/recipes/:id`, `POST /api/kitchen/recipes/:id/archive` and
+     `POST /api/kitchen/recipes/:id/unarchive`. There is no `DELETE` route.
   2. Invalid input gets `400` with field errors, a duplicate `409` with the existing id, an unknown
      id `404`.
   3. Every route is behind the Access check (PLT-002); without it, `401`.
-- **Open:** the unarchive route's path. Settle in a spec PR before #21 starts.
+- **History:** 2026-11-30: the owner set the unarchive route's path (AC1).
 
 ### KIT-010 Hermes manages recipes through MCP tools
 - **Status:** implemented
@@ -143,9 +143,15 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **Delivered by:** #25 (design: `docs/design/zora/replicator-menu.html`)
 - **Acceptance:**
   1. Active recipes are grouped by type in KIT-001 order; empty groups are hidden.
-  2. Each dish shows its name and first photo, if any; tapping it opens the recipe page.
+  2. Each dish shows its name, its servings if set and its tags; tapping it opens the recipe page
+     at `/kitchen/<id>` (KIT-014; "not found" until that is built).
   3. A search box filters through KIT-008, and "halusky" finds "halušky".
   4. Easy to use on a phone screen. User content is escaped, never `{@html}`.
+  5. The page shows the number of active dishes, and a course filter (all, then the KIT-001 types)
+     that narrows the menu to one type.
+  6. With no dishes to show, it says so; if the API fails, it shows an error without its details.
+- **History:** 2026-11-30: the owner moved photos to KIT-015, dropped the design's "cooked again"
+  star, and approved the design's servings, tags, dish count and course filter (AC2, AC5, AC6).
 
 ### KIT-014 The recipe page shows every field
 - **Status:** accepted
@@ -155,3 +161,10 @@ no meal plan and no grocery list, and nothing is ever deleted.
      ingredients (amount, unit, name, note), photos through KIT-012, and the steps if present.
   2. An archived recipe still opens, marked archived. An unknown id shows a 404 page.
   3. Easy to use on a phone screen. Escaping only, never `{@html}`.
+
+### KIT-015 The menu shows each dish's first photo
+- **Status:** accepted
+- **Delivered by:** #26
+- **Acceptance:**
+  1. A dish with a photo shows its first one on the menu, through KIT-012; a dish without one shows
+     no placeholder.
