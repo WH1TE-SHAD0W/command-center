@@ -24,8 +24,18 @@ const reply = (value: unknown): CallToolResult => ({
 
 const refuse = (text: string): CallToolResult => ({ content: [{ type: "text", text }], isError: true });
 
-/** Turns the service's errors into text Hermes can relay. Nothing is logged: recipes are personal. */
-async function answer(run: () => Promise<unknown>): Promise<CallToolResult> {
+/**
+ * What may be logged about an unexpected failure: its type, the SQLite code and a missing table's
+ * name. Never the message itself, which can carry recipe values.
+ */
+function reason(error: unknown): string {
+  if (!(error instanceof Error)) return "unknown";
+  const detail = String(error.cause ?? error.message).match(/no such table: \w+|SQLITE_[A-Z_]+/g);
+  return [error.name, ...(detail ?? [])].join(", ");
+}
+
+/** Turns the service's errors into text Hermes can relay. Recipes are personal: none are logged. */
+async function answer(tool: string, run: () => Promise<unknown>): Promise<CallToolResult> {
   try {
     return reply(await run());
   } catch (error) {
@@ -41,6 +51,7 @@ async function answer(run: () => Promise<unknown>): Promise<CallToolResult> {
       return refuse(`Invalid input: ${JSON.stringify(error.fields)}`);
     }
     // A database error message carries the query's values, so it is not passed on.
+    console.error(`${tool} failed: ${reason(error)}`);
     return refuse("The kitchen could not complete this. Try again.");
   }
 }
@@ -66,7 +77,7 @@ export const registerKitchenTools: McpRegistrar = (server, context) => {
         "Search before creating a recipe.",
       inputSchema: searchRecipesSchema,
     },
-    (input) => answer(async () => ({ recipes: (await searchRecipes(db, input)).map(summary) })),
+    (input) => answer("search_recipes", async () => ({ recipes: (await searchRecipes(db, input)).map(summary) })),
   );
 
   server.registerTool(
@@ -75,7 +86,7 @@ export const registerKitchenTools: McpRegistrar = (server, context) => {
       description: "Get one recipe with every field, by its id.",
       inputSchema: z.strictObject({ id: idSchema }),
     },
-    ({ id }) => answer(() => getRecipe(db, id)),
+    ({ id }) => answer("get_recipe", () => getRecipe(db, id)),
   );
 
   server.registerTool(
@@ -86,7 +97,7 @@ export const registerKitchenTools: McpRegistrar = (server, context) => {
         "owner gave. A dish that already exists is refused; a genuine variant needs a variant label.",
       inputSchema: createRecipeSchema,
     },
-    (input) => answer(() => createRecipe(db, input)),
+    (input) => answer("create_recipe", () => createRecipe(db, input)),
   );
 
   server.registerTool(
@@ -96,6 +107,6 @@ export const registerKitchenTools: McpRegistrar = (server, context) => {
         "Change a recipe. Only the given fields change; a given list replaces the whole list.",
       inputSchema: updateRecipeSchema.extend({ id: idSchema }),
     },
-    ({ id, ...changes }) => answer(() => updateRecipe(db, id, changes)),
+    ({ id, ...changes }) => answer("update_recipe", () => updateRecipe(db, id, changes)),
   );
 };

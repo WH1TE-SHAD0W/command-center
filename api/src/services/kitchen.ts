@@ -45,9 +45,19 @@ export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.ou
   throw new RecipeValidationError(fields);
 }
 
-/** Folds a name or variant label for comparison: no case, no accents, single spaces. */
+/**
+ * Folds a name or variant label for comparison: no case, no accents, single spaces. Only the
+ * combining accents U+0300-U+036F are dropped, so marks that change a letter in other scripts
+ * (Japanese kana) stay, and NFC puts decomposed syllables (Korean) back together.
+ */
 export function fold(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function foldName(name: string): string {
