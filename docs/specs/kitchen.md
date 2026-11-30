@@ -120,7 +120,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
      and id.
 
 ### KIT-011 Photos are uploaded through a one-time URL into R2
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #23
 - **Acceptance:**
   1. The MCP tool `request_upload` returns `/uploads/<token>`: single use, valid for 10 minutes,

@@ -1,8 +1,19 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "../db";
-import { kitchenRecipes, type KitchenRecipe, type NewKitchenRecipe } from "../schema/kitchen";
+import { PhotoType } from "../enums/photo-type";
 import {
+  kitchenRecipePhotos,
+  kitchenRecipes,
+  kitchenUploadTokens,
+  type KitchenRecipe,
+  type KitchenRecipePhoto,
+  type NewKitchenRecipe,
+} from "../schema/kitchen";
+import {
+  attachPhotoSchema,
+  UPLOAD_MAX_BYTES,
+  UPLOAD_TTL_MS,
   createRecipeSchema,
   searchRecipesSchema,
   unarchiveRecipeSchema,
@@ -215,4 +226,164 @@ export async function unarchiveRecipe(db: Db, id: string, input: unknown = {}): 
   return guardDuplicate(db, current.nameNormalized, variant, id, () =>
     write(db, id, { archivedAt: null, variant }),
   );
+}
+
+/** A refused upload or attachment (KIT-011), with the HTTP status that says why. */
+export class UploadError extends Error {
+  constructor(
+    readonly status: 404 | 409 | 411 | 413 | 415,
+    message: string,
+  ) {
+    super(message);
+    this.name = "UploadError";
+  }
+}
+
+const hex = (bytes: ArrayBuffer) =>
+  [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+const hashToken = async (token: string) =>
+  hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+
+/** A new one-time upload token. Only its hash is stored. */
+export async function createUpload(db: Db, now = new Date()) {
+  const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
+  const expiresAt = new Date(now.getTime() + UPLOAD_TTL_MS);
+  await db.insert(kitchenUploadTokens).values({ tokenHash: await hashToken(token), expiresAt });
+  return { token, expiresAt };
+}
+
+const startsWith = (bytes: Uint8Array, signature: number[], at = 0) =>
+  signature.every((byte, index) => bytes[at + index] === byte);
+
+/** What each allowed type's file begins with, and its extension. */
+const PHOTO_FORMATS: Record<PhotoType, { ext: string; matches: (head: Uint8Array) => boolean }> = {
+  [PhotoType.Jpeg]: { ext: "jpg", matches: (head) => startsWith(head, [0xff, 0xd8, 0xff]) },
+  [PhotoType.Png]: {
+    ext: "png",
+    matches: (head) => startsWith(head, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  },
+  [PhotoType.Webp]: {
+    ext: "webp",
+    // "RIFF", four bytes of length, "WEBP".
+    matches: (head) =>
+      startsWith(head, [0x52, 0x49, 0x46, 0x46]) && startsWith(head, [0x57, 0x45, 0x42, 0x50], 8),
+  },
+};
+
+const SIGNATURE_BYTES = 12;
+
+export interface Upload {
+  contentType: string | undefined;
+  contentLength: string | undefined;
+  body: ReadableStream<Uint8Array> | null;
+}
+
+/** Reads until the signature can be checked; returns the chunks read so they can be replayed. */
+async function readHead(reader: ReadableStreamDefaultReader<Uint8Array>) {
+  const chunks: Uint8Array[] = [];
+  const head = new Uint8Array(SIGNATURE_BYTES);
+  let size = 0;
+  while (size < SIGNATURE_BYTES) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    head.set(value.subarray(0, SIGNATURE_BYTES - Math.min(size, SIGNATURE_BYTES)), size);
+    size += value.length;
+    chunks.push(value);
+  }
+  return { chunks, head };
+}
+
+/**
+ * Streams one upload into R2 and returns its key. Everything is checked before the token is
+ * claimed, and a failed write gives it back, so only a successful upload uses it up (KIT-011).
+ * The claim is one conditional update, so two uploads cannot both use a token.
+ */
+export async function storeUpload(db: Db, files: R2Bucket, token: string, upload: Upload) {
+  const tokenHash = await hashToken(token);
+  const usable = () =>
+    and(
+      eq(kitchenUploadTokens.tokenHash, tokenHash),
+      isNull(kitchenUploadTokens.usedAt),
+      gt(kitchenUploadTokens.expiresAt, new Date()),
+    );
+  const refused = () => new UploadError(404, "this upload link is unknown, used or expired");
+  const [known] = await db.select().from(kitchenUploadTokens).where(usable()).limit(1);
+  if (!known) throw refused();
+
+  const type = Object.values(PhotoType).find((value) => value === upload.contentType);
+  if (!type) throw new UploadError(415, "only jpeg, png and webp photos are accepted");
+  const length = Number(upload.contentLength);
+  if (!upload.body || !Number.isInteger(length) || length <= 0) {
+    throw new UploadError(411, "the upload needs its length");
+  }
+  if (length > UPLOAD_MAX_BYTES) throw new UploadError(413, "the photo is over 20 MB");
+
+  const reader = upload.body.getReader();
+  const { chunks, head } = await readHead(reader);
+  const format = PHOTO_FORMATS[type];
+  if (!format.matches(head)) {
+    await reader.cancel();
+    throw new UploadError(415, "the file is not the type it says it is");
+  }
+
+  const key = `kitchen/${crypto.randomUUID()}.${format.ext}`;
+  const claimed = await db
+    .update(kitchenUploadTokens)
+    .set({ usedAt: new Date(), r2Key: key })
+    .where(usable())
+    .returning();
+  if (claimed.length === 0) throw refused();
+
+  // R2 needs a stream of known length; a body that differs from it fails the write.
+  const { readable, writable } = new FixedLengthStream(length);
+  const pump = async () => {
+    const writer = writable.getWriter();
+    try {
+      for (const chunk of chunks) await writer.write(chunk);
+      for (let next = await reader.read(); !next.done; next = await reader.read()) {
+        await writer.write(next.value);
+      }
+      await writer.close();
+    } catch (error) {
+      await writer.abort(error).catch(() => {});
+      throw error;
+    }
+  };
+  const results = await Promise.allSettled([
+    pump(),
+    files.put(key, readable, { httpMetadata: { contentType: type } }),
+  ]);
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure) {
+    await db
+      .update(kitchenUploadTokens)
+      .set({ usedAt: null, r2Key: null })
+      .where(eq(kitchenUploadTokens.tokenHash, tokenHash));
+    throw failure.reason;
+  }
+  return { key };
+}
+
+/** Links an uploaded object to a recipe (KIT-011 AC4). */
+export async function attachPhoto(
+  db: Db,
+  files: R2Bucket,
+  recipeId: string,
+  input: unknown,
+): Promise<KitchenRecipePhoto> {
+  const { key } = parseInput(attachPhotoSchema, input);
+  await getRecipe(db, recipeId);
+  if (!(await files.head(key))) throw new UploadError(404, "no uploaded photo has this key");
+
+  await db.insert(kitchenRecipePhotos).values({ recipeId, r2Key: key }).onConflictDoNothing();
+  const [photo] = await db
+    .select()
+    .from(kitchenRecipePhotos)
+    .where(eq(kitchenRecipePhotos.r2Key, key))
+    .limit(1);
+  if (photo.recipeId !== recipeId) {
+    throw new UploadError(409, "this photo is already on another recipe");
+  }
+  return photo;
 }

@@ -39,6 +39,9 @@ grocery list and no cooked log.
 
 The table layout is **not decided yet**.
 
+`kitchen_upload_tokens` (KIT-011): `token_hash` (SHA-256, primary key), `expires_at`, `used_at`,
+`r2_key`, `created_at`.
+
 ## ideas (#3)
 ```sql
 ideas  (id, external_id UNIQUE, captured_at, source /* meetup name */, tags TEXT /* JSON array */,

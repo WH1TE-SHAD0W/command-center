@@ -1,10 +1,13 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { createDb } from "../db";
+import { PhotoType } from "../enums/photo-type";
 import type { McpRegistrar } from "../modules";
 import type { KitchenRecipe } from "../schema/kitchen";
 import {
+  attachPhoto,
   createRecipe,
+  createUpload,
   DuplicateRecipeError,
   failureReason,
   getRecipe,
@@ -12,8 +15,15 @@ import {
   RecipeValidationError,
   searchRecipes,
   updateRecipe,
+  UploadError,
 } from "../services/kitchen";
-import { createRecipeSchema, searchRecipesSchema, updateRecipeSchema } from "../validation/kitchen";
+import {
+  attachPhotoSchema,
+  createRecipeSchema,
+  searchRecipesSchema,
+  updateRecipeSchema,
+  UPLOAD_MAX_BYTES,
+} from "../validation/kitchen";
 
 /** The kitchen's MCP tools (KIT-010). They only validate and call the kitchen service. */
 
@@ -38,6 +48,7 @@ async function answer(tool: string, run: () => Promise<unknown>): Promise<CallTo
       );
     }
     if (error instanceof RecipeNotFoundError) return refuse("No recipe has this id.");
+    if (error instanceof UploadError) return refuse(`Refused: ${error.message}.`);
     if (error instanceof RecipeValidationError) {
       return refuse(`Invalid input: ${JSON.stringify(error.fields)}`);
     }
@@ -99,5 +110,36 @@ export const registerKitchenTools: McpRegistrar = (server, context) => {
       inputSchema: updateRecipeSchema.extend({ id: idSchema }),
     },
     ({ id, ...changes }) => answer("update_recipe", () => updateRecipe(db, id, changes)),
+  );
+
+  server.registerTool(
+    "request_upload",
+    {
+      description:
+        "Get a one-time path for uploading one dish photo. PUT the raw file bytes to this path " +
+        "on this server's origin, with its Content-Type; the reply carries a key for " +
+        "attach_photo. The path works once and expires in 10 minutes.",
+      inputSchema: z.strictObject({}),
+    },
+    () =>
+      answer("request_upload", async () => {
+        const { token, expiresAt } = await createUpload(db);
+        return {
+          path: `/uploads/${token}`,
+          expires_at: expiresAt.toISOString(),
+          max_bytes: UPLOAD_MAX_BYTES,
+          types: Object.values(PhotoType),
+        };
+      }),
+  );
+
+  server.registerTool(
+    "attach_photo",
+    {
+      description: "Add an uploaded photo (its key) to a recipe (its id).",
+      inputSchema: attachPhotoSchema.extend({ id: idSchema }),
+    },
+    ({ id, ...input }) =>
+      answer("attach_photo", () => attachPhoto(db, context.env.FILES, id, input)),
   );
 };

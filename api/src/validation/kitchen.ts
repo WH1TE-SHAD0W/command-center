@@ -77,3 +77,11 @@ export const unarchiveRecipeSchema = z.strictObject({
 });
 
 export type CreateRecipeInput = z.input<typeof createRecipeSchema>;
+
+export const UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
+export const UPLOAD_TTL_MS = 10 * 60 * 1000;
+
+/** A key as an upload returns it (KIT-011). */
+export const attachPhotoSchema = z.strictObject({
+  key: z.string().regex(/^kitchen\/[0-9a-f-]{36}\.(jpg|png|webp)$/, "not an upload key"),
+});

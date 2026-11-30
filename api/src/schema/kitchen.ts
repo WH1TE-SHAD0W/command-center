@@ -83,6 +83,19 @@ export const kitchenRecipePhotos = sqliteTable(
   (t) => [index("kitchen_recipe_photos_recipe_id_idx").on(t.recipeId)],
 );
 
+/**
+ * One-time upload links (KIT-011). Only the token's SHA-256 is kept, so the table cannot be used
+ * to upload. Rows stay after use or expiry (ADR 0009).
+ */
+export const kitchenUploadTokens = sqliteTable("kitchen_upload_tokens", {
+  tokenHash: text("token_hash").primaryKey(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  /** The object a successful upload stored. */
+  r2Key: text("r2_key"),
+  createdAt: createdAt(),
+});
+
 export type KitchenRecipe = typeof kitchenRecipes.$inferSelect;
 export type NewKitchenRecipe = typeof kitchenRecipes.$inferInsert;
 export type KitchenRecipePhoto = typeof kitchenRecipePhotos.$inferSelect;

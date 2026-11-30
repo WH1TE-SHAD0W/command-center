@@ -223,6 +223,6 @@ describe("#17 kitchen schema and its first migration", () => {
     const { results } = await env.DB.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'kitchen_%' AND name NOT LIKE 'kitchen_recipes_fts%' ORDER BY name",
     ).all<{ name: string }>();
-    expect(results.map((r) => r.name)).toEqual(["kitchen_recipe_photos", "kitchen_recipes"]);
+    expect(results.map((r) => r.name)).toEqual(["kitchen_recipe_photos", "kitchen_recipes", "kitchen_upload_tokens"]);
   });
 });

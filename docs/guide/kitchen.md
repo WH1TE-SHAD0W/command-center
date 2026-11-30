@@ -31,6 +31,13 @@ Say it in plain words, for example "save today's synthetic bean soup, 4 servings
 - **Search** ignores accents. Each word matches the start of a word, and all words must match
   (KIT-008).
 
+## Photos (KIT-011)
+
+Send Hermes a photo of a dish. Hermes asks for a one-time link (`request_upload`), uploads the
+file to it and adds it to the recipe (`attach_photo`). jpeg, png and webp up to 20 MB are
+accepted. The link works for one successful upload within 10 minutes. Photos are stored privately
+and are not shown on any page yet.
+
 ## Not there yet
 
-Photos, the recipe page, and archiving by chat.
+Seeing photos, the recipe page, and archiving by chat.
