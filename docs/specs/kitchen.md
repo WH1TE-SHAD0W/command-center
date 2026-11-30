@@ -85,7 +85,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
 
 ### KIT-008 Search finds recipes by name, tag or ingredient, ignoring accents
 - **Status:** implemented
-- **Delivered by:** #20 (PR #?)
+- **Delivered by:** #20 (PR #154)
 - **Acceptance:**
   1. An FTS5 index covers name, tags and ingredient names, with a tokenizer that removes diacritics;
      its migration is in the shared `api/migrations/` folder.
