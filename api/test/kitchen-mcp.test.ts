@@ -27,12 +27,14 @@ describe("#22 kitchen MCP tools", () => {
     token = (await connect(worker)).access_token;
   });
 
-  it("KIT-010 AC1: the four tools are listed with their input schemas", async () => {
+  it("KIT-010 AC1: the recipe tools are listed with their input schemas", async () => {
     const res = await mcp(worker, "tools/list", {}, token);
     const { result } = await rpcResult<{ tools: { name: string; inputSchema: { properties: object } }[] }>(res);
     expect(result!.tools.map((t) => t.name).sort()).toEqual([
+      "attach_photo",
       "create_recipe",
       "get_recipe",
+      "request_upload",
       "search_recipes",
       "update_recipe",
     ]);

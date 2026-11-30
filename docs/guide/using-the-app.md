@@ -29,8 +29,7 @@ Hermes Agent talks to the app's MCP server at `/mcp` (PLT-007).
 1. Add the app as a custom MCP server in Hermes, with the URL `https://<your domain>/mcp`.
 2. Hermes registers itself and opens `/authorize` in your browser. Sign in through Access; the
    consent page shows the client's name and where it will redirect (PLT-008). Approve it.
-3. Hermes receives a token and can list the tools of the registered modules: today the four
-   [kitchen tools](kitchen.md) (KIT-010).
+3. Hermes receives a token and can list the tools of the registered modules: today the [kitchen tools](kitchen.md) (KIT-010, KIT-011).
 
 If `OAUTH_CONSENT_SECRET` is set on the API worker, an approval is remembered; otherwise the consent
 page shows every time (PLT-008).

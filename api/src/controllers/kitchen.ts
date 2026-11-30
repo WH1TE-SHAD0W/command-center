@@ -12,8 +12,10 @@ import {
   RecipeNotFoundError,
   RecipeValidationError,
   searchRecipes,
+  storeUpload,
   unarchiveRecipe,
   updateRecipe,
+  UploadError,
 } from "../services/kitchen";
 
 /** The kitchen's HTTP usage (KIT-009): read the request, call the service, shape the response. */
@@ -44,6 +46,7 @@ export function kitchenError(error: Error, c: Context<AppEnv>) {
     return c.json({ error: "duplicate recipe", existing: error.existing }, 409);
   }
   if (error instanceof RecipeNotFoundError) return c.json({ error: "recipe not found" }, 404);
+  if (error instanceof UploadError) return c.json({ error: error.message }, error.status);
   console.error(`kitchen request failed: ${failureReason(error)}`);
   return c.json({ error: "internal error" }, 500);
 }
@@ -75,4 +78,19 @@ export const archive = factory.createHandlers(async (c) =>
 
 export const unarchive = factory.createHandlers(async (c) =>
   c.json(await unarchiveRecipe(db(c), c.req.param("id")!, await body(c, {}))),
+);
+
+/**
+ * `PUT /uploads/<token>` (KIT-011). No Access check: the one-time token is the authentication
+ * (ADR 0007). The token is never logged.
+ */
+export const upload = factory.createHandlers(async (c) =>
+  c.json(
+    await storeUpload(db(c), c.env.FILES, c.req.param("token")!, {
+      contentType: c.req.header("content-type"),
+      contentLength: c.req.header("content-length"),
+      body: c.req.raw.body,
+    }),
+    201,
+  ),
 );
