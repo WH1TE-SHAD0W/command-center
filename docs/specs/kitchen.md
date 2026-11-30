@@ -141,10 +141,14 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **Status:** accepted
 - **Delivered by:** #24
 - **Acceptance:**
-  1. `GET /img/<key>?w=<width>` reads the private R2 bucket, resizes with the Images binding, and
-     returns long-lived cache headers. Widths: 320, 640, 960, 1280.
-  2. An unknown key gets `404`; any other width `400`.
+  1. `GET /img/<key>?w=<width>`, with the original's key, returns the stored copy of that width
+     (KIT-016) from the private R2 bucket, with long-lived cache headers. Widths: 320, 640, 960,
+     1280.
+  2. An unknown key gets `404`; a missing or any other width `400`.
   3. The route is behind Access, and the web worker forwards `/img/*` over the binding.
+  4. While the copy is not there yet, the original is returned and is not cached.
+- **History:** 2026-11-30: the owner moved resizing from the request to the background (ADR 0018,
+  AC1, AC4).
 
 ### KIT-013 The menu page groups dishes by type
 - **Status:** implemented
@@ -176,3 +180,15 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **Acceptance:**
   1. A dish with a photo shows its first one on the menu, through KIT-012; a dish without one shows
      no placeholder.
+
+### KIT-016 Attached photos are resized in the background
+- **Status:** accepted
+- **Delivered by:** #24
+- **Acceptance:**
+  1. `attach_photo` puts a resize job on a queue; it does not wait for the resizing. An upload that
+     is never attached is not resized.
+  2. The job stores WebP copies 320, 640, 960 and 1280 wide in the private R2 bucket, next to the
+     original, which stays unchanged. A photo is never enlarged.
+  3. A failed job is retried by the queue. Attaching the same photo again queues it again, and
+     copies already stored are kept.
+
