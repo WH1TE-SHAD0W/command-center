@@ -40,6 +40,11 @@ describe("#20 search recipes with FTS5", () => {
     expect(await names("unsearchednote")).toEqual([]);
   });
 
+  it("KIT-008 AC2: finds a name written in another script", async () => {
+    await createRecipe(db, { name: "합성 요리", type: RecipeType.Main });
+    expect(await names("합성")).toEqual(["합성 요리"]);
+  });
+
   it("KIT-008 AC3: archived recipes are not returned, and the index follows updates", async () => {
     const pie = await createRecipe(db, { name: "Synthetic Plum Pie", type: RecipeType.Dessert });
     expect(await names("plum")).toEqual(["Synthetic Plum Pie"]);

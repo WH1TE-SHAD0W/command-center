@@ -277,9 +277,9 @@ waits for the **Open:** items of the requirements it cites.
 | 0 | #9 ✅, #157 | — |
 | 1 | #10 ✅, #11 ✅, #12 ✅, #14 ✅, #16 ✅ | — |
 | 2 | #13 ✅, #15 ✅, #17 ✅, #36 ✅, #40 ✅, #41, #42 ✅, #92 | #58, #59, #68, #69, #78, #104, #105, #107, #114, #115 |
-| 3 | #18, #20, #23, #54, #133, #134 | #60, #70, #72, #79, #81, #106, #116 |
-| 4 | #19, #24 | #61, #71, #73, #80, #88, #108, #109, #117, #135, #137 |
-| 5 | #21, #22 | #62, #74, #82, #83, #110, #111, #112, #118, #138, #139, #144 |
+| 3 | #18 ✅, #20 ✅, #23, #54, #133, #134 | #60, #70, #72, #79, #81, #106, #116 |
+| 4 | #19 ✅, #24 | #61, #71, #73, #80, #88, #108, #109, #117, #135, #137 |
+| 5 | #21, #22 ✅ | #62, #74, #82, #83, #110, #111, #112, #118, #138, #139, #144 |
 | 6 | #25, #26, #148 | #63, #64, #84, #86, #87, #113, #119, #120, #121, #136, #141, #149 |
 | 7 | #146, #147 | #65, #66, #85, #122, #123, #150 |
 | 8 | — | #67, #124–#127, #140, #145 |
@@ -329,11 +329,11 @@ merges `main` in (no rebase, no force-push) before it is merged.
 |---|---|---|---|---|
 | 16 | Add the recipe type and recipe tag enums | #9 | Claude Code | ✅ merged (#34), kebab-case values; tags: bbq, meat, sweet, slovak, sunday dish, saturday dish, friday dish, wednesday dish (extendable); type order = menu order |
 | 17 | Add the kitchen schema and its first migration | #11 #16 | Claude Code | ✅ merged (#50), KIT-003, KIT-004; text UUID id; `amount` optional number ("to taste" goes in `note`); `steps` as `string[]`; `servings` optional |
-| 18 | Create recipes with a duplicate check that ignores case and accents | #17 | Hermes | ✅ merged |
-| 19 | Update and archive recipes | #18 | Hermes | ✅ merged |
-| 20 | Search recipes with FTS5, ignoring accents | #17 | Hermes | ✅ merged |
+| 18 | Create recipes with a duplicate check that ignores case and accents | #17 | Hermes | ✅ merged (#153), an archived recipe does not block the same name (same-name variants will exist later) |
+| 19 | Update and archive recipes | #18 | Hermes | ✅ merged (#155), unarchive allowed; unarchiving runs the duplicate check and may take a new variant label |
+| 20 | Search recipes with FTS5, ignoring accents | #17 | Hermes | ✅ merged (#154), SQL triggers |
 | 21 | Add the kitchen HTTP routes | #14 #18 #19 #20 | Hermes | paths as proposed; unarchive path proposed in the PR |
-| 22 | Add the kitchen MCP tools | #15 #18 #19 #20 | Hermes | ✅ merged |
+| 22 | Add the kitchen MCP tools | #15 #18 #19 #20 | Hermes | ✅ merged (#156), none listed |
 | 23 | Upload recipe photos through a one-time URL into R2 | #15 #17 | Claude Code / you | 20 MB; jpeg, png, webp; tokens in a D1 table |
 | 24 | Serve recipe images at /img/<key> with resizing | #23 | Hermes | 320, 640, 960, 1280 |
 | 25 | Show the menu page grouped by dish type | #21 #133 | Hermes | design `replicator-menu.html`; photo per dish, the "cooked again" star, phone layout |

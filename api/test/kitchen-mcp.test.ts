@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createWorker } from "../src/app";
+import { registerKitchenTools } from "../src/mcp/kitchen";
 import { connect, mcp, rpcResult } from "./helpers/oauth";
 
 // Synthetic recipes only (the repository is public). The worker uses the real module list.
@@ -65,6 +66,27 @@ describe("#22 kitchen MCP tools", () => {
       expect((await tool(name, args)).failed, name).toBe(true);
     }
     expect(await tool("get_recipe", { id: "missing" })).toEqual({ failed: true, text: "No recipe has this id." });
+  });
+
+  it("KIT-010 AC1: an unexpected failure is logged without any recipe value", async () => {
+    const handlers = new Map<string, (input: object) => Promise<ToolResult>>();
+    const server = { registerTool: (name: string, _: unknown, run: never) => handlers.set(name, run) };
+    const DB = {
+      prepare: () => {
+        throw new Error("D1_ERROR: no such table: kitchen_recipes: SQLITE_ERROR near Synthetic Secret");
+      },
+    };
+    registerKitchenTools(server as never, { env: { DB } as never, props: {} as never });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await handlers.get("create_recipe")!({ name: "Synthetic Secret", type: "main" });
+
+    expect(result.content[0].text).toBe("The kitchen could not complete this. Try again.");
+    const logged = log.mock.calls.flat().join(" ");
+    expect(logged).toContain("create_recipe failed");
+    expect(logged).toContain("no such table: kitchen_recipes");
+    expect(logged).not.toContain("Secret");
+    log.mockRestore();
   });
 
   it("KIT-010 AC3: a duplicate reply names the existing recipe and its id", async () => {
