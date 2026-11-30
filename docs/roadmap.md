@@ -5,7 +5,8 @@
 > `docs/specs/` are the source of record for behaviour (ADR 0015): this page only arranges them.
 > The edges come from each issue's **Notes → Depends on** line, and the same edges are set as
 > GitHub's native "blocked by" links. Where an issue gives no dependency, none is drawn and no order
-> is invented. Snapshot taken 2026-11-28, after the module breakdown.
+> is invented. Snapshot taken 2026-11-29, after the Zora page breakdown (one epic per page, one
+issue per widget, designs in `docs/design/zora/`).
 
 **Features are epics, tasks are issues** (owner, 2026-11-28). An epic is a feature: a page, a module
 and a fully working data flow. Every issue belongs to an epic. How a feature is broken down is in
@@ -18,32 +19,40 @@ and a fully working data flow. Every issue belongs to an epic. How a feature is 
 | **Done** | closed (merged) | #9, #10, #11, #12, #13, #14, #15, #16, #17, #36, #40, #42, #52, #75, #89, #94 |
 | **Startable** | every dependency is closed and nothing is undecided in its requirements | #18, #20, #23 |
 | **Unblocked, needs your decision** | every dependency is closed, but a cited requirement still has an **Open:** line (or the issue has a **Decision needed**) | #41, #54, #92, #58, #59, #68, #69, #78, #104, #105, #107, #114, #115 |
-| **Locked** | at least one dependency is still open | #19, #21, #22, #24, #60–#64, #67, #70–#72, #79–#83, #88, #106, #108–#112, #116–#123 |
-| **Design pending** | on hold until UI design issues exist, even once unlocked | #25, #26, #65, #66, #73, #74, #84–#87, #113, #124–#127 |
+| **Locked** | at least one dependency is still open | #19, #21, #22, #24–#26, #60–#67, #70–#74, #79–#85, #88, #106, #108–#113, #116–#124, #127, #133–#150 |
+| **Design pending** | no page design yet, even once unlocked | #86, #87, #125, #126 |
 | **Blocked outside this repo** | waits for work elsewhere | #4 (the portfolio's own worker first) |
 | **Spec first** | epics with no spec and no tasks yet | #98 Travel, #99 Revolut finance |
 | **Idea, not decided** | needs its open questions answered (and maybe an ADR) | #7, #28, #29, #30, #31, #32 |
 | **Factory lesson** | waits for the owner's approval (`status:ready`, ADR 0014) | #101 |
 
 Every new module task (#58 onward) cites requirements that still have **Open:** lines. They start
-once a spec PR settles those items. The decisions themselves live in the specs, not here.
+once a spec PR settles those items. The decisions themselves live in the specs, not here. The page
+and widget tasks also carry a **Decision needed** list wherever the Stitch design goes beyond its
+requirement (owner, 2026-11-29: file now, settle in a spec PR before the task starts).
 
 ## Epics
 
 | Epic | Feature | Spec | Tasks |
 |---|---|---|---|
-| #6 | Kitchen recipe menu | `kitchen.md` (KIT) | #16–#26 |
-| #56 | Shared module foundation | `platform.md` (PLT-013 to PLT-015) | #58, #68, #104 |
-| #57 | Cron jobs and nightly check-ins (supersedes #1) | `jobs.md` (JOB), `checkins.md` (CHK) | #59–#74 |
-| #77 | Meetup ideas backlog (supersedes #3) | `ideas.md` (IDA) | #78–#88 |
-| #102 | Uptime Watchtower (supersedes #2) | `watchtower.md` (WTC) | #105–#113 |
-| #103 | Habits (supersedes #5) | `habits.md` (HAB), CHR-001 | #114–#127 |
+| #130 | Bridge, the home page | `theme.md` (THM-005, THM-007), PLT-010 | #135 |
+| #131 | Captain's Record, the character page | `character.md` (CHR) | #137–#141 |
+| #6 | Kitchen recipe menu: the Replicator pages | `kitchen.md` (KIT) | #16–#26, #146–#148 |
+| #56 | Shared module foundation, and the shell of every page | `platform.md` (PLT-013 to PLT-015), `theme.md` | #58, #68, #104, #92, #133, #134 |
+| #57 | Cron jobs: the Tasks page (with #132, supersedes #1) | `jobs.md` (JOB) | #59–#67 |
+| #132 | Nightly check-ins: the Evening Log (split from #57) | `checkins.md` (CHK) | #69–#74, #144, #145 |
+| #77 | Meetup ideas backlog: the Star Chart (supersedes #3) | `ideas.md` (IDA) | #78–#88 |
+| #102 | Uptime Watchtower: the Systems page (supersedes #2) | `watchtower.md` (WTC) | #105–#113, #136, #149, #150 |
+| #103 | Habits: the Routines page (supersedes #5) | `habits.md` (HAB), CHR-001, CHR-007 | #114–#127, #142, #143 |
 | #98 | Travel: Google Maps, Strava, Garmin, related Dawarich | none yet | ideas #28, #31, #32 |
 | #99 | Revolut finance | none yet | none yet |
 | #100 | Software factory | `factory.md` (FAC) | #75 ✅, #101 |
 
-**Queued:** the character module's breakdown (`character.md`, #30), after habits. **Not an epic
-here:** #4, the portfolio redesign, which lives in `WH1TE-SHAD0W/portfolio`.
+**One epic per page** (owner, 2026-11-29): each page of the Zora design belongs to one epic, and
+each widget on it is one issue. A module's dashboard widget sits on the Bridge but stays in its
+own page's epic. **Queued:** the character module's own breakdown (`character.md`, #30), after
+habits; its data and API tasks go into #131. **Not an epic here:** #4, the portfolio redesign,
+which lives in `WH1TE-SHAD0W/portfolio`.
 
 ## Dependency graph
 
@@ -71,6 +80,21 @@ flowchart LR
     I58["#58 Typed synchronous events"]
     I68["#68 Day boundary, 03:00 Dublin"]
     I104["#104 scheduled() handler"]
+    I92["#92 Theme layer + shell"]
+    I133["#133 Component kit"]
+    I134["#134 Avatar trigger"]
+  end
+
+  subgraph B["Bridge, epic #130"]
+    I135["#135 Bridge: Hermes at the centre"]
+  end
+
+  subgraph CR["Captain's Record, epic #131"]
+    I137["#137 Rank ladders"]
+    I138["#138 Hex-stat radar"]
+    I139["#139 Power pips"]
+    I140["#140 Habit to stat flow"]
+    I141["#141 Radar on the Bridge"]
   end
 
   subgraph K["Kitchen, epic #6"]
@@ -84,25 +108,33 @@ flowchart LR
     I23["#23 Photo upload via one-time URL"]
     I24["#24 Image route with resizing"]
     I25["#25 Menu page"]
-    I26["#26 Recipe page"]
+    I26["#26 Recipe page + photo"]
+    I146["#146 Ingredients table"]
+    I147["#147 Steps + actions"]
+    I148["#148 Replicator node"]
   end
 
-  subgraph J["Cron jobs and check-ins, epic #57"]
+  subgraph J["Cron jobs, epic #57"]
     I59["#59 Job kinds"]
     I60["#60 Jobs schema"]
     I61["#61 Register + archive jobs"]
     I62["#62 Record job runs"]
     I63["#63 Jobs MCP tools"]
     I64["#64 Jobs HTTP routes"]
-    I65["#65 Jobs widget"]
-    I66["#66 Job page"]
+    I65["#65 Tasks node"]
+    I66["#66 Tasks page timeline"]
     I67["#67 Instagram approval (placeholder)"]
+  end
+
+  subgraph CK["Check-ins, epic #132"]
     I69["#69 Check-ins schema"]
     I70["#70 Submit a check-in"]
     I71["#71 submit_checkin MCP tool"]
     I72["#72 Check-in HTTP routes"]
-    I73["#73 Check-in history page"]
-    I74["#74 Check-ins widget"]
+    I73["#73 Evening Log: last night"]
+    I74["#74 Evening Log node"]
+    I144["#144 30-night strip"]
+    I145["#145 Habits ticked"]
   end
 
   subgraph ID["Ideas, epic #77"]
@@ -112,8 +144,8 @@ flowchart LR
     I81["#81 FTS5 search"]
     I82["#82 Ideas MCP tools"]
     I83["#83 Ideas HTTP routes"]
-    I84["#84 Backlog page"]
-    I85["#85 Idea page"]
+    I84["#84 Star map"]
+    I85["#85 Idea inspector"]
     I86["#86 Capture in the browser"]
     I87["#87 Ideas widget"]
     I88["#88 LLM embeddings (later)"]
@@ -128,7 +160,10 @@ flowchart LR
     I110["#110 Telegram alerts + history"]
     I111["#111 Watchtower MCP tools"]
     I112["#112 Watchtower HTTP routes"]
-    I113["#113 Watchtower widget"]
+    I113["#113 Systems strip"]
+    I136["#136 Header fault pill"]
+    I149["#149 Wiring diagram"]
+    I150["#150 30-day uptime"]
   end
 
   subgraph H["Habits, epic #103"]
@@ -142,10 +177,12 @@ flowchart LR
     I121["#121 Check-in ticks listener"]
     I122["#122 Habits MCP tools"]
     I123["#123 Habits HTTP routes"]
-    I124["#124 Today page"]
+    I124["#124 Today's routines"]
     I125["#125 Habit page + heatmap"]
     I126["#126 Manage habits"]
-    I127["#127 Habits widget"]
+    I127["#127 Routines panel"]
+    I142["#142 Year ring"]
+    I143["#143 Summary cards"]
   end
 
   I9 --> I10 & I11 & I12 & I14 & I16
@@ -203,11 +240,29 @@ flowchart LR
   I117 & I118 & I119 & I14 --> I123
   I123 & I10 --> I124 & I125 & I126 & I127
 
+  I10 --> I92 --> I133 & I134
+  I92 & I133 --> I135
+  I133 --> I25 & I26 & I66 & I73 & I84 & I124
+  I135 --> I65 & I74 & I113 & I127
+  I26 --> I146
+  I26 & I23 --> I147
+  I135 & I21 --> I148
+  I73 & I72 --> I144
+  I73 & I121 & I123 --> I145
+  I84 --> I85
+  I92 & I133 & I112 --> I136
+  I133 & I112 --> I149 --> I150
+  I124 & I123 --> I142 & I143
+  I92 & I133 --> I137 --> I138 & I139 & I140
+  I123 --> I140
+  I135 & I138 --> I141
+
   class I9,I10,I11,I12,I13,I14,I15,I16,I17,I36,I40,I42 done
   class I18,I20,I23 ready
-  class I41,I54,I58,I59,I68,I69,I78,I104,I105,I107,I114,I115 decide
-  class I19,I21,I22,I24,I60,I61,I62,I63,I64,I67,I70,I71,I72,I79,I80,I81,I82,I83,I88,I106,I108,I109,I110,I111,I112,I116,I117,I118,I119,I120,I121,I122,I123 locked
-  class I25,I26,I65,I66,I73,I74,I84,I85,I86,I87,I113,I124,I125,I126,I127 design
+  class I41,I54,I58,I59,I68,I69,I78,I92,I104,I105,I107,I114,I115 decide
+  class I19,I21,I22,I24,I25,I26,I60,I61,I62,I63,I64,I65,I66,I67,I70,I71,I72,I73,I74,I79,I80,I81,I82,I83,I84,I85,I88,I106,I108,I109,I110,I111,I112,I113,I116,I117,I118,I119,I120,I121,I122,I123,I124,I127 locked
+  class I133,I134,I135,I136,I137,I138,I139,I140,I141,I142,I143,I144,I145,I146,I147,I148,I149,I150 locked
+  class I86,I87,I125,I126 design
 ```
 
 ## Waves
@@ -216,24 +271,27 @@ A wave is the set of issues whose dependencies are all in earlier waves, so the 
 wave can run in parallel. This is dependency depth only, not a priority you have set. A task also
 waits for the **Open:** items of the requirements it cites.
 
-| Wave | Kitchen and foundation | Jobs, check-ins, ideas, watchtower, habits |
+| Wave | Kitchen, foundation and shell | The other epics |
 |---|---|---|
 | 0 | #9 ✅ | — |
 | 1 | #10 ✅, #11 ✅, #12 ✅, #14 ✅, #16 ✅ | — |
-| 2 | #13 ✅, #15 ✅, #17 ✅, #36 ✅, #40 ✅, #41, #42 ✅ | #58, #59, #68, #69, #78, #104, #105, #107, #114, #115 |
-| 3 | #18, #20, #23, #54 | #60, #70, #72, #79, #81, #106, #116 |
-| 4 | #19, #24 | #61, #71, #73, #74, #80, #88, #108, #109, #117 |
-| 5 | #21, #22 | #62, #82, #83, #110, #111, #112, #118 |
-| 6 | #25, #26 (design pending) | #63, #64, #84–#87, #113, #119, #120, #121 |
-| 7 | — | #65, #66, #122, #123 |
-| 8 | — | #67, #124–#127 |
+| 2 | #13 ✅, #15 ✅, #17 ✅, #36 ✅, #40 ✅, #41, #42 ✅, #92 | #58, #59, #68, #69, #78, #104, #105, #107, #114, #115 |
+| 3 | #18, #20, #23, #54, #133, #134 | #60, #70, #72, #79, #81, #106, #116 |
+| 4 | #19, #24 | #61, #71, #73, #80, #88, #108, #109, #117, #135, #137 |
+| 5 | #21, #22 | #62, #74, #82, #83, #110, #111, #112, #118, #138, #139, #144 |
+| 6 | #25, #26, #148 | #63, #64, #84, #86, #87, #113, #119, #120, #121, #136, #141, #149 |
+| 7 | #146, #147 | #65, #66, #85, #122, #123, #150 |
+| 8 | — | #67, #124–#127, #140, #145 |
+| 9 | — | #142, #143 |
 
 **Critical path to the kitchen API:** #17 → #18 → #19 → #21 / #22, with the photo chain
 #17 → #23 → #24 beside it. #18, #20 and #23 can start in parallel (KIT-005, KIT-008, KIT-011).
 
 **Next decisions that unlock the most:** the **Open:** items of PLT-013 (#58, events: needed by
 check-ins and habits), PLT-014 (#68, the day), PLT-015 (#104, cron: needed by the watchtower),
-JOB-001, CHK-001, IDA-001, WTC-002, WTC-005/006, CHR-001 (the final stat set) and HAB-001/002.
+JOB-001, CHK-001, IDA-001, WTC-002, WTC-005/006, CHR-001 (the final stat set) and HAB-001/002. On
+the page side, #92's **Decision needed** (THM-004, THM-008: the design already answers both) unlocks
+the shell, and with it every widget task through #133.
 
 **Parallel caution:** parallel PRs conflict in `package-lock.json` and shared files. Each branch
 merges `main` in (no rebase, no force-push) before it is merged.
@@ -259,6 +317,9 @@ merges `main` in (no rebase, no force-push) before it is merged.
 | 58 | Add typed synchronous events and listener registration | #12 | Claude Code | PLT-013 (open items) |
 | 68 | Add the day-boundary helper for the 03:00 Europe/Dublin cutoff | #12 | Claude Code | PLT-014 (open items) |
 | 104 | Run scheduled work from one scheduled() handler | #12 | Claude Code | PLT-015 (open items; `triggers.crons` needs your OK) |
+| 92 | Build the theme layer with a Zora-style first theme (header, nav, footer) | #10 | Claude Code | THM-001–004, 006, 008; **open**: THM-004 and THM-008, which the design answers once a spec PR records them |
+| 133 | Build the shared Zora component kit | #92 | Claude Code | THM-001, 006, 007; who writes the Hermes line (THM-005) |
+| 134 | Add the avatar menu trigger to the header | #92 | Claude Code | no requirement yet; opens nothing (settings live in D1, changed through Hermes) |
 
 ### Kitchen (epic #6)
 
@@ -273,10 +334,13 @@ merges `main` in (no rebase, no force-push) before it is merged.
 | 22 | Add the kitchen MCP tools | #15 #18 #19 #20 | Hermes | none listed |
 | 23 | Upload recipe photos through a one-time URL into R2 | #15 #17 | Claude Code / you | 20 MB; jpeg, png, webp; tokens in a D1 table |
 | 24 | Serve recipe images at /img/<key> with resizing | #23 | Hermes | 320, 640, 960, 1280 |
-| 25 | Show the menu page grouped by dish type | #10 #21 | Hermes | **design pending**; menu and recipe page easy to use on a phone |
-| 26 | Show the recipe page with every field | #21 #24 | Hermes | **design pending**; easy to use on a phone |
+| 25 | Show the menu page grouped by dish type | #21 #133 | Hermes | design `replicator-menu.html`; photo per dish, the "cooked again" star, phone layout |
+| 26 | Show the recipe page with every field (frame and photo panel) | #21 #24 #133 | Hermes | design `replicator-recipe.html`; the "cooked 4 times" line needs a cooked count |
+| 146 | Show the recipe's ingredients table | #26 | Claude Code | KIT-014; drop the "mass total" footer |
+| 147 | Show the recipe's steps with add-photo and archive actions | #26 #23 | Claude Code | KIT-014, KIT-007, KIT-011; adding a photo from the browser has no requirement |
+| 148 | Show the Replicator node on the Bridge | #135 #21 | Claude Code | no kitchen widget requirement yet |
 
-### Cron jobs and nightly check-ins (epic #57)
+### Cron jobs: the Tasks page (epic #57)
 
 Every task is built by Claude Code (owner, 2026-11-28).
 
@@ -288,15 +352,24 @@ Every task is built by Claude Code (owner, 2026-11-28).
 | 62 | Record job runs idempotently | JOB-005 | #61 |
 | 63 | Add the jobs MCP tools | JOB-006 | #61 #62 #15 |
 | 64 | Add the jobs HTTP routes | JOB-007 | #61 #62 #14 |
-| 65 | Show the jobs dashboard widget (design pending) | JOB-008 | #64 #10 |
-| 66 | Show the job page with its run history (design pending) | JOB-009 | #64 #10 |
+| 65 | Show the jobs dashboard widget: the Tasks node on the Bridge | JOB-008 | #64 #135 |
+| 66 | Show the Tasks page with each job's 14-day run timeline | JOB-009 (one page for all jobs, and no missed runs: decisions needed) | #64 #133 |
 | 67 | Review and approve Instagram posts (placeholder; Hermes refines it) | JOB-010 | #59 #63 #65 #66 |
+
+### Nightly check-ins: the Evening Log (epic #132)
+
+Split from #57 on 2026-11-29. Every task is built by Claude Code.
+
+| # | Issue | Implements | Depends on |
+|---|---|---|---|
 | 69 | Add the check-ins schema and its first migration | CHK-001 | #11 |
 | 70 | Submit a nightly check-in | CHK-002, CHK-003, CHK-004 | #68 #69 #58 |
 | 71 | Add the submit_checkin MCP tool | CHK-005 | #70 #15 |
 | 72 | Add read-only check-in HTTP routes for the owner | CHK-006 | #69 #14 |
-| 73 | Show the check-in history page (design pending) | CHK-007 | #72 #10 |
-| 74 | Show the check-ins dashboard widget (design pending) | CHK-008 | #72 #10 |
+| 73 | Show the Evening Log with last night's check-in (page frame) | CHK-007 | #72 #133 |
+| 74 | Show the check-ins dashboard widget: the Evening Log node on the Bridge | CHK-008 | #72 #135 |
+| 144 | Show the 30-night check-in strip | CHK-007, CHK-003 | #73 #72 |
+| 145 | Show the habits ticked by last night's check-in (no route lists them yet) | CHK-004, HAB-012 | #73 #121 #123 |
 
 ### Meetup ideas backlog (epic #77)
 
@@ -308,8 +381,8 @@ Every task is built by Claude Code (owner, 2026-11-28).
 | 81 | Search ideas with FTS5, ignoring accents | IDA-005 | #78 |
 | 82 | Add the ideas MCP tools | IDA-006 | #79 #80 #81 #15 |
 | 83 | Add the ideas HTTP routes | IDA-007 | #79 #80 #81 #14 |
-| 84 | Show the ideas backlog page (design pending) | IDA-008 | #83 #10 |
-| 85 | Show the idea page with triage controls (design pending) | IDA-009 | #83 #10 |
+| 84 | Show the ideas as a star map (page frame; map now or later: decision needed) | IDA-008 | #83 #133 |
+| 85 | Show the idea inspector with triage controls | IDA-009 | #84 #83 |
 | 86 | Capture and edit ideas in the browser (design pending) | IDA-010 | #83 #10 |
 | 87 | Show the ideas dashboard widget (design pending) | IDA-011 | #83 #10 |
 | 88 | Embed ideas with an LLM for similarity and a node view (later stage) | IDA-012 | #79 |
@@ -326,7 +399,10 @@ Every task is built by Claude Code (owner, 2026-11-28).
 | 110 | Alert through Telegram when a target stays down, and keep the alert history | WTC-007, WTC-009 | #104 #108 #109 |
 | 111 | Add the watchtower MCP tools | WTC-010 | #108 #109 #15 |
 | 112 | Add the watchtower HTTP routes | WTC-011 | #107 #108 #14 |
-| 113 | Show the watchtower dashboard widget (design pending) | WTC-012 | #112 #10 |
+| 113 | Show the watchtower dashboard widget: the Systems strip on the Bridge | WTC-012 | #112 #135 |
+| 136 | Show the fault count in the header | WTC-006, WTC-011 (no requirement for the pill yet) | #92 #133 #112 |
+| 149 | Show the Systems page with the wiring diagram (page frame) | WTC-006, WTC-011 (no page requirement; where the topology comes from) | #133 #112 |
+| 150 | Show 30-day uptime per target | WTC-004, WTC-011 | #149 |
 
 ### Habits (epic #103)
 
@@ -342,16 +418,40 @@ Every task is built by Claude Code (owner, 2026-11-28).
 | 121 | Apply the habit ticks carried by a check-in | HAB-012 | #118 #58 #70 |
 | 122 | Add the habits MCP tools | HAB-013 | #117 #118 #119 #15 |
 | 123 | Add the habits HTTP routes | HAB-014 | #117 #118 #119 #14 |
-| 124 | Show today's habits with tick controls (design pending) | HAB-015 | #123 #10 |
+| 124 | Show today's habits with tick controls (page frame) | HAB-015 | #123 #133 |
 | 125 | Show each habit's page with its heatmap (design pending) | HAB-016 | #123 #10 |
-| 126 | Manage habits in the browser (design pending) | HAB-017 | #123 #10 |
-| 127 | Show the habits dashboard widget (design pending) | HAB-018 | #123 #10 |
+| 126 | Manage habits in the browser (entry point designed, board design pending) | HAB-017 | #123 #10 |
+| 127 | Show the habits dashboard widget: the Routines panel on the Bridge | HAB-018 | #123 #135 |
+| 142 | Show the year ring of points per stat on Routines | CHR-007 (the spec places it on the character page) | #124 #123 |
+| 143 | Show the Routines summary cards (the streak card was dropped) | HAB-010 (no requirement for the cards yet) | #124 #123 |
+
+### Bridge, the home page (epic #130)
+
+| # | Issue | Implements | Depends on |
+|---|---|---|---|
+| 135 | Show the Bridge with Hermes at the centre (orb, nodes, greeting) | THM-005, THM-007, PLT-010 | #92 #133 |
+
+The module widgets on the Bridge stay in their page's epic: #127, #141, #74, #148, #113, #65 (and
+#87, which has no node in the design yet).
+
+### Captain's Record (epic #131)
+
+The character module's own data and API are not filed yet (#30, queued); every task below also
+waits for them.
+
+| # | Issue | Implements | Depends on |
+|---|---|---|---|
+| 137 | Show the rank ladders on the Captain's Record (page frame) | CHR-001, CHR-003, CHR-004 | #92 #133 |
+| 138 | Show the hex-stat radar with the 30-day overlay | CHR-001, THM-007 | #137 |
+| 139 | Show today's power pips per system | CHR-005 | #137 |
+| 140 | Show how habits flow into stats | CHR-002 | #137 #123 |
+| 141 | Show the Captain's Record radar on the Bridge | CHR-005 (the spec says pips, the design a radar) | #135 #138 |
 
 ### The original module tickets
 
 | # | Ticket | Now |
 |---|---|---|
-| 1 | Cron pipelines: Instagram, Confluence backup, nightly check-ins | closed, superseded by epic #57 |
+| 1 | Cron pipelines: Instagram, Confluence backup, nightly check-ins | closed, superseded by epic #57 (and #132, split from it) |
 | 3 | Meetup problem survey and architecture pipeline | closed, superseded by epic #77 |
 | 2 | Uptime Watchtower | closed, superseded by epic #102 |
 | 5 | Personal habit tracker | closed, superseded by epic #103 (no streaks, context §5.2) |
@@ -383,10 +483,16 @@ How the software factory works, not app features. No dependencies on the module 
 ## UI design
 
 The theme is decided (ADR 0016: swappable themes, a Zora-style first theme; `theme.md`), and #92
-builds the theme layer (depends on #10 ✅). There are still no issues for the page designs. Until
-there are, the module work is data and API only, and every page or widget task above stays on hold
-(**design pending**). Design work may still change requirements (for example the image widths in
-#24).
+builds the theme layer (depends on #10 ✅). The page designs exist: made in Google Stitch and
+exported on 2026-11-29 into `docs/design/zora/` (one HTML file and one screenshot per page, plus
+the shared shell's measurements in its README). Each page is one epic and each widget one issue.
+Every widget task builds on the shell (#92) and the component kit (#133), and names its panel in
+the export. The export is a reference only: its CDN Tailwind, Google Fonts and remote images never
+reach the app.
+
+The designs go beyond the specs in places (for example the year ring on Routines, the one-page
+Tasks timeline, the star map, the Systems wiring diagram). Each gap is a **Decision needed** in its
+issue, settled in a spec PR before the issue starts. Still without a design: #86, #87, #125, #126.
 
 ## Deploys
 

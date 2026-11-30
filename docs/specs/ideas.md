@@ -111,7 +111,7 @@ data: private in D1, never in logs, errors or fixtures.
 
 ### IDA-008 The backlog page lists and searches ideas
 - **Status:** accepted
-- **Delivered by:** #84 (on hold until UI design exists)
+- **Delivered by:** #84 (design: `docs/design/zora/star-chart.html`)
 - **Acceptance:**
   1. The page lists non-archived ideas newest first, with title, source, date and status, and can
      filter by status.
@@ -123,7 +123,7 @@ data: private in D1, never in logs, errors or fixtures.
 
 ### IDA-009 Each idea has a page with triage controls
 - **Status:** accepted
-- **Delivered by:** #85 (on hold until UI design exists)
+- **Delivered by:** #85 (design: `docs/design/zora/star-chart.html`)
 - **Acceptance:**
   1. The page shows the title, note, source, date, people and status.
   2. Status and archive controls go through IDA-007; a refused change shows the API's error.
@@ -134,7 +134,7 @@ data: private in D1, never in logs, errors or fixtures.
 
 ### IDA-010 The owner captures and edits ideas in the browser
 - **Status:** accepted
-- **Delivered by:** #86 (on hold until UI design exists)
+- **Delivered by:** #86 (no design yet)
 - **Acceptance:**
   1. A form creates an idea (title, note, source, date, people) through IDA-007. The API validates
      again and is authoritative.
@@ -147,7 +147,7 @@ data: private in D1, never in logs, errors or fixtures.
 
 ### IDA-011 The dashboard widget shows what waits for triage
 - **Status:** accepted
-- **Delivered by:** #87 (on hold until UI design exists)
+- **Delivered by:** #87 (no Bridge node in the design yet)
 - **Acceptance:**
   1. The widget shows the number of ideas in the initial status and the newest idea's title.
   2. A failed fetch shows the shared error card (ADR 0011 rule 8); no ideas shows an empty state.
