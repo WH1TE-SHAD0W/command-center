@@ -124,10 +124,18 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **Delivered by:** #23
 - **Acceptance:**
   1. The MCP tool `request_upload` returns `/uploads/<token>`: single use, valid for 10 minutes,
-     at most 20 MB, jpeg, png or webp only. Tokens live in a D1 table.
-  2. Uploading streams the bytes into the private R2 bucket under `kitchen/<uuid>.<ext>` and returns
-     the key. A second use, an expired token, a wrong type or an oversize body is refused.
-  3. The MCP tool `attach_photo` links a key to a recipe; a key that doesn't exist is refused.
+     at most 20 MB (20 x 1024 x 1024 bytes), jpeg, png or webp only. Tokens live in a D1 table.
+  2. A `PUT` of the raw bytes streams them into the private R2 bucket under `kitchen/<uuid>.<ext>`
+     and returns `201` with the key. The declared content type and the file's first bytes must
+     agree.
+  3. Refused, with nothing stored: an unknown, used or expired token (`404`), a missing length
+     (`411`), a body over the limit (`413`), and a type that is not allowed or does not match the
+     bytes (`415`). Only a successful upload uses the token up.
+  4. The MCP tool `attach_photo` links a key to a recipe; a key that doesn't exist is refused.
+     Attaching the same key to the same recipe again changes nothing; a key already on another
+     recipe is refused.
+- **History:** 2026-11-30: the owner chose to check the file's first bytes and to keep the link
+  usable after a refused attempt (AC2, AC3); method, statuses and re-attaching were spelled out.
 
 ### KIT-012 Recipe images are served resized
 - **Status:** accepted
