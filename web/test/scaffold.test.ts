@@ -58,15 +58,15 @@ describe("PLT-009 #10 scaffold the Astro web worker", () => {
       const text = read(file);
       expect(text, file).not.toMatch(/<link[^>]+href=["']?(https?:)?\/\//i);
       expect(text, file).not.toMatch(/<script[^>]+src=["']?(https?:)?\/\//i);
-      expect(text, file).not.toMatch(/@import|url\(\s*["']?(https?:)?\/\//i);
+      expect(text, file).not.toMatch(/@import\s+(url\()?["']?(https?:)?\/\/|url\(\s*["']?(https?:)?\/\//i);
     }
   });
 
   it("uses the void-black #09090b background with monospace accents", () => {
-    const layout = read("src/layouts/Base.astro");
+    const layout = read("src/themes/zora/tokens.css");
     expect(layout).toMatch(/--bg:\s*#09090b/i);
     expect(layout).toMatch(/background:\s*var\(--bg\)/);
     expect(layout).toMatch(/--mono:[^;]*monospace/);
-    expect(read("src/pages/index.astro")).toContain('<Base title="Dashboard">');
+    expect(read("src/pages/index.astro")).toContain('<Base page="bridge">');
   });
 });

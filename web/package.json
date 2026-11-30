@@ -22,6 +22,10 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/svelte": "^9.1.6",
+    "@fontsource/exo-2": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
     "astro": "^7.4.13",
     "hono": "^4.13.23",
     "svelte": "^5.59.2"

@@ -31,16 +31,22 @@ export function apiClient(api: Fetcher, request: Request) {
   });
 }
 
-export type ApiHealth = { ok: true } | { ok: false; error: string };
+/** Why the API is not ok, as a value; the theme words it (THM-002). */
+export type ApiFailure =
+  | { reason: "status"; status: number }
+  | { reason: "not-ok" }
+  | { reason: "unreachable" };
+
+export type ApiHealth = { ok: true } | ({ ok: false } & ApiFailure);
 
 /** Calls `GET /api/health` over the binding. Never throws: failures come back as `ok: false`. */
 export async function getApiHealth(api: Fetcher, request: Request): Promise<ApiHealth> {
   try {
     const res = await apiClient(api, request).api.health.$get();
-    if (!res.ok) return { ok: false, error: `The API answered with status ${res.status}.` };
+    if (!res.ok) return { ok: false, reason: "status", status: res.status };
     const body = await res.json();
-    return body.ok === true ? { ok: true } : { ok: false, error: "The API reported it is not ok." };
+    return body.ok === true ? { ok: true } : { ok: false, reason: "not-ok" };
   } catch {
-    return { ok: false, error: "The API could not be reached." };
+    return { ok: false, reason: "unreachable" };
   }
 }

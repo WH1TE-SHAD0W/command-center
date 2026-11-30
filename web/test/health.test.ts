@@ -47,7 +47,8 @@ describe("PLT-010 #10 the index page calls /api/health over the binding", () => 
     const { binding } = stubBinding(() => new Response("unavailable", { status: 503 }));
     expect(await getApiHealth(binding, new Request("https://app.test/"))).toEqual({
       ok: false,
-      error: "The API answered with status 503.",
+      reason: "status",
+      status: 503,
     });
   });
 
@@ -55,7 +56,7 @@ describe("PLT-010 #10 the index page calls /api/health over the binding", () => 
     const { binding } = stubBinding(() => Response.json({ ok: false }));
     expect(await getApiHealth(binding, new Request("https://app.test/"))).toEqual({
       ok: false,
-      error: "The API reported it is not ok.",
+      reason: "not-ok",
     });
   });
 
@@ -65,7 +66,7 @@ describe("PLT-010 #10 the index page calls /api/health over the binding", () => 
     });
     expect(await getApiHealth(binding, new Request("https://app.test/"))).toEqual({
       ok: false,
-      error: "The API could not be reached.",
+      reason: "unreachable",
     });
   });
 
