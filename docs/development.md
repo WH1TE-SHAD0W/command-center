@@ -79,6 +79,9 @@ Commit that change through a PR like any other. Done on 2026-11-28: `api/wrangle
 the real D1 database, R2 bucket and KV namespace. The web worker binds no resources, only `API`
 (the service binding to `command-center-api`) and `ASSETS`.
 
+**Photo resize queue** (ADR 0018), once, before the API deploys with it: run
+`npx wrangler queues create command-center-photo-resize` from `api/`.
+
 **2. Apply the D1 migrations to the remote database** (manual and reviewed, never part of a build):
 review the SQL in `api/migrations/` that is not yet applied, then from `api/`:
 ```

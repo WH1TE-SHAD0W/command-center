@@ -138,7 +138,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
   usable after a refused attempt (AC2, AC3); method, statuses and re-attaching were spelled out.
 
 ### KIT-012 Recipe images are served resized
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #24
 - **Acceptance:**
   1. `GET /img/<key>?w=<width>`, with the original's key, returns the stored copy of that width
@@ -182,7 +182,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
      no placeholder.
 
 ### KIT-016 Attached photos are resized in the background
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #24
 - **Acceptance:**
   1. `attach_photo` puts a resize job on a queue; it does not wait for the resizing. An upload that

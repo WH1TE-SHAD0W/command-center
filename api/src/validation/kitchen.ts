@@ -1,5 +1,6 @@
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { ImageWidth } from "../enums/image-width";
 import { recipeTagSchema } from "../enums/recipe-tag";
 import { recipeTypeSchema } from "../enums/recipe-type";
 import { kitchenRecipes } from "../schema/kitchen";
@@ -77,6 +78,16 @@ export const unarchiveRecipeSchema = z.strictObject({
 });
 
 export type CreateRecipeInput = z.input<typeof createRecipeSchema>;
+
+/** `?w=` on an image (KIT-012): one of the fixed widths. */
+export const photoQuerySchema = z.strictObject({
+  w: z.enum(
+    Object.values(ImageWidth)
+      .filter((value) => typeof value === "number")
+      .map(String),
+    "the width must be 320, 640, 960 or 1280",
+  ),
+});
 
 export const UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
 export const UPLOAD_TTL_MS = 10 * 60 * 1000;

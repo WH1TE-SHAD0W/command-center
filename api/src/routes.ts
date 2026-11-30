@@ -12,4 +12,5 @@ export const kitchenRoutes = new Hono<AppEnv>()
   .patch("/api/kitchen/recipes/:id", ...kitchen.update)
   .post("/api/kitchen/recipes/:id/archive", ...kitchen.archive)
   .post("/api/kitchen/recipes/:id/unarchive", ...kitchen.unarchive)
-  .put("/uploads/:token", ...kitchen.upload);
+  .put("/uploads/:token", ...kitchen.upload)
+  .get("/img/kitchen/:file", ...kitchen.image);

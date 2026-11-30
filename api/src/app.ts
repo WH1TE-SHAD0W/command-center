@@ -8,6 +8,8 @@ import { authorizeRoutes, oauthOptions, type OAuthBindings } from "./oauth";
 export interface Bindings extends AuthBindings, OAuthBindings {
   DB: D1Database;
   FILES: R2Bucket;
+  IMAGES: ImagesBinding;
+  PHOTO_QUEUE: Queue<{ key: string }>;
 }
 
 export interface AppEnv {

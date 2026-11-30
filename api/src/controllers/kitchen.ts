@@ -7,6 +7,7 @@ import {
   createRecipe,
   DuplicateRecipeError,
   failureReason,
+  getPhoto,
   getRecipe,
   listRecipes,
   RecipeNotFoundError,
@@ -94,3 +95,17 @@ export const upload = factory.createHandlers(async (c) =>
     201,
   ),
 );
+
+/** `GET /img/kitchen/<file>?w=` (KIT-012). Behind the Access check like every other route. */
+export const image = factory.createHandlers(async (c) => {
+  const photo = await getPhoto(c.env.FILES, `kitchen/${c.req.param("file")}`, c.req.query());
+  if (!photo) return c.json({ error: "photo not found" }, 404);
+  return new Response(photo.object.body, {
+    headers: {
+      "Content-Type": photo.object.httpMetadata?.contentType ?? "application/octet-stream",
+      // The original standing in for a missing copy must not stick in the browser.
+      "Cache-Control": photo.resized ? "private, max-age=31536000, immutable" : "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+});

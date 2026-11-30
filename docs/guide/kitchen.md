@@ -38,6 +38,10 @@ file to it and adds it to the recipe (`attach_photo`). jpeg, png and webp up to 
 accepted. The link works for one successful upload within 10 minutes. Photos are stored privately
 and are not shown on any page yet.
 
+Once a photo is attached, the app resizes it in the background to 320, 640, 960 and 1280 pixels
+wide (KIT-016), and serves those at `/img/<key>?w=<width>` behind your login (KIT-012). Until a
+copy is ready you get the original. If a resize keeps failing, attach the photo again.
+
 ## Not there yet
 
 Seeing photos, the recipe page, and archiving by chat.

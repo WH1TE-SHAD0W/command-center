@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { Hono } from "hono";
 import type { AppEnv, Bindings } from "./app";
+import { kitchenQueues } from "./jobs/kitchen";
 import { registerKitchenTools } from "./mcp/kitchen";
 import type { OAuthProps } from "./oauth";
 import { kitchenRoutes } from "./routes";
@@ -18,6 +19,9 @@ export interface McpContext {
  */
 export type McpRegistrar = (server: McpServer, context: McpContext) => void;
 
+/** Consumes one queue's messages; lives in `src/jobs/<module>.ts` and only calls the service. */
+export type QueueConsumer = (batch: MessageBatch<unknown>, env: Bindings) => Promise<void>;
+
 /**
  * One entry per module (ADR 0011 rule 2), the equivalent of Laravel's
  * `bootstrap/providers.php`. A module's routes and MCP tools exist only if it
@@ -32,9 +36,11 @@ export interface Module {
   routes: Hono<AppEnv>;
   /** The module's MCP tools, from `src/mcp/<module>.ts`. Omit when it has none. */
   mcp?: McpRegistrar;
+  /** The module's queue consumers, by queue name. */
+  queues?: Record<string, QueueConsumer>;
 }
 
 /** The explicit module list. Add a module here, and remove it here. */
 export const modules: readonly Module[] = [
-  { name: "kitchen", routes: kitchenRoutes, mcp: registerKitchenTools },
+  { name: "kitchen", routes: kitchenRoutes, mcp: registerKitchenTools, queues: kitchenQueues },
 ];
