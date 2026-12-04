@@ -1,7 +1,7 @@
 # Spec: factory
 
 - **Module:** the software factory: everything in `.claude/`, plus `AGENTS.md` and the Hermes worker skill · **Prefix:** `FAC` · **Epic:** none
-- **Intent:** `CLAUDE.md`, `AGENTS.md` · **ADRs:** 0012, 0014, 0015
+- **Intent:** `CLAUDE.md`, `AGENTS.md` · **ADRs:** 0012, 0014, 0015, 0019
 
 ## Purpose
 command-center is built by a software factory of AI agents working under one human owner. This
@@ -110,7 +110,11 @@ end are the factory's promises, at the level you would show a customer.
 - **Delivered by:** #94
 - **Acceptance:**
   1. Every design decision is the owner's; an agent asks with numbered options instead of guessing.
-  2. No agent merges, deploys, or changes infrastructure settings on its own.
+  2. No agent deploys or changes infrastructure settings on its own, and an agent merges only a
+     change that FAC-012 allows.
+- **History:** 2026-12-04: AC2 no longer says "no agent merges"; FAC-012 lets an agent merge an
+  implementation PR that meets its gate (ADR 0019). The status stays `implemented`: until FAC-012
+  is built no change is allowed, so the behaviour is the same.
 
 ### FAC-005 The public docs always describe the app as it is today
 - **Status:** implemented
@@ -153,3 +157,76 @@ end are the factory's promises, at the level you would show a customer.
 - **Acceptance:**
   1. When the Cloudflare resources and settings are managed as code, the quick start provisions and
      runs the app from it.
+
+### FAC-010 The owner answers each wave's open questions in one sitting
+- **Status:** accepted
+- **Delivered by:** waits for its issue
+- **Acceptance:**
+  1. For each roadmap wave that has issues waiting on an **Open:** line or a **Decision needed**
+     list, `spec-writer` produces one decision sheet. It lists each such item once, with its
+     requirement ID, the question, numbered options, a recommended default, and whether it is
+     reversible or gated.
+  2. An item is **gated** when it touches a database schema, authentication or authorisation, a
+     public route that bypasses Access, a deploy, or an infrastructure setting. Every other item is
+     reversible.
+  3. The owner answers the whole sheet by number. Each answer becomes a spec change that removes
+     the **Open:** line it settles.
+  4. A sheet holds no personal data.
+- **Open:** where the sheet lives: a GitHub issue, a pull request description or a file in `docs/`.
+
+### FAC-011 A reversible decision nobody vetoes is settled at its recommendation after 48 hours
+- **Status:** accepted
+- **Delivered by:** waits for its issue
+- **Acceptance:**
+  1. A reversible item whose recommendation the owner has neither answered nor vetoed 48 hours
+     after its sheet was published is settled at that recommendation. The requirement's History
+     line says it was settled by default, and on which date.
+  2. A gated item is never settled by default. It waits for the owner's answer.
+  3. An answer or a veto given before the spec change merges replaces the default. A change after
+     that is an ordinary spec change.
+  4. A sheet states the date its items become default-accepted.
+- **Open:** how the owner vetoes (a comment on the sheet, a label), and who merges the spec change
+  that records a default-accepted item.
+
+### FAC-012 A change that meets its spec merges without waiting for the owner
+- **Status:** accepted
+- **Delivered by:** waits for its issue
+- **Acceptance:**
+  1. An implementation pull request is merged without the owner when all of these hold: every
+     requirement it cites is `accepted` on `main` with no **Open:** line; CI is green on its head
+     commit; the reviewer's verdict on that same commit is approve; and it changes no gated area:
+     schema or migrations, authentication or authorisation, a route that bypasses Access, a deploy
+     or infrastructure setting (`wrangler.jsonc`, workflows), or the factory's own files (`CLAUDE.md`,
+     `AGENTS.md`, `.claude/`), so the gate cannot rewrite itself.
+  2. Any other pull request, including every spec change, waits for the owner to merge it.
+  3. The merge is a squash, and the issue closes through its `Closes #N` line.
+  4. The pull request carries a comment naming the checks and the verdict the merge relied on, so
+     the owner can find and revert it.
+  5. A new commit after the verdict withdraws it: the pull request waits for a new verdict.
+- **Open:** how the reviewer's verdict is recorded against the head commit (a label, a check run or
+  a comment), and how the owner holds a pull request back.
+
+### FAC-013 A step with a fixed answer is a script or a check, not an agent
+- **Status:** accepted
+- **Delivered by:** waits for its issue
+- **Acceptance:**
+  1. Gathering a ticket is one script run. It returns the issue's body and comments, the
+     requirement IDs it cites, and each requirement's full text from the specs, and it flags a cited
+     requirement that is not `accepted` or still has an **Open:** line. It fails when the issue
+     cannot be fetched. Its output is handed to the later steps, so the issue is read once per run.
+  2. A CI check fails a pull request whose body has no **Lessons** section, no `Closes #N` line, or
+     no test line for a requirement ID its issue cites.
+  3. The `status:*` label of an issue follows its pull request without an agent: in review when a
+     pull request that closes it is open, and cleared when it closes.
+  4. This file names the script or check that does each of these steps.
+- **Open:** how the status labels set by a workflow fit with the ones the Hermes Kanban bridge sets
+  (ADR 0012).
+
+### FAC-014 The factory files describe this repository
+- **Status:** accepted
+- **Delivered by:** waits for its issue
+- **Acceptance:**
+  1. No file in `.claude/` or `AGENTS.md` names džingel as the project it works on, describes the
+     `node:sqlite` runtime, a `Db` interface or its adapters, or the rules of another product, or
+     cites a repository file, folder or `CLAUDE.md` section that does not exist.
+  2. A CI check fails on any of these and names the file and the stale text.
