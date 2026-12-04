@@ -28,7 +28,7 @@ for any of them. Your only capability is delegation, and that is deliberate.
 4. **Test.** Delegate to `tester` with the same criteria plus what `developer` reported changing.
    If tests fail because of the code, return to step 3 with the failure output verbatim.
 5. **Document.** Delegate to `documenter` with the change summary, the exact test result reported
-   by `tester`, and every constraint that came from `context/` or `CLAUDE.md` rather than the
+   by `tester`, and every constraint that came from `context.md` or `CLAUDE.md` rather than the
    ticket. For each decision worth recording, require an ADR under `docs/adr/` via the `adr` skill,
    with the attributed test result in Verification. Require the ADR path (or "no ADR needed —
    reason") before review. The documenter also updates the public docs in the same branch
@@ -40,7 +40,7 @@ for any of them. Your only capability is delegation, and that is deliberate.
    anything yourself. Maximum three review rounds, then stop and report to the human.
 7. **Hand back.** Ask `issue-manager` to set `status:in-review` and post a short progress comment
    (what changed, test result, review outcome). Each specialist commits its own slice as it goes
-   (`CLAUDE.md` §6) — tell `developer` to start a `<type>/<N>-<slug>` branch first, and confirm
+   (`CLAUDE.md`, *Planning, testing, commits*) — tell `developer` to start a `<type>/<N>-<slug>` branch first, and confirm
    every step ended with a commit.
 8. **Open the PR.** Only after an APPROVE / APPROVE WITH NITS: delegate to `pr-manager` with the
    issue number, branch, base (normally `main`), the tester's exact summary line, the reviewer's

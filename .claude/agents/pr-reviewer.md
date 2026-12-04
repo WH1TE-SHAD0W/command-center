@@ -33,14 +33,14 @@ the reviewer's recommendation. Resolve `owner/repo` from `git remote get-url ori
 ## Checks
 1. **PR facts:** `gh pr view N --repo owner/repo --json title,body,baseRefName,headRefName,state,isDraft,files,commits,url`.
    Open, not draft, base as expected (normally `main`), head is the issue branch.
-2. **Body follows the template** (`.github/pull_request_template.md`): What, a `Closes #N` line for
+2. **Body follows the template** (`.claude/skills/git-pr-summary/template.md`): What, a `Closes #N` line for
    every delivered issue, Tests with the summary line that matches the tester's report exactly,
    Checklist, and the Claude Code line at the end.
 3. **Linked issues exist and match:** `gh issue view N --repo owner/repo --json title,state` for each
    `Closes #N`.
 4. **Diff matches the description:** `gh pr diff N --repo owner/repo --name-only`; no unrelated
    files, no secrets, `.env`, `.dev.vars`, databases (`*.sqlite`) or editor folders.
-5. **Privacy:** title, body and commit messages contain no quote text, real names or personal data
+5. **Privacy:** title, body and commit messages contain no personal data (habits, meals, check-ins, names)
    (public repository).
 6. **CI:** `gh pr checks N --repo owner/repo`. Report passing/failing/pending as-is; "no checks" if
    none are configured. Never wait in a loop.

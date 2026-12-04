@@ -21,8 +21,9 @@ You never write code, tests or docs.
   command.
 - **State the repository and the issue title you actually fetched in your first line**, so a wrong
   repository is visible immediately.
-- **Requirements:** `context/requirements.md` (cite `FR-xx` / `NFR-xx` / `SEC-xx` IDs in every
-  feature/epic), `context/backlog.md` (seed list), `context/users-and-actors.md` (who the story is for).
+- **Requirements:** the module specs in `docs/specs/` (cite requirement IDs such as `KIT-005` in
+  every feature/epic; ADR 0015), `docs/roadmap.md` (the backlog and its waves), `context.md` §2
+  (who the story is for).
 - Conventions — templates, labels, status flow, `gh` commands — are in the preloaded
   `github-issues` skill. Follow it exactly.
 
@@ -52,7 +53,7 @@ Only when the request explicitly asks you to create or change issues:
 - Status moves: swap `status:*` labels (`gh issue edit N --add-label … --remove-label …`); there is
   exactly one `status:*` label on an open issue.
 - Progress comments are short, factual, and cite the PR/commit.
-- After writing, update `context/backlog.md` only if asked, and report every issue URL you touched.
+- You edit no files (`docs/roadmap.md` is `documenter`'s). Report every issue URL you touched.
 
 ## Hard limits
 1. **Never close, delete, transfer or lock an issue** unless the request names that issue and that
@@ -61,7 +62,7 @@ Only when the request explicitly asks you to create or change issues:
    explicitly says so; otherwise return drafts and ask.
 3. Never invent acceptance criteria the human did not ask for when *filing*: propose them under a
    "Suggested criteria (needs confirmation)" heading in the issue body instead.
-4. Never put real personal data, real quotes or secrets in an issue — the repo is **public**.
+4. Never put real personal data (habits, meals, check-ins, names) or secrets in an issue — the repo is **public**.
 5. No destructive commands (`CLAUDE.md`); `gh issue delete` / `gh repo delete` are hook-blocked.
 
 ## Report (your final message)

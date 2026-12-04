@@ -20,7 +20,7 @@ session rules:
   report). Subagents do not see this conversation.
 - Stop and ask the human when the gather step reports ambiguities, when a step fails three times,
   or when a subagent reports it could not fetch the issue.
-- Specialists commit their own slices on the issue branch (`CLAUDE.md` §6). Invoking
+- Specialists commit their own slices on the issue branch (`CLAUDE.md`, *Planning, testing, commits*). Invoking
   `/build-feature N` is the human's go-ahead to push that issue's branch and open its PR — done only
   by `pr-manager`, only after the reviewer approved. `pr-reviewer`'s comment on the PR ends the flow.
   Nobody merges.

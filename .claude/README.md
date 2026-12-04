@@ -21,7 +21,7 @@ Translated from the Copilot structure of the *AI Agent Engineering Workshop* (`.
 | `.github/skills/adr` | `skills/adr` | |
 | `.github/skills/git-commit` | `skills/git-commit` | `/git-commit` |
 | `.github/skills/git-pr-summary` | `skills/git-pr-summary` | `/git-pr-summary` |
-| `.github/skills/pii-sanitizer` | `skills/pii-sanitizer` | C# regex → TypeScript `redact()`, plus "never log quotes" |
+| `.github/skills/pii-sanitizer` | `skills/pii-sanitizer` | C# regex → TypeScript `redact()` |
 | `.github/hooks/guardrails.json` `preToolUse` | `settings.json` → `PreToolUse` → `hooks/block-dangerous-commands.mjs` | One Node script replaces the `.sh` + `.ps1` pair |
 | `.github/hooks/guardrails.json` `agentStop` (`dotnet test`) | `settings.json` `Stop` + developer/tester frontmatter `Stop` → `hooks/verify-on-stop.mjs` | Typecheck + tests when `api/` changed; exits 2 on failure |
 | `.vscode/mcp.json` | — | Not needed: `gh` is already authenticated |
@@ -37,16 +37,14 @@ CLAUDE.md                     repository instructions (root)
   skills/                     /ticket /build-feature /git-commit /git-pr-summary /adr + background skills
   rules/                      path-scoped instructions
   hooks/                      Node hook scripts
-.github/ISSUE_TEMPLATE/       epic, feature, bug, chore forms
-.github/pull_request_template.md
-context/                      intent from proposal.md
+context/                      the brainstorm record (intent is `context.md`)
 docs/                         how it works + ADRs
 ```
 
 ## Typical flow
 
 0. New behaviour: `spec-writer` drafts the requirements in `docs/specs/` → you merge the spec PR.
-1. `/ticket search across all my groups` → issue-manager drafts → you approve → issue filed.
+1. `/ticket add a search box to the menu page` → issue-manager drafts → you approve → issue filed.
 2. `/build-feature 12` → gather → developer → tester → documenter → reviewer → report.
    (Or `claude --agent feature-builder` and give it the issue number.)
 3. `/git-commit 12` → `/git-pr-summary 12` → PR with `Closes #12` and a **Lessons** section.

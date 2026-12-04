@@ -35,6 +35,8 @@ const testFiles = ["api/test", "api/src", "web/test", "web/src"]
 const claudeTree = [...walk(".claude"), ...walk("docs/guide")].filter(
   (f) => !f.startsWith(".claude/worktrees/") && !f.endsWith("settings.local.json"),
 );
+// FAC-014: the folders whose files the factory files may cite.
+const repoTree = [...walk("docs"), ...walk("context")];
 const factoryFiles = [
   "README.md",
   "AGENTS.md",
@@ -56,6 +58,7 @@ export default defineConfig({
       testFiles: read(testFiles),
       factoryFiles: read(factoryFiles),
       claudeTree,
+      repoTree,
     },
   },
 });

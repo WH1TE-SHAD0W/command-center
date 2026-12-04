@@ -1,16 +1,19 @@
 // docs/specs/factory.md: each promise is wired into the factory's files. Runs on Node; the files are
 // read by vitest.architecture.config.ts, because the test files have no Node types.
 import { describe, expect, inject, it } from "vitest";
+import { describeFindings, findDrift } from "./factory-drift";
 
 declare module "vitest" {
   export interface ProvidedContext {
     factoryFiles: Record<string, string>;
     claudeTree: string[];
+    repoTree: string[];
   }
 }
 
 const files = inject("factoryFiles");
 const tree = inject("claudeTree");
+const repoTree = inject("repoTree");
 const specs = inject("specFiles");
 
 function file(path: string): string {
@@ -136,5 +139,50 @@ describe("FAC-008 the whole factory is described in one place", () => {
     });
     expect(names.length).toBeGreaterThan(10);
     expect(names.filter((name) => !spec.includes(name))).toEqual([]);
+  });
+});
+
+describe("FAC-014 the factory files describe this repository", () => {
+  // The files agents read: everything in .claude/, AGENTS.md and the Hermes worker skill.
+  const read = Object.fromEntries(
+    Object.entries(files).filter(
+      ([path]) => path.startsWith(".claude/") || path === "AGENTS.md" || path.startsWith("ops/"),
+    ),
+  );
+
+  it("FAC-014 AC1: no factory file describes another product or cites a file that is not there", () => {
+    expect(Object.keys(read).length).toBeGreaterThan(10);
+    expect(describeFindings(findDrift(read, repoTree))).toEqual([]);
+  });
+
+  it("FAC-014 AC2: the check names the file and the stale text for every kind of drift", () => {
+    const samples: Record<string, string> = {
+      "a.md": "You are the agent for džingel.",
+      "b.md": "Works on `node:sqlite` and D1, through the Db interface.",
+      "c.md": "No ORM (ADR 0001).",
+      "d.md": "Nothing that weakens protections for minors (FR-12).",
+      "e.md": "Quotes from Test Crew; no cross-group leaks.",
+      "f.md": "See `proposal.md` and (`CLAUDE.md` §6).",
+      "g.md": "Read `context/requirements.md` and `docs/api.md`.",
+    };
+    const found = describeFindings(findDrift(samples, repoTree));
+    for (const [file, text] of [
+      ["a.md", "džingel"],
+      ["b.md", "node:sqlite"],
+      ["c.md", "No ORM"],
+      ["d.md", "FR-12"],
+      ["e.md", "Test Crew"],
+      ["f.md", "`proposal.md`"],
+      ["f.md", "CLAUDE.md` §6"],
+      ["g.md", "context/requirements.md"],
+      ["g.md", "docs/api.md"],
+    ]) {
+      expect(found.some((line) => line.startsWith(`${file}: "${text}`))).toBe(true);
+    }
+  });
+
+  it("FAC-014 AC2: placeholders, globs and real paths are not flagged", () => {
+    const fine = { "ok.md": "See `docs/specs/<module>.md`, `docs/adr/0002-*`, `docs/guide/` and `context/brainstorm-log.md`." };
+    expect(findDrift(fine, repoTree)).toEqual([]);
   });
 });
