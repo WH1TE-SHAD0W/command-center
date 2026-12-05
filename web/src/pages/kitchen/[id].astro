@@ -86,7 +86,7 @@ const photos = (recipe?.photos ?? []).map((photo, index, all) => ({
                     {words.recipe.ingredients} <span>// {words.recipe.ingredientsSubtitle}</span>
                   </p>
                 </header>
-                <div class="table-wrap">
+                <div class="table-wrap" tabindex="0" role="region" aria-label={words.recipe.ingredientsSubtitle}>
                   <table>
                     <thead>
                       <tr>
