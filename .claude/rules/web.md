@@ -13,7 +13,9 @@ set by the theme layer (`docs/specs/theme.md`, ADR 0016).
    `set:html`, `innerHTML` or `insertAdjacentHTML` with user data.
 3. **Accessibility:** every input has a visible label or `aria-label`; buttons have descriptive
    text; visible focus styles; keyboard-operable; colour contrast ≥ 4.5:1; base font ≥ 16px; errors
-   announced in text, not colour alone; no `prompt()`, `alert()` or `confirm()`.
+   announced in text, not colour alone; no `prompt()`, `alert()` or `confirm()`. The one exception:
+   `window.confirm()` is allowed only where a spec requirement asks for the native confirm dialog,
+   and the code comment at the call must cite that requirement ID (KIT-019 AC2 today).
 4. **No third-party requests**: no external fonts, CDNs, analytics or embeds. Self-host any asset.
 5. **Frontend validation mirrors the API** (the limits in the module's spec) but is never the only
    check.
