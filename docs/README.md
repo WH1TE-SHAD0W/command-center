@@ -34,5 +34,6 @@
 | [0016](adr/0016-render-the-interface-through-swappable-themes-with-a-zora-style-first-theme.md) | The interface renders through swappable themes (tokens, lexicon, glyphs, shell); modules return meaning only; Zora-style (Star Trek Discovery) is the first theme | Accepted |
 | [0017](adr/0017-run-the-apis-own-ai-calls-on-workers-ai-free-tier-behind-a-connector.md) | The API's own AI calls run on Workers AI, within the free tier, behind a connector | Accepted |
 | [0018](adr/0018-resize-photos-in-the-background-through-a-queue.md) | Resize photos once, in the background, through a Cloudflare Queue | Accepted |
+| [0019](adr/0019-let-agents-merge-implementation-prs-that-meet-a-spec-backed-gate.md) | Let agents merge implementation PRs that meet a spec-backed gate | Accepted |
 
 The question-and-answer record behind these decisions: [`context/brainstorm-log.md`](../context/brainstorm-log.md).
