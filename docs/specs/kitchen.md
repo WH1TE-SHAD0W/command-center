@@ -203,7 +203,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
      copies already stored are kept.
 
 ### KIT-017 The recipe page shows the ingredients table
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #146 (design: `docs/design/zora/replicator-recipe.html`)
 - **Acceptance:**
   1. `/kitchen/<id>` shows the recipe's ingredients (`amount`, `unit`, `name`, `note`) in a table,

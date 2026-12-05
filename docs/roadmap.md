@@ -16,10 +16,10 @@ and a fully working data flow. Every issue belongs to an epic. How a feature is 
 
 | State | Meaning | Issues |
 |---|---|---|
-| **Done** | closed (merged) | #9, #10, #11, #12, #13, #14, #15, #16, #17, #36, #40, #42, #52, #75, #89, #94, #18, #20, #19, #22, #21, #92, #133, #25, #23, #24 |
+| **Done** | closed (merged) | #9, #10, #11, #12, #13, #14, #15, #16, #17, #36, #40, #42, #52, #75, #89, #94, #18, #20, #19, #22, #21, #92, #133, #25, #23, #24, #146 |
 | **Startable** | every dependency is closed and nothing is undecided in its requirements | |
 | **Unblocked, needs your decision** | every dependency is closed, but a cited requirement still has an **Open:** line (or the issue has a **Decision needed**) | #41, #54, #58, #59, #68, #69, #78, #104, #105, #107, #114, #115, #157 |
-| **Locked** | at least one dependency is still open |–#26, #60–#67, #70–#74, #79–#85, #88, #106, #108–#113, #116–#124, #127,–#150 |
+| **Locked** | at least one dependency is still open |–#26, #60–#67, #70–#74, #79–#85, #88, #106, #108–#113, #116–#124, #127, #134–#145, #147–#150 |
 | **Design pending** | no page design yet, even once unlocked | #86, #87, #125, #126 |
 | **Blocked outside this repo** | waits for work elsewhere | #4 (the portfolio's own worker first) |
 | **Spec first** | epics with no spec and no tasks yet | #98 Travel, #99 Revolut finance |
@@ -258,11 +258,11 @@ flowchart LR
   I123 --> I140
   I135 & I138 --> I141
 
-  class I9,I10,I11,I12,I13,I14,I15,I16,I17,I36,I40,I42,I18,I20,I19,I22,I21,I92,I133,I25,I23,I24 done
+  class I9,I10,I11,I12,I13,I14,I15,I16,I17,I36,I40,I42,I18,I20,I19,I22,I21,I92,I133,I25,I23,I24,I146 done
   %% class <ids> ready: no issue is startable now; an empty class statement breaks the graph
   class I41,I54,I58,I59,I68,I69,I78,I104,I105,I107,I114,I115,I157 decide
   class I26,I60,I61,I62,I63,I64,I65,I66,I67,I70,I71,I72,I73,I74,I79,I80,I81,I82,I83,I84,I85,I88,I106,I108,I109,I110,I111,I112,I113,I116,I117,I118,I119,I120,I121,I122,I123,I124,I127 locked
-  class I134,I135,I136,I137,I138,I139,I140,I141,I142,I143,I144,I145,I146,I147,I148,I149,I150 locked
+  class I134,I135,I136,I137,I138,I139,I140,I141,I142,I143,I144,I145,I147,I148,I149,I150 locked
   class I86,I87,I125,I126 design
 ```
 
@@ -281,7 +281,7 @@ waits for the **Open:** items of the requirements it cites.
 | 4 | #19 ✅, #24 ✅ | #61, #71, #73, #80, #88, #108, #109, #117, #135, #137 |
 | 5 | #21 ✅, #22 ✅ | #62, #74, #82, #83, #110, #111, #112, #118, #138, #139, #144 |
 | 6 | #25 ✅, #26 ✅, #148 | #63, #64, #84, #86, #87, #113, #119, #120, #121, #136, #141, #149 |
-| 7 | #146, #147 | #65, #66, #85, #122, #123, #150 |
+| 7 | #146 ✅, #147 | #65, #66, #85, #122, #123, #150 |
 | 8 | — | #67, #124–#127, #140, #145 |
 | 9 | — | #142, #143 |
 
@@ -338,7 +338,7 @@ merges `main` in (no rebase, no force-push) before it is merged.
 | 24 | Serve recipe images at /img/<key> with resizing | #23 | Hermes | ✅ 320, 640, 960, 1280 |
 | 25 | Show the menu page grouped by dish type | #21 #133 | Hermes | ✅ design `replicator-menu.html`; photo per dish, the "cooked again" star, phone layout |
 | 26 | Show the recipe page with every field (frame and photo panel) | #21 #24 #133 | Hermes | design `replicator-recipe.html`; the "cooked 4 times" line needs a cooked count |
-| 146 | Show the recipe's ingredients table | #26 | Claude Code | KIT-014; drop the "mass total" footer |
+| 146 | Show the recipe's ingredients table | #26 | Claude Code | ✅ delivered in the PR that closes it; KIT-017; drop the "mass total" footer |
 | 147 | Show the recipe's steps with add-photo and archive actions | #26 #23 | Claude Code | KIT-014, KIT-007, KIT-011; adding a photo from the browser has no requirement |
 | 148 | Show the Replicator node on the Bridge | #135 #21 | Claude Code | no kitchen widget requirement yet |
 

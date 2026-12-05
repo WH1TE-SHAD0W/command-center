@@ -50,6 +50,9 @@ export interface Lexicon {
       showPhoto: (index: number) => string;
       notFoundTitle: string;
       notFound: string;
+      ingredients: string;
+      ingredientsSubtitle: string;
+      columns: { amount: string; unit: string; name: string; note: string };
     };
   };
   health: {

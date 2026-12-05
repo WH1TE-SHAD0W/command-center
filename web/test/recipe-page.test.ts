@@ -18,6 +18,7 @@ const recipe = (extra: Partial<Recipe> = {}): Recipe => ({
   variant: "",
   sourceUrl: "https://recipes.example.test/synthetic-stew",
   archivedAt: null,
+  ingredients: [],
   steps: null,
   photos: [],
   ...extra,

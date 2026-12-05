@@ -15,7 +15,9 @@ source (shown as the website's name, and linked in a new tab), and its photos, n
 several photos, pick a thumbnail to switch the big one. An archived dish still opens, marked
 "Archived". An unknown dish shows a "not found" page.
 
-The ingredients and the steps are not on the page yet (KIT-017, KIT-018).
+Below the overview, the ingredients table (KIT-017) lists each ingredient's amount, unit, name and
+note, in the order you entered them. A dish with no ingredients shows no table. The steps are not
+on the page yet (KIT-018).
 
 ## Connect once
 
@@ -53,4 +55,4 @@ copy is ready you get the original. If a resize keeps failing, attach the photo 
 
 ## Not there yet
 
-The ingredients and the steps on the recipe page, adding photos and archiving from the browser.
+The steps on the recipe page, adding photos and archiving from the browser.

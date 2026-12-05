@@ -43,6 +43,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-013** The menu page groups dishes by type
 - **KIT-014** The recipe page shows the dish overview and photos
 - **KIT-016** Attached photos are resized in the background
+- **KIT-017** The recipe page shows the ingredients table
 
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer
