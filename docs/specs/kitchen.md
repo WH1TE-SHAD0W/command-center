@@ -211,14 +211,15 @@ no meal plan and no grocery list, and nothing is ever deleted.
   2. Easy to use on a phone screen. Escaping only, never `{@html}`.
 
 ### KIT-018 The recipe page shows the preparation steps
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #147 (design: `docs/design/zora/replicator-recipe.html`)
 - **Acceptance:**
   1. `/kitchen/<id>` shows the recipe's steps in order when present.
   2. Easy to use on a phone screen. Escaping only, never `{@html}`.
 
 ### KIT-019 The recipe page offers photo upload and archive actions
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #147
 - **Acceptance:**
   1. The owner can archive (or unarchive) the recipe from `/kitchen/<id>`. Photos are added only
      through Hermes and the one-time upload link (KIT-011), not from the browser.

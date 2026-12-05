@@ -44,6 +44,8 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-014** The recipe page shows the dish overview and photos
 - **KIT-016** Attached photos are resized in the background
 - **KIT-017** The recipe page shows the ingredients table
+- **KIT-018** The recipe page shows the preparation steps
+- **KIT-019** The recipe page archives and unarchives a dish, after a confirmation
 
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer

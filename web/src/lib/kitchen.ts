@@ -85,6 +85,31 @@ export async function getDish(api: Fetcher, request: Request, id: string): Promi
 }
 
 /**
+ * Archives or unarchives a recipe through the API's existing routes (KIT-019 AC1, KIT-007). Nothing
+ * is deleted. Never throws: failures come back as `ok: false`.
+ */
+export async function setArchived(
+  api: Fetcher,
+  request: Request,
+  id: string,
+  archive: boolean,
+): Promise<{ ok: true } | ({ ok: false } & ApiFailure)> {
+  const action = archive ? "archive" : "unarchive";
+  const url = new URL(`/api/kitchen/recipes/${encodeURIComponent(id)}/${action}`, BINDING_BASE_URL);
+  try {
+    const res = await api.fetch(url.toString(), {
+      method: "POST",
+      headers: { ...forwardedHeaders(request), "content-type": "application/json" },
+      body: "{}",
+    });
+    if (!res.ok) return { ok: false, reason: "status", status: res.status };
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "unreachable" };
+  }
+}
+
+/**
  * The source link's target and its hostname as text (KIT-014 AC1). Only http and https links are
  * linked; anything else shows no link.
  */
