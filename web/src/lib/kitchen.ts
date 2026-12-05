@@ -45,11 +45,23 @@ export interface DishPhoto {
   createdAt: string;
 }
 
-/** A whole recipe for its page (KIT-014). `archivedAt` is set for an archived one. */
+/** One ingredient as the API stores it (KIT-003 AC2). Amount, unit and note may be empty. */
+export interface Ingredient {
+  name: string;
+  amount: number | null;
+  unit: string | null;
+  note: string | null;
+}
+
+/**
+ * A whole recipe for its page (KIT-014). `archivedAt` is set for an archived one. `ingredients`
+ * is the list in the order the owner gave it (KIT-017).
+ */
 export interface Recipe extends Dish {
   variant: string;
   sourceUrl: string | null;
   archivedAt: string | null;
+  ingredients: Ingredient[];
   steps: string[] | null;
   photos: DishPhoto[];
 }

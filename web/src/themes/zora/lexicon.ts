@@ -61,6 +61,9 @@ export const lexicon: Lexicon = {
       showPhoto: (index) => `Show photo ${index}`,
       notFoundTitle: "Not found",
       notFound: "No dish has this id.",
+      ingredients: "Bill of materials",
+      ingredientsSubtitle: "Ingredients",
+      columns: { amount: "Amount", unit: "Unit", name: "Name", note: "Note" },
     },
   },
   health: {
