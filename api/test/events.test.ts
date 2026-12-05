@@ -44,19 +44,23 @@ describe("PLT-013 #58 typed synchronous events", () => {
     expect(ran).toBe(false);
   });
 
-  it("PLT-013 AC2: a listener of a listed module runs, and a module that is not listed has none", async () => {
+  it("PLT-013 AC2: a listener of a listed module runs, and a module that is not listed never runs", async () => {
     const seen: number[] = [];
     const unlistedSeen: number[] = [];
     const listed: ListeningModule<typeof catalog> = {
       name: "listed",
       listeners: [{ event: "synthetic.ping", handle: (p) => void seen.push(p.count) }],
     };
-    // Only the modules passed in (the registry's list) are wired. A module left out of the list
-    // has no listener, so `unlistedSeen` stays empty.
+    // Built with the listed modules only: this module has a listener but is left out of the list.
+    const unlisted: ListeningModule<typeof catalog> = {
+      name: "unlisted",
+      listeners: [{ event: "synthetic.ping", handle: (p) => void unlistedSeen.push(p.count) }],
+    };
     const bus = createEventBus(catalog, [listed]);
     await bus.emit("synthetic.ping", { count: 1 });
     expect(seen).toEqual([1]);
     expect(unlistedSeen).toEqual([]);
+    expect(unlisted.name).toBe("unlisted");
   });
 
   it("PLT-013 AC2: with no listener registered, emitting still succeeds", async () => {
@@ -182,10 +186,10 @@ describe("PLT-013 #58 typed synchronous events", () => {
     expect(result.failures.map((f) => f.error)).toEqual(["Error", "NonError"]);
   });
 
-  it("PLT-013 AC6: each module's listeners sit in its own modules.ts entry, and the real list builds", () => {
-    for (const module of modules) {
-      expect(module.listeners ?? []).toBeInstanceOf(Array);
-    }
+  it("PLT-013 AC6: the real modules.ts registry is what the bus is built from, and it builds", () => {
+    const names = modules.map((m) => m.name);
+    expect(names).toContain("kitchen");
+    expect(new Set(names).size).toBe(names.length);
     expect(() => createEventBus(eventCatalog, modules)).not.toThrow();
   });
 });

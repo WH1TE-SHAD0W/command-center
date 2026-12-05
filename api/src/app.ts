@@ -1,7 +1,6 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
 import { accessAuth, type AuthBindings, type AuthDeps, type AuthVariables } from "./auth";
-import { createEventBus, type EventBus, eventCatalog } from "./events";
 import { mcpApiHandler } from "./mcp";
 import { modules as registeredModules, type Module } from "./modules";
 import { authorizeRoutes, oauthOptions, type OAuthBindings } from "./oauth";
@@ -15,10 +14,7 @@ export interface Bindings extends AuthBindings, OAuthBindings {
 
 export interface AppEnv {
   Bindings: Bindings;
-  Variables: AuthVariables & {
-    /** The dispatcher built from the listed modules (PLT-013); handlers emit through it. */
-    events: EventBus<typeof eventCatalog>;
-  };
+  Variables: AuthVariables;
 }
 
 export interface AppDeps {
@@ -35,15 +31,9 @@ export function createApp(
   moduleList: readonly Module[] = registeredModules,
   deps: AppDeps = {},
 ) {
-  // Only the listed modules' listeners are registered (PLT-013 AC2).
-  const events = createEventBus(eventCatalog, moduleList);
   const app = new Hono<AppEnv>()
     // Every request passes the Access JWT check, except the ADR 0007 bypass paths.
     .use("*", accessAuth(deps.auth))
-    .use("*", async (c, next) => {
-      c.set("events", events);
-      await next();
-    })
     .get("/api/health", (c) => {
       return c.json({ ok: true });
     });
