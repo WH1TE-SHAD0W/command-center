@@ -12,7 +12,8 @@ happened in other modules only through their events.
 ## Requirements
 
 ### CHR-001 The character has up to six stats, from one shared fixed list
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #114
 - **Acceptance:**
   1. The character has at least one and at most six stats.
   2. A stat is never archived and never deleted; only habits are archived. The stats stay the same
