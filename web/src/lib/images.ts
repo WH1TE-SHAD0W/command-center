@@ -4,7 +4,8 @@ import { BINDING_BASE_URL, forwardedHeaders } from "./api";
 export const isImagePath = (path: string) => path.startsWith("/img/");
 
 /** The URL of a recipe photo at one width, through the API's `/img` route (KIT-012). */
-export const photoUrl = (key: string, width: number) => `/img/${encodeURI(key)}?w=${width}`;
+export const photoUrl = (key: string, width: number) =>
+  `/img/${key.split("/").map(encodeURIComponent).join("/")}?w=${width}`;
 
 /** The responsive copies of a recipe photo, and the size the photo is shown at (KIT-012). */
 export const photoSrcset = (key: string) =>

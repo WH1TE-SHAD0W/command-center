@@ -63,7 +63,8 @@ describe("#26 recipe page API", () => {
     expect(await (await call("GET", `${BASE}/${id}`)).json()).toMatchObject({ id, photos: [] });
   });
 
-  it("KIT-014 AC2: the get_recipe service does not return photos", async () => {
+  // Checks the getRecipe service directly, not the MCP get_recipe tool (no MCP test here).
+  it("KIT-014 AC2: the service getRecipe does not return photos", async () => {
     const { id } = await make("Synthetic Unphotographed");
     await addPhoto(id, "synthetic-hidden", 5_000);
     const recipe = await getRecipe(db, id);

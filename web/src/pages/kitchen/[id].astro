@@ -43,9 +43,9 @@ const photos = (recipe?.photos ?? []).map((photo, index, all) => ({
       <>
         <HermesLine />
         <Panel>
-          <section class="overview" aria-labelledby="overview-title">
+          <section class="overview" aria-label={recipe.name}>
             <header>
-              <p class="kicker" id="overview-title">
+              <p class="kicker">
                 {words.recipe.overview} <span>// {words.recipe.overviewSubtitle}</span>
               </p>
               {recipe.archivedAt && <p class="archived" data-state="archived">{words.recipe.archived}</p>}

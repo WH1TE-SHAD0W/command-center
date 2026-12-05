@@ -117,15 +117,22 @@ describe("#26 recipe page", () => {
     expect(urls.map((u) => u.pathname)).toEqual(["/api/kitchen/recipes/r1"]);
   });
 
-  it("KIT-014 AC3: the Hermes line is in place but has no text", async () => {
-    const source = readFileSync(
-      fileURLToPath(new URL("../src/pages/kitchen/[id].astro", import.meta.url)),
-      "utf8",
-    );
-    expect(source).toContain("HermesLine");
+  it("KIT-014 AC3: the rendered page has no HermesLine text element", async () => {
     const { html } = await page(recipe());
+    // HermesLine renders `<p><span aria-hidden="true"></span>text</p>` only when it has text.
+    const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) => match[1]);
+    expect(paragraphs.filter((inner) => inner.includes('<span aria-hidden="true"'))).toEqual([]);
     expect(html).not.toContain("Cooked");
     expect(html).not.toContain("Last time");
+  });
+
+  it("KIT-014 AC3: the HermesLine marker is detectable when it has text", async () => {
+    // Positive control: proves the check above can fail.
+    const renderers = await loadRenderers([getContainerRenderer()]);
+    const container = await AstroContainer.create({ renderers });
+    const { default: HermesLine } = await import("../src/components/ui/HermesLine.svelte");
+    const html = await container.renderToString(HermesLine, { props: { text: "Synthetic line" } });
+    expect(html).toContain('<span aria-hidden="true"');
   });
 
   it("KIT-014 AC4: an archived recipe still opens, marked archived", async () => {
@@ -153,7 +160,10 @@ describe("#26 recipe page", () => {
     expect(down.html).not.toContain("synthetic binding failure");
   });
 
-  it("KIT-014 AC5: has a phone layout, and escapes user content, never {@html}", async () => {
+  // NOTE: the phone layout (AC5, "easy to use on a phone screen") is NOT tested here. It needs a
+  // manual check on a real phone-sized viewport. The source grep below only confirms that a
+  // max-width media rule exists in the page; it does not check how the layout looks.
+  it("KIT-014 AC5: escapes user content, never {@html} (source grep for a max-width rule only)", async () => {
     const pageSource = readFileSync(
       fileURLToPath(new URL("../src/pages/kitchen/[id].astro", import.meta.url)),
       "utf8",
@@ -166,8 +176,13 @@ describe("#26 recipe page", () => {
     for (const source of [pageSource, gallerySource]) {
       expect(source).not.toMatch(/set:html|@html|innerHTML/);
     }
-    const { html } = await page(recipe({ name: "<img src=x>" }));
-    expect(html).not.toContain("<img src=x>");
+    const { html } = await page(recipe({ name: '<img src=x onerror=1>"q"' }));
+    // The name sits in the heading (escaped) and in aria-label (quotes escaped). Strip the
+    // attribute value first: no element may be created from the name.
+    const markup = html.replace(/aria-label="[^"]*"/g, "");
+    expect(markup).not.toMatch(/<img\b/);
+    expect(html).toContain("&lt;img src=x onerror=1&gt;");
+    expect(html).toContain("&quot;q&quot;");
   });
 
   it("KIT-014 AC1: links only http and https sources, showing the hostname", () => {

@@ -41,7 +41,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-011** Photos are uploaded through a one-time URL into R2
 - **KIT-012** Recipe images are served resized
 - **KIT-013** The menu page groups dishes by type
-- **KIT-014** The recipe page shows every field
+- **KIT-014** The recipe page shows the dish overview and photos
 - **KIT-016** Attached photos are resized in the background
 
 ### Theme ([spec](docs/specs/theme.md))
