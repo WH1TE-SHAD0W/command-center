@@ -38,6 +38,19 @@ export interface Lexicon {
     empty: string;
     noMatch: string;
     errorTitle: string;
+    recipe: {
+      back: string;
+      overview: string;
+      overviewSubtitle: string;
+      archived: string;
+      variant: (label: string) => string;
+      servings: string;
+      source: string;
+      photo: (index: number, total: number) => string;
+      showPhoto: (index: number) => string;
+      notFoundTitle: string;
+      notFound: string;
+    };
   };
   health: {
     ok: string;

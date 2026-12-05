@@ -37,3 +37,53 @@ export function groupByCourse(dishes: Dish[], course?: string) {
     .map((type) => ({ type, dishes: dishes.filter((dish) => dish.type === type) }))
     .filter((group) => group.dishes.length > 0);
 }
+
+/** One photo of a recipe, as the API lists it (KIT-014 AC2): active only, newest first. */
+export interface DishPhoto {
+  id: string;
+  r2Key: string;
+  createdAt: string;
+}
+
+/** A whole recipe for its page (KIT-014). `archivedAt` is set for an archived one. */
+export interface Recipe extends Dish {
+  variant: string;
+  sourceUrl: string | null;
+  archivedAt: string | null;
+  steps: string[] | null;
+  photos: DishPhoto[];
+}
+
+export type RecipeResult =
+  | { ok: true; recipe: Recipe }
+  | { ok: false; reason: "not-found" }
+  | ({ ok: false } & ApiFailure);
+
+/** One recipe by id, archived ones included (KIT-014 AC4). Never throws. */
+export async function getDish(api: Fetcher, request: Request, id: string): Promise<RecipeResult> {
+  const url = new URL(`/api/kitchen/recipes/${encodeURIComponent(id)}`, BINDING_BASE_URL);
+  try {
+    const res = await api.fetch(url.toString(), { headers: forwardedHeaders(request) });
+    if (res.status === 404) return { ok: false, reason: "not-found" };
+    if (!res.ok) return { ok: false, reason: "status", status: res.status };
+    return { ok: true, recipe: (await res.json()) as Recipe };
+  } catch {
+    return { ok: false, reason: "unreachable" };
+  }
+}
+
+/**
+ * The source link's target and its hostname as text (KIT-014 AC1). Only http and https links are
+ * linked; anything else shows no link.
+ */
+export function sourceLink(sourceUrl: string | null): { href: string; host: string } | null {
+  if (!sourceUrl) return null;
+  try {
+    const url = new URL(sourceUrl);
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? { href: url.href, host: url.hostname }
+      : null;
+  } catch {
+    return null;
+  }
+}
