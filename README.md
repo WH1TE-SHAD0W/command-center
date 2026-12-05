@@ -26,6 +26,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **PLT-010** The home page shows the API's health
 - **PLT-011** The web worker forwards only the Access JWT to the API
 - **PLT-012** The web worker passes the machine paths through to the API
+- **PLT-014** The owner's day ends at 03:00 Europe/Dublin
 
 ### Kitchen ([spec](docs/specs/kitchen.md))
 - **KIT-001** Recipe types are a fixed list in menu order
