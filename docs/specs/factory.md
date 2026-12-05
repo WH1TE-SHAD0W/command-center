@@ -125,8 +125,10 @@ end are the factory's promises, at the level you would show a customer.
   2. The guide has a quick start from a fresh clone to a running app, and a page for each module the
      owner can use.
   3. The roadmap shows every issue's state and what can start next.
-  4. Each change updates them in the same PR; CI catches a delivered requirement missing from the
-     README.
+  4. Each change keeps them current: the generated parts as FAC-015 says, the prose in the same PR.
+     CI catches a delivered requirement missing from the README.
+- **History:** 2026-12-05: AC4 no longer has every change hand-edit the lists; FAC-015 generates the
+  scriptable parts. The status stays `implemented`: what is built today still meets the new wording.
 
 ### FAC-006 The factory learns after every phase
 - **Status:** implemented
@@ -230,3 +232,24 @@ end are the factory's promises, at the level you would show a customer.
      `node:sqlite` runtime, a `Db` interface or its adapters, or the rules of another product, or
      cites a repository file, folder or `CLAUDE.md` section that does not exist.
   2. A CI check fails on any of these and names the file and the stale text.
+
+### FAC-015 The scriptable parts of the public docs are generated in CI; an agent writes the prose
+- **Status:** accepted
+- **Delivered by:** waits for its issue
+- **Acceptance:**
+  1. The README's **What it can do** list is produced by a script from the specs (each
+     `implemented` requirement's ID and title, under its module). CI fails when the committed list
+     differs from the script's output.
+  2. The roadmap's state view is produced by a script from the GitHub issues: each issue's state
+     and labels, its "blocked by" links, whether a cited requirement still has an **Open:** line,
+     the groups (done, startable, needs the owner's decision, locked) and the dependency graph. The
+     roadmap stays in the repository as the owner's view of what is going on.
+  3. Generated parts sit between markers. A change inside the markers that the script did not make
+     fails CI, and the script never changes anything outside them.
+  4. What a script cannot derive stays prose written by an agent outside the markers: what each
+     epic is for, the wave notes, the Retros table and the guide pages.
+  5. A change to the issues or the specs refreshes the generated parts without an agent editing
+     them, and the `documenter` agent's duties no longer include them.
+- **Open:** when the roadmap is refreshed (on issue and pull request events or on a schedule), and
+  whether the refresh commits to `main` directly or through a pull request that FAC-012 merges.
+  CI holds no write access today (ADR 0001).
