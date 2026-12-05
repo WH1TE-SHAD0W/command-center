@@ -144,11 +144,14 @@ heavily cached endpoint.
 
 ### 5.2 Habits and the character (#5), defined 2026-11-26
 
-- **Purpose: personal development.** The owner is represented by a **character** with up to **6
-  stats**. Candidates are finance, physical strength, mind power and community; the final set is not
-  decided.
+- **Purpose: personal development.** The owner is represented by a **character** with **6 stats**
+  (decided 2026-12-05): **finance / career**, **physique / strength**, **mind / intellect**,
+  **craft / creativity**, **social / relationships** and **religion / values**. The stats are one
+  fixed list. **A stat is never archived; only habits are.**
 - **Habits feed stats.** Each habit feeds **one or several stats, with weights**, set per habit.
-  Points level up the character's stats. How points per level grow is open (§8).
+  Other kinds of activity and events (in this and other modules) add points to stats too: mostly
+  everything the owner does adds points to different stats. Points level up the character's stats.
+  How points per level grow, and the points formula, are open (§8).
 - **Habit kinds:** yes/no, and counted with a target (e.g. 8 glasses). **Schedules** are set per
   habit (every day, specific weekdays, N times a week…). Both lists must be easy to extend.
 - **No streaks for now.** The core view is a **GitHub-style heatmap per character stat**, showing how
@@ -159,6 +162,77 @@ heavily cached endpoint.
   check-in arrives, the day ends at a **03:00 cutoff, Europe/Dublin**, so late-night entries count
   for the day they belong to.
 - **Nothing is deleted**: habits are archived, because past points still reference them (ADR 0009).
+  An archived habit no longer shows as actively practised and cannot be ticked, but its points stay
+  (decided 2026-12-05).
+- **Past days can be ticked** (decided 2026-12-05).
+- **Natural-language logs, extracted by Hermes** (decided 2026-12-05): the owner reports what they
+  did in plain language, Hermes extracts the habits from it, and it calls the habits MCP tools
+  directly, one tool per action, so a tick does not have to wait for the nightly check-in.
+- **Icons:** the owner picks a habit's icon in an **icon picker**, built later as its own issue
+  (decided 2026-12-05).
+- **Points formula: not decided yet** (2026-12-05). Open in §8.
+- **Events, not edited ticks** (decided 2026-12-05): a habit is one row in the `habits` table; each
+  tick is an **event** in an `events` table, and each event belongs to the habit it is assigned to.
+  **Unticking creates a new event with a negative value**; nothing is edited or deleted. Each event
+  is sent as `habit.event` to the character, carrying the stat and the amount to add (negative for
+  an untick). The stats' totals live in their own table, so nothing is recalculated unless the owner
+  triggers a **manual recalculation** that rebuilds them from the events.
+- **The habit row** holds a name, an id, a description, the schedule (how often it occurs) and an
+  **XP equation**: JSON with several entries, so one habit can give XP to several stats. A stat's
+  **weight is a plain multiplier, fixed at 1 for now**; rarity, difficulty and importance may change
+  it later.
+- **Stats are an English enum** of six values; translated variants come from the enum through the
+  theme layer. Stats stay the same for the whole life of the app.
+- **Habits are never unarchived:** to bring one back, create a new habit.
+- **Ticking a future day is refused**, by the Zod schema and again on the server. A tick's note is
+  out of scope: the daily log and check-in already hold it.
+- **Due is a rolling window** (decided 2026-12-05): "2 times in 30 days" (for example meetup visits)
+  counts events in the last 30 days; a weekly habit counts the last 7 days.
+- **Today's list shows every active habit**, with no separate section for habits that are not due.
+- **Hermes uses the MCP tools; the browser is one button click.** Check-ins flow through Hermes and
+  are saved here. Hermes lists all habits (also archived and irregular ones), adds a tick event or
+  an untick (negative) event, creates a habit and updates a habit; creating and updating a habit also
+  works without the frontend. Retries are Hermes's concern.
+- **Habit data model** (decided 2026-12-05): `habits` rows have an auto-increment integer id, a name
+  of at most 80 characters, a description of at most 500, and an integer sort position. An `events`
+  row holds the habit, a datetime, a signed value and a JSON snapshot of the stat amounts, so a later
+  edit to a habit never changes old points. A counted habit's tick is +1 and its untick is −1. Ticks
+  beyond the schedule still earn points.
+- **Schedules** are every day, weekdays, or N times in a rolling 7- or 30-day window. "Whenever"
+  is a **goal** (the character's mission), not a habit. Kinds, schedules and the points calculation
+  are swappable behind interfaces, because the formula will be reworked after real use. Points come
+  from the weight times rarity, difficulty and importance (their scales are still open).
+- **Retries:** tick events take an optional `external_id`, so a retried event is stored once.
+  Hermes's tools are `list_habits`, `create_habit`, `update_habit`, `archive_habit` and
+  `log_habit_event` (signed value; an untick is a negative one). The HTTP routes follow REST
+  conventions under `/api/habits`. The check-in flow runs in Hermes and calls those tools; the
+  check-in itself no longer carries habit ticks.
+- **Platform:** a listener that throws is recorded and does not fail the action; each module lists
+  its listeners in its `modules.ts` entry. The 03:00 Europe/Dublin cutoff is a constant;
+  configuration is out of scope.
+- **Routines page:** one year ring for all habits together; one heatmap for a single habit (shade =
+  points, 90 days) on its own page, which shows all the habit's settings and is not designed yet. The
+  summary cards stay: integrity is the share of due habits done over a rolling 30 days. The daily
+  points target and "est. closing" are out of scope for now, in a follow-up issue.
+- **Second round of answers** (2026-12-05): the **points formula is just the weight for now**
+  (rarity, difficulty and importance are dropped; the formula will change after usage feedback and
+  more research). A weight is at most 100. A habit's **icon is empty** until the picker (#198)
+  exists. **Creating and editing habits in the browser move to a follow-up together with the single
+  habit page**; Hermes manages habits meanwhile. The **year ring** covers a rolling 365 days and
+  shows efficiency, how well the owner did; if the first entry is 85 days ago, the ring starts
+  there.
+- **Third round** (2026-12-05): the year ring shows **earned ÷ possible points**. A habit is **due**
+  while its quota (N events in the N-day window, or its weekday) is not met. Event times are full
+  **datetimes**. `checkin.submitted` is confirmed. A check-in is **updated by id** and keeps its
+  `submitted_at`; the owner leans towards an API route rather than an MCP tool. `diary` has **no
+  `archived_at`**. The day function is `api/src/time/day.ts`. Counted habits: target 1 to 1000, unit
+  up to 24 characters.
+- **Check-ins live in a `diary` table** (decided 2026-12-05): an auto-increment integer id, with
+  the question and the answer as plain strings, and an MCP tool to update an entry.
+- **Hermes's own cron jobs run on the Hermes host**, not on the API worker. The dashboard only
+  manages and shows them (like the image preview for Instagram). The API worker's `scheduled()`
+  handler is for work reachable from the internet (external health checks, pruning) and has nothing
+  to do with habits.
 
 ### 5.3 Nightly check-ins (#1), partly defined 2026-11-26
 
@@ -217,6 +291,9 @@ heavily cached endpoint.
 - **Kitchen variants:** how a genuine variant of an existing recipe is marked.
 - **Streaks:** maybe later, as an optional and separate feature.
 - **Level curve:** how many points each level of a stat needs.
+- **Points formula:** how a tick, and activity in other modules, turn into points per stat
+  (decided 2026-12-05 only that it is open). The habit-epic questions (#103) are listed in
+  `docs/specs/habits.md` and `docs/specs/character.md`.
 - **Personal to-do list:** habits will tie into it; not designed.
 - **Check-in format:** revisit at the end of the brainstorm, then update the whole document.
 - **M13, links between modules in the database.** Either ids only (no cross-module foreign keys or

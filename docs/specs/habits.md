@@ -4,11 +4,11 @@
 - **Intent:** context.md §5.2, §5.3 · **ADRs:** 0006, 0007, 0009, 0011, 0016
 
 ## Purpose
-The owner's habits, each feeding one or several of the character's stats with weights. A habit
-has a kind (yes/no or counted) and a schedule that decides what is due today. The owner ticks
-habits through Hermes over MCP on the phone or on a management board in the browser. Every tick
-turns into points that reach the character module through an event. There are no streaks, nothing
-is ever "missed", and nothing is ever deleted.
+The owner's habits, each feeding one or several of the character's stats. A habit has a kind
+(yes/no or counted) and a schedule that decides what is due. The owner ticks habits through Hermes
+over MCP on the phone, or with one button in the browser. Every tick is an append-only event that
+reaches the character module through an event. There are no streaks, nothing is ever "missed", and
+nothing is ever deleted.
 
 ## Requirements
 
@@ -18,99 +18,126 @@ is ever "missed", and nothing is ever deleted.
   1. The kinds are exactly yes/no and counted. Each is an implementation of one interface in
      `kinds/habits/`, registered in a map and stored as `kind` plus a typed JSON `config`
      (ADR 0011 rule 4). Adding a kind is one new file plus one map entry.
-  2. A counted habit's config holds a target (for example 8) and a unit (for example "glasses").
-  3. A yes/no tick reports done or not done. A counted tick reports its count and whether the
-     target was met.
-  4. An unknown kind, or a config that does not match its kind, is refused with a field-level
-     validation error.
-- **Open:**
-  - The limits: the smallest and largest target, the longest unit, and whether the unit is
-    required.
-  - Can a counted tick record a count above the target (completion is capped at 1 either way,
-    HAB-010)?
+  2. A counted habit's config holds a target (a whole number from 1 to 1000) and an optional unit
+     (up to 24 characters, for example "glasses").
+  3. A yes/no habit's completion for a day is the net sum of that day's event values (HAB-007)
+     clamped to 0..1. A counted habit's count for a day is the sum of that day's event values, and
+     its completion is count ÷ target, capped at 1. A count above the target is allowed and stored.
+  4. An unknown kind, a target outside 1..1000, a unit over 24 characters, or a config that does
+     not match its kind is refused with a field-level validation error.
+- **History:** 2026-12-05: the limits settled as the owner's proposal-to-confirm (target 1 to 1000,
+  unit up to 24 characters and optional; confirmed by the owner in the third round); a count
+  above the target is allowed; completion rules written for events (HAB-007) instead of edited ticks.
 
-### HAB-002 Schedule kinds are pluggable: every day, weekdays, N times a week, irregular
+### HAB-002 Schedule kinds are pluggable: every day, weekdays, N times in a rolling window
 - **Status:** accepted
 - **Acceptance:**
-  1. The schedule kinds are exactly: every day; specific weekdays; N times a week; and irregular
-     ("whenever it happens", for example a meetup). Each is an implementation of one interface,
-     stored as a kind plus a typed JSON config, and adding a kind is one new file plus one map
-     entry.
-  2. Weeks start on Monday.
-  3. A weekdays schedule holds weekdays; an N-times-a-week schedule holds N. An unknown schedule
-     kind, or a config that does not match its kind, is refused with a field-level validation
-     error.
-  4. An irregular habit is never due, and every occurrence of it can be ticked and counts.
-- **Open:**
-  - Where the schedule kinds live (`kinds/habits/` next to the habit kinds, or a folder of their
-    own).
-  - The config limits: N's range (1 to 7?), and whether a weekdays schedule may hold all seven
-    days.
+  1. The schedule kinds are exactly: every day; specific weekdays; and N times in a rolling window
+     of 7 or 30 days. Each is an implementation of one interface in `kinds/habits/` (next to the
+     habit kinds), stored as a kind plus a typed JSON config in the habit row, and adding a kind is
+     one new file plus one map entry.
+  2. A weekdays schedule holds one to seven weekdays (all seven are allowed). An N-in-window
+     schedule holds a window (7 or 30) and N, from 1 up to the window length. An unknown schedule
+     kind, a window other than 7 or 30, an N outside its range, or a config that does not match
+     its kind is refused with a field-level validation error.
+  3. The window is rolling, counted back from today (the owner's day, PLT-014); no week starts on
+     any particular day.
+  4. An every-day habit is due every day. A weekdays habit is due on its weekdays while not yet done
+     that day. An N-in-window habit is due while its net event count in the trailing window,
+     including today, is below N.
+  5. There is no "irregular" schedule: something that happens whenever it happens is a goal (a
+     character mission goal, CHR-006), not a habit.
+- **History:** 2026-12-05: schedule kinds were "every day, weekdays, N times a week, irregular".
+  "Irregular" was removed (it is a goal, CHR-006); "N times a week" became N times in a rolling
+  window of 7 or 30 days; "weeks start Monday" was dropped because windows are rolling; the kinds
+  live in `kinds/habits/`; all seven weekdays are allowed; N ranges from 1 to the window length.
 
 ### HAB-003 A habit holds every field the owner gives it
 - **Status:** accepted
 - **Acceptance:**
-  1. A habit has an id, a name, an optional description, a kind plus config (HAB-001), a schedule
-     plus config (HAB-002), stat weights (HAB-004), an icon, a manual sort order, `archived_at`,
-     `created_at` and `updated_at` (which moves on every update).
+  1. The `habits` table holds one habit per row, with an auto-increment integer id, a name (1 to 80
+     characters), an optional description (up to 500 characters), a kind plus config (HAB-001), a
+     schedule plus config (HAB-002), an XP equation (HAB-004), an icon (null until the picker
+     exists), a sort position (an integer, lower first), `archived_at`, `created_at` and
+     `updated_at` (which moves on every update).
   2. Duplicate names are allowed: two active habits may share a name, and the description tells
-     them apart (for example "Writing" for a blog post and "Writing" for a newsletter).
-  3. A habit round-trips through the database unchanged, including its configs and stat weights.
-- **Open:**
-  - The table names and the id type (KIT-003 uses a text UUID).
-  - The longest name and description.
-  - How the icon is chosen: a fixed glyph list from the theme layer (THM-001), or free text.
-  - How the manual sort order is stored (an integer position, or another scheme).
-  - Does an irregular habit's fixed points per occurrence (HAB-010) live in the schedule config or
-    in a field of its own?
+     them apart.
+  3. A habit round-trips through the database unchanged, including its configs and XP equation. A
+     name or description over its limit is refused with a field-level validation error.
+  4. The icon is chosen later with an icon picker (#198). Until then it is empty (null) and
+     creating or updating a habit does not set it.
+- **History:** 2026-12-05 (second round): the icon is null until the picker (#198) exists; the
+  Open item is removed. 2026-12-05: table `habits`, integer auto-increment id, name max 80, description max
+  500, sort position as an integer, the schedule lives in the habit row, the icon is optional and
+  picked later (#198); the Open items on table name, id type, limits and sort order are settled.
+  The irregular habit's fixed points no longer exist.
 
-### HAB-004 A habit feeds one or several character stats, each with a weight
+### HAB-004 A habit feeds one or several character stats through an XP equation
 - **Status:** accepted
 - **Acceptance:**
-  1. A habit's stat weights name at least one stat, and every stat comes from the shared fixed
-     list of stats (CHR-001) in `api/src/enums/`. The habits module never imports the character
-     module's files (ADR 0011 rule 3), and the architecture test passes.
-  2. Each stat appears at most once on a habit, and each has its own weight (for example a
-     synthetic "Badminton match" feeds social and physique; a "Morning run" feeds physique and
-     mental).
-  3. A stat that is not in the list, a repeated stat or an empty set of weights is refused with a
-     field-level validation error.
-- **Open:** the weight's type and range (for example a whole number from 1 to 10, or a fraction
-  that sums to 1 across the habit's stats).
+  1. A habit's XP equation is a JSON array of `{ stat, weight }` with at least one entry. Every
+     stat comes from the shared fixed enum of stats (CHR-001) in `api/src/enums/`. The habits
+     module never imports the character module's files (ADR 0011 rule 3), and the architecture
+     test passes.
+  2. Each stat appears at most once on a habit, and each entry has its own weight. The weight is a
+     multiplier and defaults to 1 when not given.
+  3. A stat that is not in the enum, a repeated stat, an empty equation or a weight that is not
+     positive or is above 100 is refused with a field-level validation error.
+- **History:** 2026-12-05 (second round): a weight is positive and at most 100; the Open item is
+  removed. 2026-12-05: the weights became an "XP equation" JSON array with a multiplier
+  defaulting to 1 (the owner said the weight stays 1 for now); at least one stat, each stat at
+  most once, stats from the shared enum.
 
 ### HAB-005 A habit can be created and updated
 - **Status:** accepted
 - **Acceptance:**
-  1. Creating validates every field server-side (HAB-001 to HAB-004) and stores the habit.
+  1. Creating validates every field server-side (HAB-001 to HAB-004, HAB-010) and stores the habit.
   2. An update changes only the given fields, re-validates them, and moves `updated_at`.
   3. An unknown id is refused as not found.
-- **Open:** when a habit's kind, schedule or weights change, do its past ticks keep the points they
-  earned, or are they recalculated?
+  4. Changing a habit's kind, schedule or XP equation never changes the points of events already
+     stored, because each event keeps a snapshot of its amounts (HAB-007).
+  5. Creating and updating also work through MCP (HAB-013) without the frontend.
+- **History:** 2026-12-05: the Open item (past ticks keep their points or are recalculated) is
+  settled: they keep them, through the event's snapshot.
 
-### HAB-006 A habit is archived, never deleted
+### HAB-006 A habit is archived, never deleted or unarchived
 - **Status:** accepted
 - **Acceptance:**
   1. Archiving sets `archived_at`; archiving twice is harmless. Nothing is ever deleted, because
-     past ticks and points reference the habit (ADR 0009).
-  2. An archived habit is never due, is left out of today's list and of lists by default, and
-     cannot be ticked. Getting it by id still returns it, marked archived.
-  3. Its past ticks stay stored and still show on its habit page (HAB-016).
-- **Open:** can a habit be unarchived?
+     past events and points reference the habit (ADR 0009).
+  2. An archived habit is not shown as actively practised, is left out of today's list and of
+     lists by default (HAB-013's `list_habits` includes it, marked archived), and cannot be
+     ticked. Getting it by id still returns it, marked archived.
+  3. Its past events stay stored, its points stay, and they still show on its habit page (HAB-016).
+  4. A habit is never unarchived: there is no route or tool for it. To bring one back, the owner
+     creates a new habit.
+- **History:** 2026-12-05: the Open item is settled: archived habits are never unarchived; ticking
+  is refused and points stay (context §5.2).
 
-### HAB-007 A tick is one row per habit per day, edited in place
+### HAB-007 A tick is an append-only event
 - **Status:** accepted
 - **Acceptance:**
-  1. There is at most one tick per habit per day. Ticking a habit again on the same day updates
-     that row in place and moves its `updated_at`; it never adds a second row.
-  2. Unticking sets the tick's value to 0 (not done, or a count of 0). The row is never deleted
-     (ADR 0009).
-  3. A tick stores the habit's id, the day (`YYYY-MM-DD`), the kind's result (HAB-001 AC3), the
-     points it earned per stat (HAB-010), `created_at` and `updated_at`.
-  4. Any past day can be ticked, with no limit on how far back.
-  5. Ticking an archived or unknown habit is refused.
-- **Open:**
-  - Is ticking a future day refused?
-  - Does a tick carry an optional note?
+  1. A tick is one row in the `events` table, and each event belongs to one habit. Events are only
+     added; nothing is edited or deleted (ADR 0009).
+  2. An event stores an integer id, `habit_id`, the datetime it happened, a signed integer value,
+     the stat amounts as a JSON snapshot taken when it was recorded (`[{ stat, amount }]`, decimals,
+     HAB-010), and `created_at`. Later edits of the habit never change an old event's amounts.
+  3. Unticking is a new event with a negative value. A yes/no habit's completion for a day is the
+     net sum of that day's values clamped to 0..1. A counted habit's tick is +1 and its untick is
+     -1; the day's count is the sum.
+  4. An event belongs to the owner's day derived from its datetime with the 03:00 Europe/Dublin
+     cutoff (PLT-014, HAB-008). Any past day can be ticked, with no limit on how far back.
+  5. A future day is refused, by the Zod schema and again on the server.
+  6. Ticking an archived or unknown habit is refused.
+  7. A tick has no note: the daily log and the check-in hold it.
+  8. The tick and log routes and tools take an optional `external_id`. A retry with the same
+     `external_id` stores nothing new and returns the original event (context §6).
+  9. The event's time is a full datetime, also for a backfilled tick. The owner's day is derived
+     from it (PLT-014, HAB-008).
+- **History:** 2026-12-05 (third round): the event time is a full datetime, backfills included;
+  the Open is removed. 2026-12-05: replaces "one row per habit per day, edited in place". Events are
+  append-only, an untick is a negative event, future days are refused, no note, `external_id` for
+  retries. The Open items on future days and notes are settled.
 
 ### HAB-008 The day ends only at the 03:00 Europe/Dublin cutoff
 - **Status:** accepted
@@ -120,127 +147,163 @@ is ever "missed", and nothing is ever deleted.
   2. Submitting the nightly check-in does not close the day: a tick sent after that day's
      check-in, but before 03:00, still goes to that day.
 
-### HAB-009 A schedule decides what is due today; nothing is ever missed
+### HAB-009 Today's list shows every active habit; nothing is ever missed
 - **Status:** accepted
 - **Acceptance:**
-  1. Today's list holds every active habit due today, each with today's tick state (not ticked,
-     done, or the count against the target), in manual sort order.
-  2. An every-day habit is due every day; a weekdays habit is due on its weekdays.
-  3. An irregular habit is never due.
-  4. No habit is ever marked missed, and no streak is stored or shown (context §8).
-- **Open:**
-  - When is an N-times-a-week habit due: every day until it has N ticks that week, or another
-    rule?
-  - Does today's list also show habits that are not due today (irregular ones, a weekdays habit on
-    another day), for example in a separate group, so they can be ticked?
+  1. Today's list holds every active habit, with no separate group, each with its tick state (not
+     ticked, done, or the count against the target), its due flag (HAB-002 AC4) and its manual
+     order. Archived habits are not in it.
+  2. No habit is ever marked missed, and no streak is stored or shown (context §8).
+- **History:** 2026-12-05: the list shows every active habit with a due flag instead of only due
+  ones, so the two Open items (N-per-week due rule, groups) are settled by HAB-002 AC4 and this
+  requirement. The irregular rule is gone with the irregular schedule.
 
-### HAB-010 Every tick earns points per stat, with the same weekly maximum for every habit
+### HAB-010 Every event earns decimal points per stat, through a swappable calculation
 - **Status:** accepted
 - **Acceptance:**
-  1. A tick's points for each stat are that stat's weight × completion. Completion is 1 for a
-     done yes/no tick, 0 for an unticked one, and count ÷ target, capped at 1, for a counted tick.
-  2. Points are scaled so that every scheduled habit can earn the same maximum per week: a tick of
-     a three-times-a-week habit is worth 7/3 of a tick of an every-day habit with the same weight
-     and completion.
-  3. An irregular habit earns a fixed number of points per occurrence, set on the habit.
-  4. Unticking (HAB-007 AC2) brings the tick's points to 0.
-- **Open:**
-  - The exact formula and rounding (whole points or decimals).
-  - Do ticks beyond the schedule earn points (a fourth tick of a three-times-a-week habit, a tick
-    of a weekdays habit on another day), and if so, how the weekly maximum still holds?
-  - How an irregular habit's fixed points combine with its stat weights (split by weight, or the
-    same fixed points to each stat).
+  1. The points calculation sits behind one interface in `kinds/habits/` (ADR 0011 rule 4), so the
+     formula can be replaced after real use without touching the rest of the module.
+  2. For now an event's points for a stat are that stat's weight (HAB-004) and nothing else. A
+     habit carries no rarity, difficulty or importance. The formula is expected to change after
+     usage feedback and more research, which the interface allows.
+  3. A tick beyond the schedule (for example a fourth tick of a three-times-in-7-days habit) still
+     earns points.
+  4. Points are stored as decimals in the event's amounts snapshot (HAB-007) and rounded only when
+     displayed. An untick's amounts are negative.
+  5. There is no weekly-maximum scaling (7/N) and no fixed points.
+- **History:** 2026-12-05 (second round): rarity, difficulty and importance dropped; the formula
+  is the weight only for now, behind the swappable interface; the Open item is removed.
+  2026-12-05: the 7/N weekly-maximum scaling and the irregular habit's fixed points
+  were dropped; points are decimals, rounded on display; ticks beyond the schedule earn points; the
+  calculation moves behind an interface; rarity, difficulty and importance added. Open items on
+  rounding and beyond-schedule ticks are settled; the formula's numbers are still open.
 
-### HAB-011 A tick reaches the character only through an event
+### HAB-011 An event reaches the character only through an event dispatch
 - **Status:** accepted
 - **Acceptance:**
-  1. Creating, editing or unticking a tick makes the habits service dispatch an event (PLT-013)
-     carrying the habit's id, the day and the tick's points per stat.
-  2. With no listener registered, the tick still succeeds.
-  3. The habits module never imports the character module's files, and the architecture test
+  1. Recording an event makes the habits service dispatch `habit.event` (PLT-013), once per
+     event, with `{ event_id, habit_id, occurred_at, amounts: [{ stat, amount }] }`, where
+     `occurred_at` is the event's full datetime and the owner's day is derived from it (PLT-014). An untick carries
+     negative amounts. The character listener dedupes on `event_id` (CHR-002 AC3).
+  2. With no listener registered, or a listener that fails (PLT-013 AC5), the tick still succeeds.
+  3. A retry with the same `external_id` (HAB-007 AC8) does not dispatch again.
+  4. The habits module never imports the character module's files, and the architecture test
      passes (ADR 0011 rule 3).
-- **Open:**
-  - The event name (`habit.ticked` proposed, as in ADR 0011 rule 7) and its exact payload.
-  - How an edit or an untick reaches the character: the event carries the tick's current points
-    for that habit and day, so the listener replaces rather than adds (CHR-002 AC3), or the event
-    carries the difference.
+- **History:** 2026-12-05 (third round): the payload's time field is the full datetime
+  `occurred_at`; the Open is removed. 2026-12-05: the event is `habit.event`, one per event with the stat amounts, instead
+  of `habit.ticked` carrying current points; edits no longer exist, so the replace-or-difference
+  question is settled.
 
-### HAB-012 Ticks carried by a check-in are applied by a habits listener
-- **Status:** accepted
+### HAB-012 Check-ins no longer carry habit ticks
+- **Status:** retired
 - **Acceptance:**
-  1. A habits listener for the check-in event (CHK-004) applies each tick it carries to the
-     check-in's day, as HAB-007 and HAB-010 describe, and each applied tick dispatches the HAB-011
-     event.
-  2. A tick for an unknown or archived habit is skipped and recorded, and the check-in still
-     succeeds.
-  3. The listener only calls the habits service and imports only `events/` and the habits
-     module's own files (PLT-013 AC4).
-- **Open:**
-  - How a check-in tick names its habit (the habit's id, or its name, which may not be unique,
-    HAB-003 AC2).
-  - Where a skipped tick is recorded (a stored row, or a log line that names only ids, never
-    personal data).
+  1. (retired) This requirement had a habits listener apply the ticks carried by a check-in.
+- **History:** 2026-12-05: retired. Hermes ticks habits through the MCP tools (HAB-013) and the
+  check-in flow lives in Hermes; a check-in no longer carries ticks (CHK-001, CHK-002, CHK-004).
+  Issue #121 is obsolete.
 
 ### HAB-013 Hermes manages habits and ticks through MCP tools
 - **Status:** accepted
 - **Acceptance:**
-  1. Hermes can list today's due habits with their tick state (HAB-009), tick or untick a habit on
-     a given day (today by default), and create, update and archive a habit. Each tool only calls
-     the habits service.
+  1. The tools are `list_habits` (all habits, including archived ones), `create_habit`,
+     `update_habit`, `archive_habit` and `log_habit_event`. `log_habit_event` takes a signed value
+     (it replaces separate tick and untick tools), defaults to today, and accepts an optional day
+     or datetime and an optional `external_id`. Each tool only calls the habits service.
   2. Their input is validated with the same schemas as the HTTP routes (HAB-014).
   3. A refused tick or an invalid habit returns error text Hermes can relay.
-- **Open:**
-  - The tool names.
-  - Can Hermes also list all habits (including irregular and archived ones) to find the one to
-    tick?
+- **History:** 2026-12-05: tool names settled, `list_habits` returns everything, one signed log
+  tool replaces tick and untick, `external_id` for retries (retries are Hermes's concern).
 
-### HAB-014 The habits module has HTTP routes for the browser
+### HAB-014 The habits module has RESTful HTTP routes for the browser
 - **Status:** accepted
 - **Acceptance:**
-  1. Routes list today's habits, list and get habits, create, update and archive a habit, set its
-     sort order, tick or untick a habit on a day, and read a habit's ticks over a date range.
-     There is no `DELETE` route.
-  2. Invalid input gets `400` with field errors, an unknown id `404`.
-  3. Every route is behind the Access check (PLT-002); without it, `401`.
-- **Open:** the paths (for example under `/api/habits`), and the longest date range one request may
-  read.
+  1. The routes are: `GET /api/habits` and `POST /api/habits`; `GET /api/habits/:id` and
+     `PATCH /api/habits/:id`; `POST /api/habits/:id/archive`; `GET /api/habits/today`;
+     `PUT /api/habits/order`; `POST /api/habits/:id/events` (log an event) and
+     `GET /api/habits/:id/events` (read a date range). There is no `DELETE` route.
+  2. One request reads at most 366 days of events; a longer range gets `400`.
+  3. Invalid input gets `400` with field errors, an unknown id `404`.
+  4. Every route is behind the Access check (PLT-002); without it, `401`.
+- **History:** 2026-12-05: paths and the 366-day range limit settled.
 
-### HAB-015 The browser shows today's habits with tick controls
+### HAB-015 The browser shows today's habits with tick controls (the Routines page)
 - **Status:** accepted
 - **Acceptance:**
-  1. A page lists today's habits (HAB-009) and ticks, unticks or sets a count for each one.
+  1. The Routines page lists today's habits (HAB-009) and ticks or unticks each one with one
+     button click; a counted habit adds or removes one.
   2. It renders through the theme layer (ADR 0016, THM-001) and gets only meaning from the API
      (THM-002).
-- **Open:** the page's design (on hold until the UI design exists).
+- **Note:** the design exists (Stitch). The daily points target and "est. closing" shown on it are
+  out of scope for now (a follow-up issue is to be filed). With the widget (HAB-018), the year ring
+  (HAB-019) and the cards (HAB-020), this page is the browser scope of epic #103.
 
-### HAB-016 Each habit has a page with its heatmap
+### HAB-016 Each habit has a page with its heatmap and all its settings
 - **Status:** accepted
+- **Deferred:** not part of epic #103 for now; it moves to a follow-up (#125). Hermes manages
+  habits meanwhile.
 - **Acceptance:**
-  1. A habit's page shows a GitHub-style heatmap of its ticks per day, drawn in the frontend from
-     the stored ticks. No heatmap data is stored.
-  2. Days with no tick, or a tick of 0, show as empty, not as an error.
-  3. It renders through the theme layer (THM-001).
-- **Open:**
-  - What else the page shows besides the heatmap.
-  - What a cell's shade reflects (the tick's completion, or its points) and how far back the
-    heatmap goes.
-  - The page's design (on hold until the UI design exists).
+  1. A habit's page shows a GitHub-style heatmap of the last 90 days, drawn in the frontend from
+     the stored events. The shade of a day's cell is that day's points. No heatmap data is stored.
+  2. Days with no events, or net zero points, show as empty, not as an error.
+  3. The page shows all of the habit's settings (HAB-003). Editing them lives in Hermes's tools
+     for now (HAB-017).
+  4. It renders through the theme layer (THM-001).
+- **Open:** the page's design: it is not designed in Stitch yet (follow-up, made with the
+  `tasteofux` skill, reusing the repo's components, themes and styles structure, #125).
+- **History:** 2026-12-05: shade is the day's points, range 90 days, the page shows all settings.
+  2026-12-05 (second round): deferred to a follow-up, #125 leaves epic #103; the requirement stays
+  accepted.
 
 ### HAB-017 Habits are managed in the browser
 - **Status:** accepted
+- **Deferred:** not part of epic #103 for now; it moves to a follow-up (#126). Hermes manages
+  habits meanwhile (HAB-013).
 - **Acceptance:**
   1. The owner can create, edit and archive a habit, with every field of HAB-003, and change the
      manual sort order.
   2. A refused input shows the server's field errors.
   3. It renders through the theme layer (THM-001).
-- **Open:** the page's design (on hold until the UI design exists).
+- **Open:** the page's design (not made yet; it will be made first with Stitch through the
+  `tasteofux` skill, reusing the repo's components, themes and styles structure).
+- **History:** 2026-12-05 (second round): deferred to a follow-up, #126 leaves epic #103; the
+  requirement stays accepted.
 
 ### HAB-018 The habits module has a dashboard widget
 - **Status:** accepted
 - **Acceptance:**
-  1. The widget shows a summary of today's habits from the API, built only from the shared
-     component library (ADR 0011 rule 8) and rendered through the theme layer.
+  1. The widget shows how many of today's due habits are done, plus the list of today's due habits,
+     from the API, built only from the shared component library (ADR 0011 rule 8) and rendered
+     through the theme layer.
   2. A failing widget shows an error card and does not break the home page.
-- **Open:**
-  - What the summary shows (for example how many of today's due habits are done).
-  - The widget's design (on hold until the UI design exists).
+- **Open:** the widget's design (on hold until the UI design exists).
+- **History:** 2026-12-05: the summary is settled: done count of today's due habits and the list.
+
+### HAB-019 The Routines page shows a year ring of points per stat
+- **Status:** accepted
+- **Acceptance:**
+  1. The Routines page shows, for each of the six stats, a year ring over a rolling 365 days of
+     earned over possible points across all habits (#142): the points earned divided by the points
+     possible. It is computed from the stored events. Nothing is stored for it.
+  2. If the first event is fewer than 365 days ago (for example 85 days), the ring starts there.
+  3. A stat with no events shows an empty ring, not an error.
+  4. The per-stat heatmap stays on the character page (CHR-007). No "fleet level eligibility" is
+     shown.
+- **Open:** how the possible points are worked out from the schedule and the due slots (HAB-002
+  AC4, HAB-020).
+- **History:** 2026-12-05: added from the owner's decisions on #142. 2026-12-05 (second round):
+  rolling 365 days, starting at the first entry. 2026-12-05 (third round): the measure is earned
+  over possible points (the owner said "efficiency" was the wrong word, so the name is dropped);
+  only the derivation of possible points remains Open.
+
+### HAB-020 The Routines page shows summary cards
+- **Status:** accepted
+- **Acceptance:**
+  1. The page shows an "integrity" card: the share of due habit slots done over the last 30 days.
+  2. It shows a "cycle" card, a rolling 30 days, and the points earned this cycle.
+  3. With no due slots in the cycle the cards show an empty state, not an error or a division by
+     zero.
+  4. A due slot is the habit showing as due (HAB-002 AC4): an N-in-window habit is due while its
+     quota of N events in the window is not achieved, and a weekdays habit is due on its weekday
+     until it is ticked.
+- **History:** 2026-12-05: added from the owner's decisions on #143; the cards' design exists.
+  2026-12-05 (third round): the due slot defined (AC4); the Open is removed.

@@ -15,17 +15,21 @@ happened in other modules only through their events.
 - **Status:** accepted
 - **Acceptance:**
   1. The character has at least one and at most six stats.
-  2. A stat is archived, never deleted, because past points reference it (ADR 0009).
-  3. The stats are one shared fixed list: a core enum file in `api/src/enums/` (ADR 0011 rule 5)
-     that the habits module (HAB-004) and the character module both use, without either importing
-     the other's files. Validation refuses any stat that is not in the list.
-- **Open:**
-  - The final set. The candidates are finance, physical strength, mind power and community
-    (context §5.2); craft was proposed in the brainstorm. The owner's synthetic examples on
-    2026-11-28 also named social, physique and mental.
-  - What archiving a stat means now that the stats are an enum: the value stays in the list,
-    marked retired, so past points still resolve?
-- **History:** 2026-11-28: the stats became one shared fixed list (a core enum) that habits and
+  2. A stat is never archived and never deleted; only habits are archived. The stats stay the same
+     for the whole life of the app.
+  3. The stats are one shared fixed English enum: a core enum file in `api/src/enums/` (ADR 0011
+     rule 5) with exactly six values, `finance`, `physique`, `mind`, `craft`, `social` and
+     `values`, that the habits module (HAB-004) and the character module both use, without either
+     importing the other's files. Validation refuses any stat that is not in the list.
+  4. The display names (finance / career, physique / strength, mind / intellect, craft /
+     creativity, social / relationships, religion / values) and any translations come from the
+     enum through the theme layer (THM-001, THM-002), not from the API.
+  5. Each stat's point totals live in the character module's own table (the module is built later).
+     Recalculating them from the habits events is a manual action of the character module, built
+     later and not part of #103.
+- **History:** 2026-12-05: the six stats are settled and the enum values chosen (the display pair
+  left to the theme layer); stats are never archived, so the archive criterion and both Open items
+  are removed; totals and manual recalculation noted. 2026-11-28: the stats became one shared fixed list (a core enum) that habits and
   character both use, because habits must name the stats they feed and the owner said the stats
   will not change out of nowhere (habits spec decision H1). AC3 and the second Open item added.
 
@@ -33,9 +37,13 @@ happened in other modules only through their events.
 - **Status:** accepted
 - **Acceptance:**
   1. A habit feeds one or several stats, each with a weight set on that habit (context §5.2).
-  2. The character module receives points through events from other modules and never imports
-     their files (ADR 0011); the architecture test passes.
-  3. A repeated event does not award the same points twice.
+  2. The character module receives points through events from other modules (for habits,
+     `habit.event`, HAB-011) and never imports their files (ADR 0011); the architecture test
+     passes.
+  3. A repeated event does not award the same points twice: the listener dedupes on the event's
+     `event_id`. An untick arrives as an event with negative amounts and subtracts them.
+- **History:** 2026-12-05: dedupe on `event_id` and negative amounts for an untick, from the habits
+  decisions (HAB-011).
 
 ### CHR-003 Points level up stats
 - **Status:** accepted
