@@ -6,7 +6,16 @@ Saving and finding the dishes you have cooked: by chat, and on the menu page.
 
 Open **Replicator** in the top bar. The menu lists your dishes grouped by type, with servings and
 tags. Type in the search line and press Enter (accents are ignored), or pick a course to show only
-that type. Opening a single recipe is not built yet, so a dish link shows "not found".
+that type. Tap a dish to open its recipe page (KIT-014).
+
+## The recipe page (KIT-014)
+
+The recipe page shows the dish's name, its variant label if it has one, type, servings, tags,
+source (shown as the website's name, and linked in a new tab), and its photos, newest first. With
+several photos, pick a thumbnail to switch the big one. An archived dish still opens, marked
+"Archived". An unknown dish shows a "not found" page.
+
+The ingredients and the steps are not on the page yet (KIT-017, KIT-018).
 
 ## Connect once
 
@@ -36,7 +45,7 @@ Say it in plain words, for example "save today's synthetic bean soup, 4 servings
 Send Hermes a photo of a dish. Hermes asks for a one-time link (`request_upload`), uploads the
 file to it and adds it to the recipe (`attach_photo`). jpeg, png and webp up to 20 MB are
 accepted. The link works for one successful upload within 10 minutes. Photos are stored privately
-and are not shown on any page yet.
+and are shown on the recipe page (KIT-014).
 
 Once a photo is attached, the app resizes it in the background to 320, 640, 960 and 1280 pixels
 wide (KIT-016), and serves those at `/img/<key>?w=<width>` behind your login (KIT-012). Until a
@@ -44,4 +53,4 @@ copy is ready you get the original. If a resize keeps failing, attach the photo 
 
 ## Not there yet
 
-Seeing photos, the recipe page, and archiving by chat.
+The ingredients and the steps on the recipe page, adding photos and archiving from the browser.
