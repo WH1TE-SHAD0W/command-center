@@ -244,13 +244,17 @@ end are the factory's promises, at the level you would show a customer.
   2. The roadmap's state view is produced by a script from the GitHub issues: each issue's state
      and labels, its "blocked by" links, whether a cited requirement still has an **Open:** line,
      the groups (done, startable, needs the owner's decision, locked) and the dependency graph. The
-     roadmap stays in the repository as the owner's view of what is going on.
+     roadmap stays in the repository as the owner's view of what is going on. When an issue closes,
+     the refresh loads the issues that list it under "blocked by", and any of them with no open
+     blocker moves from the locked group to the startable group.
   3. Generated parts sit between markers. A change inside the markers that the script did not make
      fails CI, and the script never changes anything outside them.
   4. What a script cannot derive stays prose written by an agent outside the markers: what each
      epic is for, the wave notes, the Retros table and the guide pages.
   5. A change to the issues or the specs refreshes the generated parts without an agent editing
      them, and the `documenter` agent's duties no longer include them.
-- **Open:** when the roadmap is refreshed (on issue and pull request events or on a schedule), and
-  whether the refresh commits to `main` directly or through a pull request that FAC-012 merges.
-  CI holds no write access today (ADR 0001).
+- **History:** 2026-12-05: the owner settled how the roadmap refreshes. It runs on issue and pull
+  request events, and its result lands as a pull request that merges itself once its checks pass
+  (FAC-012), not as a commit to `main`; CI gets write access only for this, which a separate ADR
+  must record (ADR 0001 changes). AC2 gains the dependency step: an issue closing moves the issues
+  it blocks to the startable group once they have no open blocker.
