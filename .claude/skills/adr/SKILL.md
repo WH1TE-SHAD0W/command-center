@@ -7,8 +7,8 @@ description: "Writes an Architecture Decision Record into docs/adr/ using the pr
 
 ## When a decision is worth a record
 Write one when the decision constrains future work and the reason is not obvious from the code: a
-technology deliberately rejected, a boundary deliberately drawn, a privacy or child-safety
-obligation, a trade-off with a real cost, anything that must hold on both node:sqlite and D1. Do
+technology deliberately rejected, a boundary deliberately drawn, a privacy
+obligation, a trade-off with a real cost, anything that must hold across both workers or on D1. Do
 **not** write one for a naming choice or a refactor.
 
 ## Steps
@@ -17,7 +17,7 @@ obligation, a trade-off with a real cost, anything that must hold on both node:s
    `0004-hash-passwords-with-scrypt`, not `0004-passwords`.
 3. Fill every section of the template. No placeholders left behind.
 4. Cite the origin of the constraint — the GitHub issue (`owner/repo#N`), a requirement ID from
-   `context/requirements.md`, `proposal.md`, or the relevant section of `CLAUDE.md` /
+   a requirement ID from `docs/specs/`, `context.md`, or the relevant section of `CLAUDE.md` /
    `.claude/rules/*.md`.
 5. Include the exact test result supplied by `tester` in Verification, attributed to that agent. If
    no result was supplied, state that no test result was provided; never invent one.
@@ -29,7 +29,7 @@ obligation, a trade-off with a real cost, anything that must hold on both node:s
 
 - **Status:** Accepted
 - **Date:** <YYYY-MM-DD>
-- **Source:** <issue, requirement ID, proposal section, or instruction file that drove this>
+- **Source:** <issue, requirement ID, `context.md` section, or instruction file that drove this>
 
 ## Context
 What was true that forced a decision, including the constraint that makes the obvious alternative wrong.

@@ -77,6 +77,7 @@ end are the factory's promises, at the level you would show a customer.
 | `bash-guard` | per-agent shell modes: GitHub read-only, fully read-only, docs-only commits, branch push only, PR comments only |
 | `tmp-write-guard` | lets `pr-manager` and `pr-reviewer` write only temp files |
 | `verify-on-stop` | runs typecheck and tests when a session or agent stops |
+| drift guard (`api/test/architecture/factory-drift.ts`, run by CI) | fails when a factory file describes another product or cites a file that does not exist (FAC-014) |
 | `rules/api.md`, `web.md`, `migrations.md`, `tests.md` | path-scoped instructions loaded when those files are touched |
 
 ## Requirements
@@ -223,8 +224,8 @@ end are the factory's promises, at the level you would show a customer.
   (ADR 0012).
 
 ### FAC-014 The factory files describe this repository
-- **Status:** accepted
-- **Delivered by:** waits for its issue
+- **Status:** implemented
+- **Delivered by:** #173
 - **Acceptance:**
   1. No file in `.claude/` or `AGENTS.md` names džingel as the project it works on, describes the
      `node:sqlite` runtime, a `Db` interface or its adapters, or the rules of another product, or

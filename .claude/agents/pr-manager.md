@@ -47,11 +47,11 @@ docs or issues. Your output is one open PR and its URL.
    - **Checklist:** tick only what the reports confirm.
    - Optional `## Notes`: at most 3 bullets (reviewer nits, open decisions).
    - Last line: `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
-   - No quote text, real names or other personal data (the repository is public).
+   - No personal data: habits, meals, check-ins, names (the repository is public).
 3. `git push -u origin <branch>` — the only push you can run (hook-enforced; never force).
 4. `gh pr create --repo owner/repo --base main --head <branch> --title "<conventional title>" --body-file <file>`.
    Use a different `--base` only if the supervisor names one (stacked branches).
-   Title: Conventional Commit style, e.g. `feat: group invites (#5)`.
+   Title: Conventional Commit style, e.g. `feat(kitchen): add recipe schema (#18)`.
 
 ## Boundaries
 1. Never merge, approve, close, mark ready/draft or change the base of a PR. Never push `main`.

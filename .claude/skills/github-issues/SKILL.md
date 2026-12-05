@@ -1,6 +1,6 @@
 ---
 name: github-issues
-description: "Conventions and gh CLI commands for džingel's GitHub Issues ticket and feature management: issue types and templates, label taxonomy, status flow, acceptance-criteria format, epics with child issues, milestones, and bootstrapping labels. Use whenever creating, refining, triaging, labelling or reporting on GitHub issues."
+description: "Conventions and gh CLI commands for command-center's GitHub Issues ticket and feature management: issue types and templates, label taxonomy, status flow, acceptance-criteria format, epics with child issues, milestones, and bootstrapping labels. Use whenever creating, refining, triaging, labelling or reporting on GitHub issues."
 ---
 
 # Skill: GitHub Issues conventions (`github-issues`)
@@ -11,14 +11,14 @@ Always resolve the repository first and pass it explicitly:
 REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)   # from origin
 ```
 
-## Issue types → template → label
+## Issue types → body → label
 
-| Type | Title format | Template | Labels |
+| Type | Title format | Body | Labels |
 |---|---|---|---|
-| Epic | `Epic: <outcome>` | `.github/ISSUE_TEMPLATE/epic.yml` | `type:epic`, `priority:*`, `area:*` |
-| Feature | `<verb> <thing>` e.g. `Search quotes across all my groups` | `feature.yml` | `type:feature`, `status:*`, `priority:*`, `area:*` |
-| Bug | `<symptom> when <condition>` | `bug.yml` | `type:bug`, `status:*`, `priority:*`, `area:*` |
-| Chore | `<verb> <tooling/docs thing>` | `chore.yml` | `type:chore`, `status:*`, `area:*` |
+| Epic | `Epic: <outcome>` | epic body below | `type:epic`, `priority:*`, `area:*` |
+| Feature | `<verb> <thing>` e.g. `Search recipes by ingredient` | feature body below | `type:feature`, `status:*`, `priority:*`, `area:*` |
+| Bug | `<symptom> when <condition>` | bug body below | `type:bug`, `status:*`, `priority:*`, `area:*` |
+| Chore | `<verb> <tooling/docs thing>` | chore body below | `type:chore`, `status:*`, `area:*` |
 
 ## Lesson issues (ADR 0014)
 
@@ -76,7 +76,7 @@ gh issue create --repo "$REPO" --title "…" --body-file /tmp/issue.md --label t
 gh issue edit N --repo "$REPO" --body-file /tmp/issue.md
 gh issue comment N --repo "$REPO" --body-file /tmp/comment.md
 gh issue edit N --repo "$REPO" --milestone "MVP"
-gh api repos/$REPO/milestones -f title="MVP" -f description="User, quote and server management"
+gh api repos/$REPO/milestones -f title="MVP" -f description="Recipe catalogue and menu"
 ```
 
 Write bodies to a temp file in the session scratchpad (or `$TMPDIR`), never inline multi-line text.
@@ -101,7 +101,7 @@ roadmap, is the `feature-breakdown` skill.
    ```
 2. Create each child task with `Part of #<epic>` in its Notes.
 3. Set a GitHub "blocked by" link for every **Depends on** line.
-4. Record the mapping in `context/backlog.md` (`E1 → #11`) only when asked.
+4. The roadmap (`docs/roadmap.md`) records the epics and their tasks; `documenter` updates it.
 
 ## Bootstrap labels (run once, only when asked)
 
@@ -123,8 +123,8 @@ mk priority:medium   FBCA04 "Soon"
 mk priority:low      C2E0C6 "Eventually"
 mk area:api          0052CC "Hono API (api/)"
 mk area:web          5319E7 "Astro frontend (web/)"
-mk area:db           006B75 "Schema, migrations, Db adapters"
-mk area:infra        555555 "Docker, NGINX, Cloudflare, CI"
+mk area:db           006B75 "Drizzle schema and migrations"
+mk area:infra        555555 "Workers, Wrangler, CI"
 mk area:docs         0075CA "docs/ and context/"
 mk area:security     E99695 "Auth, privacy, hardening"
 ```
