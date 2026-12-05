@@ -98,3 +98,34 @@ describe("#115 habit schedule kinds (HAB-002)", () => {
     expect(rolling.isDue(config, { isoWeekday: 1, doneToday: false, netCountInWindow: 2 })).toBe(false);
   });
 });
+
+describe("#115 boundary values (HAB-001, HAB-002)", () => {
+  it("HAB-001 AC4: a target of exactly 1 and exactly 1000 is accepted", () => {
+    expect(parseHabitKind("counted", { target: 1 }).ok).toBe(true);
+    expect(parseHabitKind("counted", { target: 1000 }).ok).toBe(true);
+  });
+
+  it("HAB-001 AC2: a unit of exactly 24 characters is accepted, and one character more is refused", () => {
+    expect(parseHabitKind("counted", { target: 8, unit: "x".repeat(24) }).ok).toBe(true);
+    expect(parseHabitKind("counted", { target: 8, unit: "x".repeat(25) })).toMatchObject({
+      ok: false,
+      field: "config",
+    });
+  });
+
+  it("HAB-001 AC2: the unit is optional, so a counted habit without one is accepted", () => {
+    expect(parseHabitKind("counted", { target: 8 }).ok).toBe(true);
+  });
+
+  it("HAB-002 AC2: a weekdays schedule accepts exactly one day", () => {
+    expect(parseHabitSchedule("weekdays", { days: [7] }).ok).toBe(true);
+  });
+
+  it("HAB-002 AC2: a rolling window accepts N of exactly 1, and refuses N one over a 30-day window", () => {
+    expect(parseHabitSchedule("rolling_window", { window: 30, n: 1 }).ok).toBe(true);
+    expect(parseHabitSchedule("rolling_window", { window: 30, n: 31 })).toMatchObject({
+      ok: false,
+      field: "config",
+    });
+  });
+});

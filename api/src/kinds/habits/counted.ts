@@ -11,7 +11,7 @@ export const countedKind: HabitKindDefinition<CountedConfig> = {
   configSchema: z
     .object({
       target: z.number().int().min(1).max(1000),
-      unit: z.string().min(1).max(24).optional(),
+      unit: z.string().max(24).optional(),
     })
     .strict(),
   // A count above the target is allowed and stored; completion is capped at 1.
