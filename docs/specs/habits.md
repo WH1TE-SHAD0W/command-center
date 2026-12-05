@@ -13,7 +13,8 @@ nothing is ever deleted.
 ## Requirements
 
 ### HAB-001 Habit kinds are pluggable: yes/no, and counted with a target
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #115
 - **Acceptance:**
   1. The kinds are exactly yes/no and counted. Each is an implementation of one interface in
      `kinds/habits/`, registered in a map and stored as `kind` plus a typed JSON `config`
@@ -30,7 +31,8 @@ nothing is ever deleted.
   above the target is allowed; completion rules written for events (HAB-007) instead of edited ticks.
 
 ### HAB-002 Schedule kinds are pluggable: every day, weekdays, N times in a rolling window
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #115
 - **Acceptance:**
   1. The schedule kinds are exactly: every day; specific weekdays; and N times in a rolling window
      of 7 or 30 days. Each is an implementation of one interface in `kinds/habits/` (next to the
