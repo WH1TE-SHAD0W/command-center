@@ -47,6 +47,10 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-018** The recipe page shows the preparation steps
 - **KIT-019** The recipe page archives and unarchives a dish, after a confirmation
 
+### Habits ([spec](docs/specs/habits.md))
+- **HAB-001** Habit kinds are pluggable: yes/no, and counted with a target
+- **HAB-002** Schedule kinds are pluggable: every day, weekdays, N times in a rolling window
+
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer
 - **THM-002** Modules and the API return meaning, never display words or colours
