@@ -220,8 +220,10 @@ no meal plan and no grocery list, and nothing is ever deleted.
 ### KIT-019 The recipe page offers photo upload and archive actions
 - **Status:** accepted
 - **Acceptance:**
-  1. The owner can add a photo to the recipe and archive (or unarchive) it from `/kitchen/<id>`.
-  2. Archiving asks for confirmation before hiding the dish from the menu (ADR 0009).
-- **Open:** how adding a photo from the browser works alongside the one-time Hermes upload link
-  (KIT-011), and the exact confirmation UX for archiving.
+  1. The owner can archive (or unarchive) the recipe from `/kitchen/<id>`. Photos are added only
+     through Hermes and the one-time upload link (KIT-011), not from the browser.
+  2. Archiving asks for confirmation through the browser's native confirm dialog before hiding the
+     dish from the menu (ADR 0009).
+- **History:** 2026-12-05: the owner decided that photos are added only through Hermes (no browser
+  upload) and that archiving uses the native confirm dialog. Open questions closed.
 
