@@ -16,8 +16,14 @@ several photos, pick a thumbnail to switch the big one. An archived dish still o
 "Archived". An unknown dish shows a "not found" page.
 
 Below the overview, the ingredients table (KIT-017) lists each ingredient's amount, unit, name and
-note, in the order you entered them. A dish with no ingredients shows no table. The steps are not
-on the page yet (KIT-018).
+note, in the order you entered them. A dish with no ingredients shows no table.
+
+Below the ingredients, the steps (KIT-018) are listed in order, numbered. A dish with no steps
+shows no list.
+
+At the bottom, the **Archive dish** button (KIT-019) hides the dish from the menu. The browser asks
+you to confirm first. Nothing is deleted: an archived dish still opens here, and **Unarchive dish**
+brings it back to the menu. Photos are not added from the browser; send them to Hermes (KIT-011).
 
 ## Connect once
 
@@ -55,4 +61,4 @@ copy is ready you get the original. If a resize keeps failing, attach the photo 
 
 ## Not there yet
 
-The steps on the recipe page, adding photos and archiving from the browser.
+Adding photos from the browser is not offered: photos come in through Hermes (KIT-019).

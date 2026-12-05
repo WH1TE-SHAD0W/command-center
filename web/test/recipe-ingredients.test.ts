@@ -108,7 +108,9 @@ describe("KIT-017 the recipe page shows the ingredients table", () => {
       }),
     );
     expect(html).not.toMatch(/<img\b/);
-    expect(html).not.toMatch(/<script>/);
+    // Astro's own inline scripts are on the page now (KIT-019), so look only inside the table cells.
+    const cells = [...html.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((match) => match[1]);
+    for (const cell of cells) expect(cell).not.toContain("<");
     expect(html).not.toMatch(/<b>/);
     expect(html).toContain("&lt;img src=x onerror=1&gt;");
     expect(html).toContain("&lt;script&gt;");

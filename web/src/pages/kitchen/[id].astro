@@ -1,5 +1,6 @@
 ---
 import { env } from "cloudflare:workers";
+import RecipeArchive from "../../components/kitchen/RecipeArchive.svelte";
 import RecipePhotos from "../../components/kitchen/RecipePhotos.svelte";
 import ErrorCard from "../../components/ui/ErrorCard.svelte";
 import HermesLine from "../../components/ui/HermesLine.svelte";
@@ -8,8 +9,8 @@ import Base from "../../layouts/Base.astro";
 import { getDish, sourceLink } from "../../lib/kitchen";
 import { activeTheme } from "../../themes";
 
-// The recipe page frame, overview panel (KIT-014) and ingredients table (KIT-017). Steps
-// (KIT-018) come later.
+// The recipe page frame, overview panel (KIT-014), ingredients table (KIT-017), steps (KIT-018) and
+// the archive action (KIT-019). Photos are added only through Hermes (KIT-011).
 const { lexicon } = activeTheme();
 const words = lexicon.kitchen;
 const tagWords: Record<string, string> = words.tags;
@@ -23,6 +24,13 @@ const error = result.ok
     : result.reason === "status"
       ? lexicon.health.status(result.status)
       : lexicon.health.unreachable;
+
+const archiveLabels = {
+  archive: words.recipe.archive,
+  unarchive: words.recipe.unarchive,
+  confirm: words.recipe.archiveConfirm,
+  failed: words.recipe.actionFailed,
+};
 
 const recipe = result.ok ? result.recipe : null;
 const source = recipe ? sourceLink(recipe.sourceUrl) : null;
@@ -112,6 +120,34 @@ const photos = (recipe?.photos ?? []).map((photo, index, all) => ({
             </Panel>
           )
         }
+        {
+          recipe.steps && recipe.steps.length > 0 && (
+            <Panel>
+              <section class="steps" aria-label={words.recipe.steps}>
+                <header>
+                  <p class="kicker">
+                    {words.recipe.steps} <span>// {words.recipe.stepsSubtitle}</span>
+                  </p>
+                </header>
+                <ol>
+                  {recipe.steps.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              </section>
+            </Panel>
+          )
+        }
+        <Panel>
+          <section class="actions" aria-label={words.recipe.actions}>
+            <header>
+              <p class="kicker">
+                {words.recipe.actions} <span>// {words.recipe.actionsSubtitle}</span>
+              </p>
+            </header>
+            <RecipeArchive client:load recipeId={recipe.id} archived={!!recipe.archivedAt} labels={archiveLabels} />
+          </section>
+        </Panel>
       </>
     )
   }
@@ -241,6 +277,34 @@ const photos = (recipe?.photos ?? []).map((photo, index, all) => ({
     gap: 16px;
   }
   .ingredients header {
+    padding-bottom: 12px;
+  }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .steps header {
+    padding-bottom: 12px;
+  }
+  .steps ol {
+    margin: 0;
+    padding-left: 1.6em;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .steps li {
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .actions header {
     padding-bottom: 12px;
   }
   .table-wrap {

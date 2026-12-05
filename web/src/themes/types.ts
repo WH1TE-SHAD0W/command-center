@@ -53,6 +53,14 @@ export interface Lexicon {
       ingredients: string;
       ingredientsSubtitle: string;
       columns: { amount: string; unit: string; name: string; note: string };
+      steps: string;
+      stepsSubtitle: string;
+      actions: string;
+      actionsSubtitle: string;
+      archive: string;
+      unarchive: string;
+      archiveConfirm: string;
+      actionFailed: string;
     };
   };
   health: {
