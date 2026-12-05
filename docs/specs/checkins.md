@@ -42,9 +42,10 @@ sensitive data in the app.
   3. A retry with the same `external_id` stores nothing and returns the original acknowledgement
      with `duplicate: true`.
   4. Answers are never logged and never echoed in an error.
-- **Open:** the limits: the maximum number of answers and the maximum length of each. The owner's
-  answer "nah" is ambiguous: does it mean no limits, or no answer yet?
-- **History:** 2026-12-05: habit ticks removed from the input (HAB-012 retired).
+  5. A check-in holds at most 20 answers, and each question and each answer is at most 2000
+     characters; more is refused with a field-level validation error.
+- **History:** 2026-12-05 (fourth round): limits accepted by the owner: 20 answers, 2000 characters
+  each; the Open is removed. 2026-12-05: habit ticks removed from the input (HAB-012 retired).
 
 ### CHK-003 The API works out the check-in's day, and Hermes may backfill
 - **Status:** accepted
@@ -64,8 +65,10 @@ sensitive data in the app.
      succeeds.
   3. A retry with the same `external_id` does not dispatch the event again; it returns the
      original acknowledgement (CHK-002 AC3).
-- **Open:** whether an update of a check-in (CHK-005) dispatches the event.
-- **History:** 2026-12-05 (third round): the owner confirmed `checkin.submitted` with payload
+  4. An update of a check-in (CHK-005) does not dispatch `checkin.submitted`; it only changes the
+     stored values.
+- **History:** 2026-12-05 (fourth round): an update does not dispatch the event (owner); the Open
+  is removed. 2026-12-05 (third round): the owner confirmed `checkin.submitted` with payload
   `{ checkin_id, day, submitted_at }`. 2026-12-05 (second round): the event and payload proposed at
   the owner's request. 2026-12-05: the event no longer carries habit ticks (HAB-012 retired); a retry does
   not dispatch again.
@@ -74,9 +77,10 @@ sensitive data in the app.
 - **Status:** accepted
 - **Delivered by:** #71
 - **Acceptance:**
-  1. One tool submits a check-in and one tool updates an existing check-in's entry, and `checkins`
-     is listed in `modules.ts`. Each tool only validates and calls the check-ins service, with the
-     same schema as its route.
+  1. One tool submits a check-in and one MCP tool, `update_checkin`, updates an existing
+     check-in's entry; there is no HTTP route for the update. `checkins` is listed in
+     `modules.ts`. Each tool only validates and calls the check-ins service, with the same limits
+     as CHK-002 AC5.
   2. The response is the acknowledgement only: the check-in's id, its day and the duplicate flag.
      It never returns answers.
   3. No MCP tool reads check-ins back: `tools/list` holds only the submit and update tools for this
@@ -87,11 +91,12 @@ sensitive data in the app.
      refused with field errors.
   6. An update finds the check-in by its id and leaves `submitted_at` unchanged.
 - **Open:**
-  - Whether the update is an MCP tool or an HTTP route (the owner: "maybe this should be API
-    instead of MCP"), and its tool or route name once decided. The submit tool's name
-    (`submit_checkin` proposed) is still to confirm.
-  - Whether an update replaces the whole answer list or changes single answers.
-- **History:** 2026-12-05 (third round): an update finds the check-in by id and keeps
+  - The submit tool's name (`submit_checkin` proposed) is still to confirm.
+  - Does an update replace the whole answer list (the proposed default) or change single answers?
+- **History:** 2026-12-05 (fourth round): the update is an MCP tool, not an HTTP route (owner); its
+  name `update_checkin` is a spec-writer proposal; input validated with the submit limits; the
+  proposed default is that an update replaces the whole answer list, awaiting the owner's
+  confirmation. 2026-12-05 (third round): an update finds the check-in by id and keeps
   `submitted_at`; whether it is MCP or HTTP is Open. 2026-12-05 (second round): the owner asked for an MCP tool to update an entry; added
   as AC1, AC3 and AC5. Reading check-ins back by Hermes stays forbidden.
 
