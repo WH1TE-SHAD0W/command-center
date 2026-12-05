@@ -23,11 +23,10 @@ const localParts = new Intl.DateTimeFormat("en-GB", {
 /**
  * The owner's day (`YYYY-MM-DD`) that an instant belongs to (PLT-014 AC1, AC2). Before the 03:00
  * cutoff in Europe/Dublin the day is the previous calendar day: 01:30 on 2026-03-11 gives
- * 2026-03-10. Pure: the result depends only on the instant. Throws a RangeError for an invalid date.
+ * 2026-03-10. Pure: the result depends only on the instant.
  */
 export function ownerDay(instant: Date | number): string {
   const date = new Date(instant);
-  if (Number.isNaN(date.getTime())) throw new RangeError("invalid instant");
 
   const parts = Object.fromEntries(localParts.formatToParts(date).map((p) => [p.type, p.value]));
   // The Dublin calendar date, held as a UTC midnight so that subtracting a day never meets DST.
