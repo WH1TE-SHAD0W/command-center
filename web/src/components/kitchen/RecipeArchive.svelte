@@ -3,6 +3,7 @@
 
   // Archives or unarchives the dish (KIT-019 AC1). Photos are added only through Hermes, so there is
   // no upload here. The labels come from the theme, computed by the page.
+  // window.confirm is required by KIT-019 AC2: an owner-approved exception to .claude/rules/web.md rule 3.
   let {
     recipeId,
     archived,

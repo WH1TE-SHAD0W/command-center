@@ -27,6 +27,8 @@ const recipe = (extra: Partial<Recipe> = {}): Recipe => ({
 });
 
 const ORIGIN = "https://app.test";
+// A synthetic id in the shape `crypto.randomUUID()` produces.
+const RECIPE = "3f2b8c1e-5d4a-4b7e-9c0a-1a2b3c4d5e6f";
 
 async function page(body: Recipe) {
   env.API = {
@@ -61,9 +63,9 @@ function stubApi(status = 200) {
 function post(action: string, options: { origin?: string | null; id?: string } = {}) {
   const headers: Record<string, string> = {};
   if (options.origin !== null) headers.origin = options.origin ?? ORIGIN;
-  const url = `${ORIGIN}/kitchen/r1/${action}`;
+  const url = `${ORIGIN}/kitchen/${options.id ?? RECIPE}/${action}`;
   return POST({
-    params: { id: options.id ?? "r1", action },
+    params: { id: options.id ?? RECIPE, action },
     request: new Request(url, { method: "POST", headers }),
     url: new URL(url),
   } as unknown as Parameters<typeof POST>[0]);
@@ -92,7 +94,7 @@ describe("KIT-019 the recipe page offers the archive action", () => {
     const response = await post("archive");
     expect(response.status).toBe(204);
     expect(calls).toHaveLength(1);
-    expect(new URL(calls[0].url).pathname).toBe("/api/kitchen/recipes/r1/archive");
+    expect(new URL(calls[0].url).pathname).toBe(`/api/kitchen/recipes/${RECIPE}/archive`);
     expect(calls[0].method).toBe("POST");
   });
 
@@ -100,17 +102,17 @@ describe("KIT-019 the recipe page offers the archive action", () => {
     const calls = stubApi();
     const response = await post("unarchive");
     expect(response.status).toBe(204);
-    expect(new URL(calls[0].url).pathname).toBe("/api/kitchen/recipes/r1/unarchive");
+    expect(new URL(calls[0].url).pathname).toBe(`/api/kitchen/recipes/${RECIPE}/unarchive`);
   });
 
   it("KIT-019 AC1: forwards the Access assertion and nothing else", async () => {
     const calls = stubApi();
-    const request = new Request(`${ORIGIN}/kitchen/r1/archive`, {
+    const request = new Request(`${ORIGIN}/kitchen/${RECIPE}/archive`, {
       method: "POST",
       headers: { origin: ORIGIN, "Cf-Access-Jwt-Assertion": "synthetic-assertion", cookie: "x=1" },
     });
     await POST({
-      params: { id: "r1", action: "archive" },
+      params: { id: RECIPE, action: "archive" },
       request,
       url: new URL(request.url),
     } as unknown as Parameters<typeof POST>[0]);
@@ -122,6 +124,15 @@ describe("KIT-019 the recipe page offers the archive action", () => {
     const calls = stubApi();
     const response = await post("delete");
     expect(response.status).toBe(404);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("KIT-019 AC1: a malformed recipe id is not found and nothing is forwarded", async () => {
+    const calls = stubApi();
+    for (const id of ["r1", "../../admin", "3F2B8C1E-5D4A-4B7E-9C0A-1A2B3C4D5E6F", `${RECIPE}/x`]) {
+      const response = await post("archive", { id });
+      expect(response.status, id).toBe(404);
+    }
     expect(calls).toHaveLength(0);
   });
 

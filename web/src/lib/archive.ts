@@ -1,7 +1,8 @@
 /**
  * The archive button's decision (KIT-019 AC2): archiving asks first and sends nothing when the owner
  * cancels; unarchiving needs no confirmation. The callbacks keep this free of the DOM, so it is
- * testable on its own.
+ * testable on its own. The confirm itself is window.confirm, required by KIT-019 AC2: an
+ * owner-approved exception to .claude/rules/web.md rule 3.
  */
 export type ArchiveOutcome = "cancelled" | "sent" | "failed";
 
