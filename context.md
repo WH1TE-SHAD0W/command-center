@@ -214,6 +214,15 @@ heavily cached endpoint.
   points, 90 days) on its own page, which shows all the habit's settings and is not designed yet. The
   summary cards stay: integrity is the share of due habits done over a rolling 30 days. The daily
   points target and "est. closing" are out of scope for now, in a follow-up issue.
+- **Second round of answers** (2026-12-05): the **points formula is just the weight for now**
+  (rarity, difficulty and importance are dropped; the formula will change after usage feedback and
+  more research). A weight is at most 100. A habit's **icon is empty** until the picker (#198)
+  exists. **Creating and editing habits in the browser move to a follow-up together with the single
+  habit page**; Hermes manages habits meanwhile. The **year ring** covers a rolling 365 days and
+  shows efficiency, how well the owner did; if the first entry is 85 days ago, the ring starts
+  there.
+- **Check-ins live in a `diary` table** (decided 2026-12-05): an auto-increment integer id, with
+  the question and the answer as plain strings, and an MCP tool to update an entry.
 - **Hermes's own cron jobs run on the Hermes host**, not on the API worker. The dashboard only
   manages and shows them (like the image preview for Instagram). The API worker's `scheduled()`
   handler is for work reachable from the internet (external health checks, pruning) and has nothing

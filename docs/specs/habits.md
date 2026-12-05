@@ -57,18 +57,17 @@ nothing is ever deleted.
 - **Acceptance:**
   1. The `habits` table holds one habit per row, with an auto-increment integer id, a name (1 to 80
      characters), an optional description (up to 500 characters), a kind plus config (HAB-001), a
-     schedule plus config (HAB-002), an XP equation (HAB-004), the multipliers of HAB-010, an
-     optional icon, a sort position (an integer, lower first), `archived_at`, `created_at` and
+     schedule plus config (HAB-002), an XP equation (HAB-004), an icon (null until the picker
+     exists), a sort position (an integer, lower first), `archived_at`, `created_at` and
      `updated_at` (which moves on every update).
   2. Duplicate names are allowed: two active habits may share a name, and the description tells
      them apart.
   3. A habit round-trips through the database unchanged, including its configs and XP equation. A
      name or description over its limit is refused with a field-level validation error.
-  4. The icon is chosen later with an icon picker (#198). Until then it is optional free text.
-- **Open:**
-  - What the icon field holds until the picker exists (a glyph, or a key from a list the theme
-    layer defines, THM-001), and its longest length.
-- **History:** 2026-12-05: table `habits`, integer auto-increment id, name max 80, description max
+  4. The icon is chosen later with an icon picker (#198). Until then it is empty (null) and
+     creating or updating a habit does not set it.
+- **History:** 2026-12-05 (second round): the icon is null until the picker (#198) exists; the
+  Open item is removed. 2026-12-05: table `habits`, integer auto-increment id, name max 80, description max
   500, sort position as an integer, the schedule lives in the habit row, the icon is optional and
   picked later (#198); the Open items on table name, id type, limits and sort order are settled.
   The irregular habit's fixed points no longer exist.
@@ -82,10 +81,10 @@ nothing is ever deleted.
      test passes.
   2. Each stat appears at most once on a habit, and each entry has its own weight. The weight is a
      multiplier and defaults to 1 when not given.
-  3. A stat that is not in the enum, a repeated stat, an empty equation or a weight that is not a
-     positive number is refused with a field-level validation error.
-- **Open:** the weight's upper limit (a positive number is the only rule so far).
-- **History:** 2026-12-05: the weights became an "XP equation" JSON array with a multiplier
+  3. A stat that is not in the enum, a repeated stat, an empty equation or a weight that is not
+     positive or is above 100 is refused with a field-level validation error.
+- **History:** 2026-12-05 (second round): a weight is positive and at most 100; the Open item is
+  removed. 2026-12-05: the weights became an "XP equation" JSON array with a multiplier
   defaulting to 1 (the owner said the weight stays 1 for now); at least one stat, each stat at
   most once, stats from the shared enum.
 
@@ -165,18 +164,17 @@ nothing is ever deleted.
 - **Acceptance:**
   1. The points calculation sits behind one interface in `kinds/habits/` (ADR 0011 rule 4), so the
      formula can be replaced after real use without touching the rest of the module.
-  2. A habit carries rarity, difficulty and importance multipliers, combined with each stat's
-     weight (HAB-004) by that calculation.
+  2. For now an event's points for a stat are that stat's weight (HAB-004) and nothing else. A
+     habit carries no rarity, difficulty or importance. The formula is expected to change after
+     usage feedback and more research, which the interface allows.
   3. A tick beyond the schedule (for example a fourth tick of a three-times-in-7-days habit) still
      earns points.
   4. Points are stored as decimals in the event's amounts snapshot (HAB-007) and rounded only when
      displayed. An untick's amounts are negative.
   5. There is no weekly-maximum scaling (7/N) and no fixed points.
-- **Open:**
-  - The scale, the default and the allowed values of rarity, difficulty and importance, and the
-    exact way they combine with the weight and the event's completion (the owner chose "rarity,
-    difficulty and importance now", yet said the weight stays 1 for now).
-- **History:** 2026-12-05: the 7/N weekly-maximum scaling and the irregular habit's fixed points
+- **History:** 2026-12-05 (second round): rarity, difficulty and importance dropped; the formula
+  is the weight only for now, behind the swappable interface; the Open item is removed.
+  2026-12-05: the 7/N weekly-maximum scaling and the irregular habit's fixed points
   were dropped; points are decimals, rounded on display; ticks beyond the schedule earn points; the
   calculation moves behind an interface; rarity, difficulty and importance added. Open items on
   rounding and beyond-schedule ticks are settled; the formula's numbers are still open.
@@ -236,11 +234,14 @@ nothing is ever deleted.
      button click; a counted habit adds or removes one.
   2. It renders through the theme layer (ADR 0016, THM-001) and gets only meaning from the API
      (THM-002).
-- **Open:** none beyond the design, which exists (Stitch); the daily points target and "est.
-  closing" shown on that design are out of scope for now (a follow-up issue is to be filed).
+- **Note:** the design exists (Stitch). The daily points target and "est. closing" shown on it are
+  out of scope for now (a follow-up issue is to be filed). With the widget (HAB-018), the year ring
+  (HAB-019) and the cards (HAB-020), this page is the browser scope of epic #103.
 
 ### HAB-016 Each habit has a page with its heatmap and all its settings
 - **Status:** accepted
+- **Deferred:** not part of epic #103 for now; it moves to a follow-up (#125). Hermes manages
+  habits meanwhile.
 - **Acceptance:**
   1. A habit's page shows a GitHub-style heatmap of the last 90 days, drawn in the frontend from
      the stored events. The shade of a day's cell is that day's points. No heatmap data is stored.
@@ -251,19 +252,22 @@ nothing is ever deleted.
 - **Open:** the page's design: it is not designed in Stitch yet (follow-up, made with the
   `tasteofux` skill, reusing the repo's components, themes and styles structure, #125).
 - **History:** 2026-12-05: shade is the day's points, range 90 days, the page shows all settings.
+  2026-12-05 (second round): deferred to a follow-up, #125 leaves epic #103; the requirement stays
+  accepted.
 
 ### HAB-017 Habits are managed in the browser
 - **Status:** accepted
+- **Deferred:** not part of epic #103 for now; it moves to a follow-up (#126). Hermes manages
+  habits meanwhile (HAB-013).
 - **Acceptance:**
   1. The owner can create, edit and archive a habit, with every field of HAB-003, and change the
      manual sort order.
   2. A refused input shows the server's field errors.
   3. It renders through the theme layer (THM-001).
-- **Open:**
-  - Does browser create and edit stay in scope now, or move to a follow-up? The owner said editing
-    lives in Hermes's tools for now, and also said the designs for #125 and #126 are made first
-    with Stitch through the `tasteofux` skill.
-  - The page's design (not made yet).
+- **Open:** the page's design (not made yet; it will be made first with Stitch through the
+  `tasteofux` skill, reusing the repo's components, themes and styles structure).
+- **History:** 2026-12-05 (second round): deferred to a follow-up, #126 leaves epic #103; the
+  requirement stays accepted.
 
 ### HAB-018 The habits module has a dashboard widget
 - **Status:** accepted
@@ -278,15 +282,17 @@ nothing is ever deleted.
 ### HAB-019 The Routines page shows a year ring of points per stat
 - **Status:** accepted
 - **Acceptance:**
-  1. The Routines page shows, for each of the six stats, a year ring of the points earned across
-     all habits over the year (#142), computed from the stored events' amounts. Nothing is stored
-     for it.
-  2. A stat with no points shows an empty ring, not an error.
-  3. The per-stat heatmap stays on the character page (CHR-007). No "fleet level eligibility" is
+  1. The Routines page shows, for each of the six stats, a year ring over a rolling 365 days of
+     the owner's efficiency (how well they did) across all habits (#142), computed from the stored
+     events. Nothing is stored for it.
+  2. If the first event is fewer than 365 days ago (for example 85 days), the ring starts there.
+  3. A stat with no events shows an empty ring, not an error.
+  4. The per-stat heatmap stays on the character page (CHR-007). No "fleet level eligibility" is
      shown.
-- **Open:** what the ring measures against (a fixed yearly target, or the year's own maximum), and
-  how "the year" is bounded (the last 365 days, or the calendar year).
-- **History:** 2026-12-05: added from the owner's decisions on #142.
+- **Open:** the exact efficiency measure (for example the share of possible points earned); the
+  owner did not define it.
+- **History:** 2026-12-05: added from the owner's decisions on #142. 2026-12-05 (second round):
+  the ring is a rolling 365 days of efficiency and starts at the first entry; the measure is Open.
 
 ### HAB-020 The Routines page shows summary cards
 - **Status:** accepted

@@ -17,18 +17,18 @@ sensitive data in the app.
 - **Status:** accepted
 - **Delivered by:** #69
 - **Acceptance:**
-  1. A check-in has an id, a unique `external_id`, a unique `day` (`YYYY-MM-DD`), answers (JSON
-     `[{ question, answer }]`), `submitted_at` and `created_at`. It carries no habit ticks.
+  1. A check-in is a row in the `diary` table with an auto-increment integer id, a unique
+     `external_id`, a unique `day` (`YYYY-MM-DD`), answers (JSON `[{ question, answer }]`, where
+     question and answer are plain strings), `submitted_at` and `created_at`. It carries no habit
+     ticks.
   2. Nothing is deleted (ADR 0009).
   3. The migration is generated into `api/migrations/` (ADR 0013), and a check-in with synthetic
      questions and answers round-trips through the local D1 unchanged.
 - **Open:**
-  - The table name (`checkins_checkins` or `checkins_entries`).
-  - The id type (kitchen chose a text UUID).
-  - Whether `answer` is text only, or text, number or yes/no.
-  - Whether check-ins get `archived_at` (ADR 0009 archives owner records, but check-ins are never
-    edited).
-- **History:** 2026-12-05: habit ticks removed from the check-in (HAB-012 retired); the tick-shape
+  - Whether check-ins get `archived_at` (ADR 0009 archives owner records; check-ins can now be
+    updated through CHK-005).
+- **History:** 2026-12-05 (second round): table `diary`, auto-increment integer id, question and
+  answer are plain strings; those three Open items are removed. 2026-12-05: habit ticks removed from the check-in (HAB-012 retired); the tick-shape
   Open item is gone with them.
 
 ### CHK-002 Hermes submits a check-in in one call, and a second one for the same day is refused
@@ -57,28 +57,40 @@ sensitive data in the app.
 - **Status:** accepted
 - **Delivered by:** #70
 - **Acceptance:**
-  1. On success the service dispatches `checkin.submitted` (PLT-013) with the check-in's id, day
-     and `submitted_at`, and not the answers or any ticks.
+  1. On success the service dispatches `checkin.submitted` (PLT-013) with the payload
+     `{ checkin_id, day, submitted_at }`, and not the answers or any ticks.
   2. With no listener registered, or a listener that fails (PLT-013 AC5), the submission still
      succeeds.
   3. A retry with the same `external_id` does not dispatch the event again; it returns the
      original acknowledgement (CHK-002 AC3).
-- **Open:** the event name (`checkin.submitted` proposed) and its exact payload.
-- **History:** 2026-12-05: the event no longer carries habit ticks (HAB-012 retired); a retry does
+- **Open:** the owner to confirm the proposed event: name `checkin.submitted`, payload
+  `{ checkin_id, day, submitted_at }` (the owner asked for a proposal), and whether an update
+  (CHK-005) dispatches it.
+- **History:** 2026-12-05 (second round): the event and payload proposed by the spec-writer at the
+  owner's request. 2026-12-05: the event no longer carries habit ticks (HAB-012 retired); a retry does
   not dispatch again.
 
-### CHK-005 Hermes submits through one MCP tool and never reads check-ins back
+### CHK-005 Hermes submits and updates through MCP tools and never reads check-ins back
 - **Status:** accepted
 - **Delivered by:** #71
 - **Acceptance:**
-  1. One tool submits a check-in, and `checkins` is listed in `modules.ts`. The tool only
-     validates and calls the check-ins service, with the same schema.
+  1. One tool submits a check-in and one tool updates an existing check-in's entry, and `checkins`
+     is listed in `modules.ts`. Each tool only validates and calls the check-ins service, with the
+     same schema as its route.
   2. The response is the acknowledgement only: the check-in's id, its day and the duplicate flag.
      It never returns answers.
-  3. No MCP tool reads check-ins back: `tools/list` holds no such tool for this module.
+  3. No MCP tool reads check-ins back: `tools/list` holds only the submit and update tools for this
+     module. The update's response is also an acknowledgement only, never the answers.
   4. A second check-in for the same day returns error text Hermes can relay: the day, already
      submitted.
-- **Open:** the tool name (`submit_checkin` proposed).
+  5. Updating an unknown check-in returns error text Hermes can relay, and invalid input is
+     refused with field errors.
+- **Open:**
+  - The tool names (`submit_checkin` proposed; the update tool's name is not yet proposed).
+  - How the update names its check-in (its id or its day), whether it replaces the whole answer
+    list or changes single answers, and whether it moves `submitted_at`.
+- **History:** 2026-12-05 (second round): the owner asked for an MCP tool to update an entry; added
+  as AC1, AC3 and AC5. Reading check-ins back by Hermes stays forbidden.
 
 ### CHK-006 The owner reads check-ins through read-only HTTP routes
 - **Status:** accepted
