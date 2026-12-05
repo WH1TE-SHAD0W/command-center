@@ -207,9 +207,11 @@ end are the factory's promises, at the level you would show a customer.
      the owner can find and revert it.
   5. A new commit after the verdict withdraws it: the pull request waits for a new verdict.
   6. Exception to items 1 and 2: a pull request opened by the roadmap refresh script (FAC-015),
-     whose diff touches only the generated parts of the public docs, merges itself once all CI
-     checks pass, with no reviewer approval and no cited requirement. This is its one limit: a
-     refresh pull request that touches anything else falls under items 1 and 2. Every other pull
+     whose diff touches only the generated parts of the public docs, is merged by the FAC-012 gate
+     once all CI checks pass, with no reviewer approval and no cited requirement. This is its one
+     limit: a refresh pull request that touches anything else falls under items 1 and 2. Of items 3
+     to 5, only the squash in item 3 applies. The `Closes #N` line, item 4 and item 5 do not apply,
+     because a refresh pull request closes no issue and has no reviewer verdict. Every other pull
      request keeps items 1 to 5 unchanged.
 - **Open:** how the reviewer's verdict is recorded against the head commit (a label, a check run or
   a comment), and how the owner holds a pull request back.
@@ -267,6 +269,6 @@ end are the factory's promises, at the level you would show a customer.
      FAC-012 item 6.
 - **History:** 2026-12-05: the owner settled how the roadmap refreshes. It runs on issue and pull
   request events, and its result lands as a pull request that merges itself once its checks pass
-  (FAC-012 item 6), not as a commit to `main`; CI gets write access only for this, which ADR 0020
-  records (ADR 0001 changes). AC2 gains the dependency step: an issue closing moves the issues
+  (FAC-012 item 6), not as a commit to `main`; ADR 0001's no-write rule changes for this job only,
+  as ADR 0020 records. AC2 gains the dependency step: an issue closing moves the issues
   it blocks to the startable group once they have no open blocker.
