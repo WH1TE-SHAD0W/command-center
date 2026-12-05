@@ -8,8 +8,8 @@
   for one job only); issue `WH1TE-SHAD0W/command-center#176`. This record does not amend ADR 0019.
 
 ## Context
-ADR 0001 decided that GitHub Actions only verifies: typecheck, tests and build. Cloudflare Workers
-Builds deploys on push to `main`. Under that rule CI writes nothing to the repository. FAC-015
+ADR 0001's Decision says that GitHub Actions only verifies, and that Cloudflare Workers Builds deploys
+on push to `main`. Under that rule CI writes nothing to the repository. FAC-015
 generates the roadmap's state view (AC2) and the README's **What it can do** list (AC1) from the
 specs and the GitHub issues. Those parts go stale the moment an issue closes or a requirement is
 delivered, so a script has to run on issue and pull request events, or on a schedule. A script run
