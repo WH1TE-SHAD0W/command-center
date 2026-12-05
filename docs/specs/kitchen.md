@@ -166,7 +166,7 @@ no meal plan and no grocery list, and nothing is ever deleted.
   star, and approved the design's servings, tags, dish count and course filter (AC2, AC5, AC6).
 
 ### KIT-014 The recipe page shows the dish overview and photos
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #26 (design: `docs/design/zora/replicator-recipe.html`)
 - **Acceptance:**
   1. `/kitchen/<id>` shows the recipe's name, variant label if non-empty, type, servings if set,

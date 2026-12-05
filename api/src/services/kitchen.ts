@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "../db";
 import { ImageWidth } from "../enums/image-width";
@@ -172,6 +172,24 @@ export async function getRecipe(db: Db, id: string): Promise<KitchenRecipe> {
   const [row] = await db.select().from(kitchenRecipes).where(eq(kitchenRecipes.id, id)).limit(1);
   if (!row) throw new RecipeNotFoundError(id);
   return row;
+}
+
+/**
+ * One recipe with its active photos, newest first (KIT-014 AC2). The MCP `get_recipe` tool keeps
+ * using `getRecipe`, so it does not return photos.
+ */
+export async function getRecipeWithPhotos(db: Db, id: string) {
+  const recipe = await getRecipe(db, id);
+  const photos = await db
+    .select({
+      id: kitchenRecipePhotos.id,
+      r2Key: kitchenRecipePhotos.r2Key,
+      createdAt: kitchenRecipePhotos.createdAt,
+    })
+    .from(kitchenRecipePhotos)
+    .where(and(eq(kitchenRecipePhotos.recipeId, id), isNull(kitchenRecipePhotos.archivedAt)))
+    .orderBy(desc(kitchenRecipePhotos.createdAt), desc(kitchenRecipePhotos.id));
+  return { ...recipe, photos };
 }
 
 /** Recipes by name; archived ones only on request (KIT-007). */

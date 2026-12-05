@@ -1,0 +1,209 @@
+---
+import { env } from "cloudflare:workers";
+import RecipePhotos from "../../components/kitchen/RecipePhotos.svelte";
+import ErrorCard from "../../components/ui/ErrorCard.svelte";
+import HermesLine from "../../components/ui/HermesLine.svelte";
+import Panel from "../../components/ui/Panel.svelte";
+import Base from "../../layouts/Base.astro";
+import { getDish, sourceLink } from "../../lib/kitchen";
+import { activeTheme } from "../../themes";
+
+// The recipe page frame and overview panel (KIT-014). Ingredients (KIT-017) and steps (KIT-018)
+// take the other columns later.
+const { lexicon } = activeTheme();
+const words = lexicon.kitchen;
+const tagWords: Record<string, string> = words.tags;
+
+const result = await getDish(env.API, Astro.request, Astro.params.id!);
+if (!result.ok && result.reason === "not-found") Astro.response.status = 404;
+const error = result.ok
+  ? ""
+  : result.reason === "not-found"
+    ? words.recipe.notFound
+    : result.reason === "status"
+      ? lexicon.health.status(result.status)
+      : lexicon.health.unreachable;
+
+const recipe = result.ok ? result.recipe : null;
+const source = recipe ? sourceLink(recipe.sourceUrl) : null;
+const photos = (recipe?.photos ?? []).map((photo, index, all) => ({
+  id: photo.id,
+  key: photo.r2Key,
+  alt: `${recipe!.name} · ${words.recipe.photo(index + 1, all.length)}`,
+  thumb: words.recipe.showPhoto(index + 1),
+}));
+---
+
+<Base page="replicator">
+  <p class="back"><a href="/kitchen">← {words.recipe.back}</a></p>
+  {
+    !recipe ? (
+      <ErrorCard title={result.ok || result.reason !== "not-found" ? lexicon.health.errorTitle : words.recipe.notFoundTitle} message={error} />
+    ) : (
+      <>
+        <HermesLine />
+        <Panel>
+          <section class="overview" aria-label={recipe.name}>
+            <header>
+              <p class="kicker">
+                {words.recipe.overview} <span>// {words.recipe.overviewSubtitle}</span>
+              </p>
+              {recipe.archivedAt && <p class="archived" data-state="archived">{words.recipe.archived}</p>}
+            </header>
+            {photos.length > 0 && <RecipePhotos client:load photos={photos} />}
+            <h1>{recipe.name}</h1>
+            {recipe.variant && <p class="variant">{words.recipe.variant(recipe.variant)}</p>}
+            <p class="pills">
+              <span class="pill type">{words.courses[recipe.type as keyof typeof words.courses]}</span>
+              {recipe.tags.map((tag) => (
+                <span class="pill">{tagWords[tag] ?? tag}</span>
+              ))}
+            </p>
+            <dl class="facts">
+              {recipe.servings != null && (
+                <div>
+                  <dt>{words.recipe.servings}</dt>
+                  <dd>{recipe.servings}</dd>
+                </div>
+              )}
+              {source && (
+                <div>
+                  <dt>{words.recipe.source}</dt>
+                  <dd>
+                    <a href={source.href} target="_blank" rel="noopener noreferrer">{source.host}</a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </section>
+        </Panel>
+      </>
+    )
+  }
+</Base>
+
+<style>
+  .back {
+    margin: 0 0 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .back a:hover,
+  .back a:focus-visible {
+    color: var(--cyan);
+  }
+  .overview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cyan-bright);
+  }
+  .kicker span {
+    color: var(--muted);
+  }
+  .archived {
+    margin: 0;
+    padding: 2px 12px;
+    border: 1px solid var(--error);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--error);
+  }
+  h1 {
+    margin: 0;
+    font: 300 24px var(--display);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .variant {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+  }
+  .pill {
+    padding: 2px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill.type {
+    color: var(--cyan);
+    border-color: var(--cyan-bright);
+    text-transform: uppercase;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    margin: 0;
+  }
+  .facts div {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .facts dt {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .facts a {
+    color: var(--cyan);
+  }
+  .facts a:focus-visible {
+    outline: 2px solid var(--cyan-bright);
+    outline-offset: 2px;
+  }
+  @media (max-width: 820px) {
+    h1 {
+      font-size: 20px;
+      letter-spacing: 0.1em;
+    }
+  }
+</style>
