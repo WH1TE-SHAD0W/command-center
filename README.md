@@ -47,6 +47,9 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-018** The recipe page shows the preparation steps
 - **KIT-019** The recipe page archives and unarchives a dish, after a confirmation
 
+### Character ([spec](docs/specs/character.md))
+- **CHR-001** The character has up to six stats, from one shared fixed list
+
 ### Habits ([spec](docs/specs/habits.md))
 - **HAB-001** Habit kinds are pluggable: yes/no, and counted with a target
 - **HAB-002** Schedule kinds are pluggable: every day, weekdays, N times in a rolling window
