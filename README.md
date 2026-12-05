@@ -47,6 +47,9 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-018** The recipe page shows the preparation steps
 - **KIT-019** The recipe page archives and unarchives a dish, after a confirmation
 
+### Character ([spec](docs/specs/character.md))
+- **CHR-001** The character has up to six stats, from one shared fixed list
+
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer
 - **THM-002** Modules and the API return meaning, never display words or colours
