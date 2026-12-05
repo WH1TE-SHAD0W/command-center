@@ -165,21 +165,31 @@ no meal plan and no grocery list, and nothing is ever deleted.
 - **History:** 2026-11-30: the owner moved photos to KIT-015, dropped the design's "cooked again"
   star, and approved the design's servings, tags, dish count and course filter (AC2, AC5, AC6).
 
-### KIT-014 The recipe page shows every field
+### KIT-014 The recipe page shows the dish overview and photos
 - **Status:** accepted
 - **Delivered by:** #26 (design: `docs/design/zora/replicator-recipe.html`)
 - **Acceptance:**
-  1. It shows the name, type, servings, tags, source link (`rel="noopener noreferrer"`),
-     ingredients (amount, unit, name, note), photos through KIT-012, and the steps if present.
-  2. An archived recipe still opens, marked archived. An unknown id shows a 404 page.
-  3. Easy to use on a phone screen. Escaping only, never `{@html}`.
+  1. `/kitchen/<id>` shows the recipe's name, variant label if non-empty, type, servings if set,
+     tags if set, source link if set (hostname text, `target="_blank" rel="noopener noreferrer"`), and
+     active photos through KIT-012 ordered newest first (with thumbnail switching when there are
+     several, and no placeholder when there are none).
+  2. `GET /api/kitchen/recipes/:id` returns `photos` (`{ id, r2Key, createdAt }[]`, active photos
+     only, ordered newest first). The `get_recipe` MCP tool does not return photos yet.
+  3. The page includes the theme's `HermesLine` component with no text so it stays hidden until
+     THM-005 is settled.
+  4. An archived recipe still opens, marked archived. An unknown id shows a 404 page.
+  5. Easy to use on a phone screen. Escaping only, never `{@html}`.
+- **History:** 2026-12-01: scoped to the recipe page frame and overview panel (ingredients moved to
+  KIT-017, steps to KIT-018), added the API photo list (newest first, MCP unchanged), hidden Hermes
+  line, empty-photo rule, hostname source link, and variant label (owner's decisions on #26).
 
 ### KIT-015 The menu shows each dish's first photo
-- **Status:** accepted
-- **Delivered by:** #26
+- **Status:** retired
 - **Acceptance:**
   1. A dish with a photo shows its first one on the menu, through KIT-012; a dish without one shows
      no placeholder.
+- **History:** 2026-12-01: retired by owner; the menu stays text-only and dish photos appear only
+  on the recipe detail page (KIT-014).
 
 ### KIT-016 Attached photos are resized in the background
 - **Status:** implemented
@@ -191,4 +201,29 @@ no meal plan and no grocery list, and nothing is ever deleted.
      original, which stays unchanged. A photo is never enlarged.
   3. A failed job is retried by the queue. Attaching the same photo again queues it again, and
      copies already stored are kept.
+
+### KIT-017 The recipe page shows the ingredients table
+- **Status:** accepted
+- **Delivered by:** #146 (design: `docs/design/zora/replicator-recipe.html`)
+- **Acceptance:**
+  1. `/kitchen/<id>` shows the recipe's ingredients (`amount`, `unit`, `name`, `note`) in a table,
+     without the design's mock mass total or stock verification footer.
+  2. Easy to use on a phone screen. Escaping only, never `{@html}`.
+
+### KIT-018 The recipe page shows the preparation steps
+- **Status:** accepted
+- **Delivered by:** #147 (design: `docs/design/zora/replicator-recipe.html`)
+- **Acceptance:**
+  1. `/kitchen/<id>` shows the recipe's steps in order when present.
+  2. Easy to use on a phone screen. Escaping only, never `{@html}`.
+
+### KIT-019 The recipe page offers photo upload and archive actions
+- **Status:** accepted
+- **Acceptance:**
+  1. The owner can archive (or unarchive) the recipe from `/kitchen/<id>`. Photos are added only
+     through Hermes and the one-time upload link (KIT-011), not from the browser.
+  2. Archiving asks for confirmation through the browser's native confirm dialog before hiding the
+     dish from the menu (ADR 0009).
+- **History:** 2026-12-05: the owner decided that photos are added only through Hermes (no browser
+  upload) and that archiving uses the native confirm dialog. Open questions closed.
 
