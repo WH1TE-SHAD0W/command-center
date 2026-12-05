@@ -7,8 +7,8 @@
 Stores the nightly check-in Hermes holds with the owner at 23:30, one per day. The answers are a
 format-neutral list of questions and answers, because the check-in format is still open (context
 §8). Input comes from Hermes only, and Hermes gets only an acknowledgement back: it never reads
-check-ins. The browser is read-only. Habit ticks travel on in an event for the habits module (#5),
-and Hermes also reports the nightly check-in as a job (`jobs.md`). Check-ins are the most
+check-ins. The browser is read-only. A check-in carries no habit ticks: Hermes ticks habits through
+the habits MCP tools (HAB-013). Hermes also reports the nightly check-in as a job (`jobs.md`). Check-ins are the most
 sensitive data in the app.
 
 ## Requirements
@@ -18,31 +18,32 @@ sensitive data in the app.
 - **Delivered by:** #69
 - **Acceptance:**
   1. A check-in has an id, a unique `external_id`, a unique `day` (`YYYY-MM-DD`), answers (JSON
-     `[{ question, answer }]`), optional habit ticks (JSON), `submitted_at` and `created_at`.
+     `[{ question, answer }]`), `submitted_at` and `created_at`. It carries no habit ticks.
   2. Nothing is deleted (ADR 0009).
   3. The migration is generated into `api/migrations/` (ADR 0013), and a check-in with synthetic
      questions and answers round-trips through the local D1 unchanged.
 - **Open:**
   - The table name (`checkins_checkins` or `checkins_entries`).
   - The id type (kitchen chose a text UUID).
-  - The tick shape, for example `[{ habit_id, value? }]`, where `value` is for counted habits.
-    Habits are not defined yet (#5), and links between modules are ids only until M13 is settled.
   - Whether `answer` is text only, or text, number or yes/no.
   - Whether check-ins get `archived_at` (ADR 0009 archives owner records, but check-ins are never
     edited).
+- **History:** 2026-12-05: habit ticks removed from the check-in (HAB-012 retired); the tick-shape
+  Open item is gone with them.
 
 ### CHK-002 Hermes submits a check-in in one call, and a second one for the same day is refused
 - **Status:** accepted
 - **Delivered by:** #70
 - **Acceptance:**
   1. The input is validated server-side: an `external_id`, a non-empty list of
-     `{ question, answer }`, optional habit ticks and an optional `day`.
+     `{ question, answer }` and an optional `day`. Habit ticks are not accepted.
   2. A second check-in for a day that already has one is refused with a duplicate error carrying
      the existing check-in's id and day.
   3. A retry with the same `external_id` stores nothing and returns the original acknowledgement
      with `duplicate: true`.
   4. Answers are never logged and never echoed in an error.
 - **Open:** the limits: the maximum number of answers and the maximum length of each.
+- **History:** 2026-12-05: habit ticks removed from the input (HAB-012 retired).
 
 ### CHK-003 The API works out the check-in's day, and Hermes may backfill
 - **Status:** accepted
@@ -52,17 +53,19 @@ sensitive data in the app.
      check-in at 01:30 Dublin time counts for the previous day.
   2. With `day`, the check-in is a backfill for that day. A future day is refused.
 
-### CHK-004 A submitted check-in emits an event with the habit ticks, never the answers
+### CHK-004 A submitted check-in emits an event, never carrying the answers
 - **Status:** accepted
 - **Delivered by:** #70
 - **Acceptance:**
-  1. On success the service dispatches `checkin.submitted` (PLT-013) with the check-in's id, day,
-     `submitted_at` and habit ticks, and not the answers.
-  2. With no listener registered, the submission still succeeds.
-- **Open:**
-  - The event name (`checkin.submitted` proposed) and its exact payload.
-  - Whether a retry with the same `external_id` dispatches the event again (CHR-002 already asks
-    listeners not to count a repeated event twice).
+  1. On success the service dispatches `checkin.submitted` (PLT-013) with the check-in's id, day
+     and `submitted_at`, and not the answers or any ticks.
+  2. With no listener registered, or a listener that fails (PLT-013 AC5), the submission still
+     succeeds.
+  3. A retry with the same `external_id` does not dispatch the event again; it returns the
+     original acknowledgement (CHK-002 AC3).
+- **Open:** the event name (`checkin.submitted` proposed) and its exact payload.
+- **History:** 2026-12-05: the event no longer carries habit ticks (HAB-012 retired); a retry does
+  not dispatch again.
 
 ### CHK-005 Hermes submits through one MCP tool and never reads check-ins back
 - **Status:** accepted

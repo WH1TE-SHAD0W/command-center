@@ -131,11 +131,12 @@ Nothing here belongs to a single module.
      registration order.
   4. A listener imports only `events/` and its own module's services, and the architecture check
      (PLT-005) still passes.
-- **Open:**
-  - What happens when a listener throws: the error propagates and the emitting action fails, or
-    it is isolated and recorded while the action succeeds. D1 has no interactive transactions, so
-    a failure does not roll back what the emitter already wrote.
-  - The registration shape: how a module in `modules.ts` lists its listeners.
+  5. A listener that throws is recorded and isolated: the other listeners still run and the
+     emitting action succeeds. (D1 has no interactive transactions, so a failure could not roll
+     back what the emitter already wrote.)
+  6. Each module lists its listeners in its own entry in `modules.ts`.
+- **History:** 2026-12-05: both Open items settled by the owner: a listener error is recorded and
+  isolated, and the registration shape is a list in the module's `modules.ts` entry.
 
 ### PLT-014 The owner's day ends at 03:00 Europe/Dublin
 - **Status:** accepted
@@ -147,11 +148,12 @@ Nothing here belongs to a single module.
      at 02:59 and 03:00 on those days, and at midnight.
   3. It lives in a core file that any module may import, and the architecture check (PLT-005)
      allows the import.
-- **Open:**
-  - Where the file lives, for example `api/src/time/day.ts`. ADR 0011's list of shared core files
-    (`app.ts`, `routes.ts`, `events/`, `enums/`) does not cover it, so the list, and maybe the ADR,
-    needs to grow.
-  - Whether the cutoff hour and the timezone are constants or configuration.
+  4. The function lives in `api/src/time/day.ts`. The cutoff (03:00) and the timezone
+     (Europe/Dublin) are constants; making them configurable is out of scope.
+- **Open:** confirm the path `api/src/time/day.ts`, which is the spec-writer's reading of the
+  owner's answer. ADR 0011's list of shared core files (`app.ts`, `routes.ts`, `events/`,
+  `enums/`) does not cover it, so the list, and maybe the ADR, must grow (a documenter task).
+- **History:** 2026-12-05: constants rather than configuration (owner); the file path proposed.
 
 ### PLT-015 Scheduled work runs from one `scheduled()` handler and the entries in `schedule.ts`
 - **Status:** accepted
