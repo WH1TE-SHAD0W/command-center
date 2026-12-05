@@ -2,7 +2,7 @@
 
 - **Status:** Accepted. The "no ORM / `Db` interface" part is superseded by ADR 0010 (Drizzle);
   the web worker's role is refined by ADR 0005.
-  Partly superseded by ADR 0020 for the roadmap refresh only.
+  Partly superseded by ADR 0020 for the roadmap refresh only: the rule that "CI writes nothing to the repository" (Context and Decision: GitHub Actions "only verifies") no longer holds for that one job.
 - **Date:** 2026-11-26
 - **Source:** Owner's instruction on 2026-11-26 ("use džingel's architecture; API on a Cloudflare
   Worker using Hono"); `../dzingel/docs/adr/0001-*`, `0002-*`, `0008-*`
