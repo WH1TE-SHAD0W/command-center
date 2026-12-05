@@ -119,7 +119,7 @@ Nothing here belongs to a single module.
   2. Every other path is handled by Astro.
 
 ### PLT-013 Modules react to each other through typed synchronous events
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #58
 - **Acceptance:**
   1. `api/src/events/` defines each event as a typed name plus a zod payload schema. Dispatching

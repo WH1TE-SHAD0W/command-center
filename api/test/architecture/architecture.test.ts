@@ -43,3 +43,16 @@ describe("PLT-005 #12 module registry and architecture test", () => {
     expect(await violations("src")).toEqual([]);
   });
 });
+
+describe("PLT-013 #58 listeners sit under the same architecture rule", () => {
+  it("PLT-013 AC4: a listener may import events/ and its own module's service", async () => {
+    expect(await violations(`${FIXTURES}/listeners/src`)).toEqual([]);
+  });
+
+  it("PLT-013 AC4: a listener that imports another module's service fails the check", async () => {
+    const v = `${FIXTURES}/listeners-violating/src`;
+    expect(await violations(v)).toEqual([
+      `no-cross-module: ${v}/listeners/alpha.ts -> ${v}/services/beta.ts`,
+    ]);
+  });
+});
