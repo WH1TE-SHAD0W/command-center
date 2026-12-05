@@ -206,8 +206,18 @@ end are the factory's promises, at the level you would show a customer.
   4. The pull request carries a comment naming the checks and the verdict the merge relied on, so
      the owner can find and revert it.
   5. A new commit after the verdict withdraws it: the pull request waits for a new verdict.
+  6. Exception to items 1 and 2: a pull request opened by the roadmap refresh script (FAC-015),
+     whose diff touches only the generated parts of the public docs, is merged by the FAC-012 gate
+     once all CI checks pass, with no reviewer approval and no cited requirement. This is its one
+     limit: a refresh pull request that touches anything else falls under items 1 and 2. Of items 3
+     to 5, only the squash in item 3 applies. The `Closes #N` line, item 4 and item 5 do not apply,
+     because a refresh pull request closes no issue and has no reviewer verdict. Every other pull
+     request keeps items 1 to 5 unchanged.
 - **Open:** how the reviewer's verdict is recorded against the head commit (a label, a check run or
   a comment), and how the owner holds a pull request back.
+- **History:** 2026-12-05: item 6 added. The roadmap refresh's own pull request (FAC-015) merges
+  itself once CI passes, with no reviewer and no cited requirement, because it only regenerates the
+  README capability list and the roadmap state view. Nothing else gets this exception.
 
 ### FAC-013 A step with a fixed answer is a script or a check, not an agent
 - **Status:** accepted
@@ -244,13 +254,21 @@ end are the factory's promises, at the level you would show a customer.
   2. The roadmap's state view is produced by a script from the GitHub issues: each issue's state
      and labels, its "blocked by" links, whether a cited requirement still has an **Open:** line,
      the groups (done, startable, needs the owner's decision, locked) and the dependency graph. The
-     roadmap stays in the repository as the owner's view of what is going on.
+     roadmap stays in the repository as the owner's view of what is going on. When an issue closes,
+     the refresh loads the issues that list it under "blocked by", and any of them with no open
+     blocker moves from the locked group to the startable group. An open blocker is a "blocked by"
+     issue that is still open. An issue with any open blocker stays in the locked group.
   3. Generated parts sit between markers. A change inside the markers that the script did not make
      fails CI, and the script never changes anything outside them.
   4. What a script cannot derive stays prose written by an agent outside the markers: what each
      epic is for, the wave notes, the Retros table and the guide pages.
   5. A change to the issues or the specs refreshes the generated parts without an agent editing
      them, and the `documenter` agent's duties no longer include them.
-- **Open:** when the roadmap is refreshed (on issue and pull request events or on a schedule), and
-  whether the refresh commits to `main` directly or through a pull request that FAC-012 merges.
-  CI holds no write access today (ADR 0001).
+  6. CI's write access is limited to the refresh branch `chore/roadmap-refresh` and its pull
+     request, as ADR 0020 records. The refresh pull request merges itself under the exception in
+     FAC-012 item 6.
+- **History:** 2026-12-05: the owner settled how the roadmap refreshes. It runs on issue and pull
+  request events, and its result lands as a pull request that merges itself once its checks pass
+  (FAC-012 item 6), not as a commit to `main`; ADR 0001's no-write rule changes for this job only,
+  as ADR 0020 records. AC2 gains the dependency step: an issue closing moves the issues
+  it blocks to the startable group once they have no open blocker.
