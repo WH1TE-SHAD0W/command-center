@@ -8,7 +8,7 @@ import {
   DuplicateRecipeError,
   failureReason,
   getPhoto,
-  getRecipe,
+  getRecipeWithPhotos,
   listRecipes,
   RecipeNotFoundError,
   RecipeValidationError,
@@ -66,7 +66,7 @@ export const create = factory.createHandlers(async (c) =>
 );
 
 export const get = factory.createHandlers(async (c) =>
-  c.json(await getRecipe(db(c), c.req.param("id")!)),
+  c.json(await getRecipeWithPhotos(db(c), c.req.param("id")!)),
 );
 
 export const update = factory.createHandlers(async (c) =>
