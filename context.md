@@ -221,6 +221,12 @@ heavily cached endpoint.
   habit page**; Hermes manages habits meanwhile. The **year ring** covers a rolling 365 days and
   shows efficiency, how well the owner did; if the first entry is 85 days ago, the ring starts
   there.
+- **Third round** (2026-12-05): the year ring shows **earned ÷ possible points**. A habit is **due**
+  while its quota (N events in the N-day window, or its weekday) is not met. Event times are full
+  **datetimes**. `checkin.submitted` is confirmed. A check-in is **updated by id** and keeps its
+  `submitted_at`; the owner leans towards an API route rather than an MCP tool. `diary` has **no
+  `archived_at`**. The day function is `api/src/time/day.ts`. Counted habits: target 1 to 1000, unit
+  up to 24 characters.
 - **Check-ins live in a `diary` table** (decided 2026-12-05): an auto-increment integer id, with
   the question and the answer as plain strings, and an MCP tool to update an entry.
 - **Hermes's own cron jobs run on the Hermes host**, not on the API worker. The dashboard only

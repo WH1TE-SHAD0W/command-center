@@ -150,10 +150,10 @@ Nothing here belongs to a single module.
      allows the import.
   4. The function lives in `api/src/time/day.ts`. The cutoff (03:00) and the timezone
      (Europe/Dublin) are constants; making them configurable is out of scope.
-- **Open:** confirm the path `api/src/time/day.ts`, which is the spec-writer's reading of the
-  owner's answer. ADR 0011's list of shared core files (`app.ts`, `routes.ts`, `events/`,
-  `enums/`) does not cover it, so the list, and maybe the ADR, must grow (a documenter task).
+- **Note:** ADR 0011's list of shared core files (`app.ts`, `routes.ts`, `events/`, `enums/`) does
+  not cover `time/day.ts`, so the list, and maybe the ADR, must grow (a documenter task).
 - **History:** 2026-12-05: constants rather than configuration (owner); the file path proposed.
+  2026-12-05 (third round): the owner confirmed the path; the Open is removed.
 
 ### PLT-015 Scheduled work runs from one `scheduled()` handler and the entries in `schedule.ts`
 - **Status:** accepted

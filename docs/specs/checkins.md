@@ -24,10 +24,10 @@ sensitive data in the app.
   2. Nothing is deleted (ADR 0009).
   3. The migration is generated into `api/migrations/` (ADR 0013), and a check-in with synthetic
      questions and answers round-trips through the local D1 unchanged.
-- **Open:**
-  - Whether check-ins get `archived_at` (ADR 0009 archives owner records; check-ins can now be
-    updated through CHK-005).
-- **History:** 2026-12-05 (second round): table `diary`, auto-increment integer id, question and
+  4. `diary` has no `archived_at`. Entries are updated in place (CHK-005) and never deleted
+     (ADR 0009).
+- **History:** 2026-12-05 (third round): no `archived_at` (owner); entries are updated in place and
+  never deleted; the Open is removed. 2026-12-05 (second round): table `diary`, auto-increment integer id, question and
   answer are plain strings; those three Open items are removed. 2026-12-05: habit ticks removed from the check-in (HAB-012 retired); the tick-shape
   Open item is gone with them.
 
@@ -42,7 +42,8 @@ sensitive data in the app.
   3. A retry with the same `external_id` stores nothing and returns the original acknowledgement
      with `duplicate: true`.
   4. Answers are never logged and never echoed in an error.
-- **Open:** the limits: the maximum number of answers and the maximum length of each.
+- **Open:** the limits: the maximum number of answers and the maximum length of each. The owner's
+  answer "nah" is ambiguous: does it mean no limits, or no answer yet?
 - **History:** 2026-12-05: habit ticks removed from the input (HAB-012 retired).
 
 ### CHK-003 The API works out the check-in's day, and Hermes may backfill
@@ -63,11 +64,10 @@ sensitive data in the app.
      succeeds.
   3. A retry with the same `external_id` does not dispatch the event again; it returns the
      original acknowledgement (CHK-002 AC3).
-- **Open:** the owner to confirm the proposed event: name `checkin.submitted`, payload
-  `{ checkin_id, day, submitted_at }` (the owner asked for a proposal), and whether an update
-  (CHK-005) dispatches it.
-- **History:** 2026-12-05 (second round): the event and payload proposed by the spec-writer at the
-  owner's request. 2026-12-05: the event no longer carries habit ticks (HAB-012 retired); a retry does
+- **Open:** whether an update of a check-in (CHK-005) dispatches the event.
+- **History:** 2026-12-05 (third round): the owner confirmed `checkin.submitted` with payload
+  `{ checkin_id, day, submitted_at }`. 2026-12-05 (second round): the event and payload proposed at
+  the owner's request. 2026-12-05: the event no longer carries habit ticks (HAB-012 retired); a retry does
   not dispatch again.
 
 ### CHK-005 Hermes submits and updates through MCP tools and never reads check-ins back
@@ -85,11 +85,14 @@ sensitive data in the app.
      submitted.
   5. Updating an unknown check-in returns error text Hermes can relay, and invalid input is
      refused with field errors.
+  6. An update finds the check-in by its id and leaves `submitted_at` unchanged.
 - **Open:**
-  - The tool names (`submit_checkin` proposed; the update tool's name is not yet proposed).
-  - How the update names its check-in (its id or its day), whether it replaces the whole answer
-    list or changes single answers, and whether it moves `submitted_at`.
-- **History:** 2026-12-05 (second round): the owner asked for an MCP tool to update an entry; added
+  - Whether the update is an MCP tool or an HTTP route (the owner: "maybe this should be API
+    instead of MCP"), and its tool or route name once decided. The submit tool's name
+    (`submit_checkin` proposed) is still to confirm.
+  - Whether an update replaces the whole answer list or changes single answers.
+- **History:** 2026-12-05 (third round): an update finds the check-in by id and keeps
+  `submitted_at`; whether it is MCP or HTTP is Open. 2026-12-05 (second round): the owner asked for an MCP tool to update an entry; added
   as AC1, AC3 and AC5. Reading check-ins back by Hermes stays forbidden.
 
 ### CHK-006 The owner reads check-ins through read-only HTTP routes

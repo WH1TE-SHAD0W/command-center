@@ -26,7 +26,7 @@ nothing is ever deleted.
   4. An unknown kind, a target outside 1..1000, a unit over 24 characters, or a config that does
      not match its kind is refused with a field-level validation error.
 - **History:** 2026-12-05: the limits settled as the owner's proposal-to-confirm (target 1 to 1000,
-  unit up to 24 characters and optional; **needs the owner's confirmation in this PR**); a count
+  unit up to 24 characters and optional; confirmed by the owner in the third round); a count
   above the target is allowed; completion rules written for events (HAB-007) instead of edited ticks.
 
 ### HAB-002 Schedule kinds are pluggable: every day, weekdays, N times in a rolling window
@@ -132,11 +132,10 @@ nothing is ever deleted.
   7. A tick has no note: the daily log and the check-in hold it.
   8. The tick and log routes and tools take an optional `external_id`. A retry with the same
      `external_id` stores nothing new and returns the original event (context §6).
-- **Open:**
-  - The reading of "a datetime for when it happened": the owner's answer is taken to mean a full
-    timestamp from which the day is derived; confirm it, and say whether a backfilled tick for a
-    past day gives only a day (stored at which time of that day) or a full datetime.
-- **History:** 2026-12-05: replaces "one row per habit per day, edited in place". Events are
+  9. The event's time is a full datetime, also for a backfilled tick. The owner's day is derived
+     from it (PLT-014, HAB-008).
+- **History:** 2026-12-05 (third round): the event time is a full datetime, backfills included;
+  the Open is removed. 2026-12-05: replaces "one row per habit per day, edited in place". Events are
   append-only, an untick is a negative event, future days are refused, no note, `external_id` for
   retries. The Open items on future days and notes are settled.
 
@@ -183,15 +182,15 @@ nothing is ever deleted.
 - **Status:** accepted
 - **Acceptance:**
   1. Recording an event makes the habits service dispatch `habit.event` (PLT-013), once per
-     event, with `{ event_id, habit_id, day, amounts: [{ stat, amount }] }`. An untick carries
+     event, with `{ event_id, habit_id, occurred_at, amounts: [{ stat, amount }] }`, where
+     `occurred_at` is the event's full datetime and the owner's day is derived from it (PLT-014). An untick carries
      negative amounts. The character listener dedupes on `event_id` (CHR-002 AC3).
   2. With no listener registered, or a listener that fails (PLT-013 AC5), the tick still succeeds.
   3. A retry with the same `external_id` (HAB-007 AC8) does not dispatch again.
   4. The habits module never imports the character module's files, and the architecture test
      passes (ADR 0011 rule 3).
-- **Open:** whether the payload's time field is the event's datetime, the derived `day`, or both
-  (the owner's answer named `occurred_at` or the day).
-- **History:** 2026-12-05: the event is `habit.event`, one per event with the stat amounts, instead
+- **History:** 2026-12-05 (third round): the payload's time field is the full datetime
+  `occurred_at`; the Open is removed. 2026-12-05: the event is `habit.event`, one per event with the stat amounts, instead
   of `habit.ticked` carrying current points; edits no longer exist, so the replace-or-difference
   question is settled.
 
@@ -283,16 +282,18 @@ nothing is ever deleted.
 - **Status:** accepted
 - **Acceptance:**
   1. The Routines page shows, for each of the six stats, a year ring over a rolling 365 days of
-     the owner's efficiency (how well they did) across all habits (#142), computed from the stored
-     events. Nothing is stored for it.
+     earned over possible points across all habits (#142): the points earned divided by the points
+     possible. It is computed from the stored events. Nothing is stored for it.
   2. If the first event is fewer than 365 days ago (for example 85 days), the ring starts there.
   3. A stat with no events shows an empty ring, not an error.
   4. The per-stat heatmap stays on the character page (CHR-007). No "fleet level eligibility" is
      shown.
-- **Open:** the exact efficiency measure (for example the share of possible points earned); the
-  owner did not define it.
+- **Open:** how the possible points are worked out from the schedule and the due slots (HAB-002
+  AC4, HAB-020).
 - **History:** 2026-12-05: added from the owner's decisions on #142. 2026-12-05 (second round):
-  the ring is a rolling 365 days of efficiency and starts at the first entry; the measure is Open.
+  rolling 365 days, starting at the first entry. 2026-12-05 (third round): the measure is earned
+  over possible points (the owner said "efficiency" was the wrong word, so the name is dropped);
+  only the derivation of possible points remains Open.
 
 ### HAB-020 The Routines page shows summary cards
 - **Status:** accepted
@@ -301,6 +302,8 @@ nothing is ever deleted.
   2. It shows a "cycle" card, a rolling 30 days, and the points earned this cycle.
   3. With no due slots in the cycle the cards show an empty state, not an error or a division by
      zero.
-- **Open:** how a "due habit slot" is counted for an N-in-window habit (each of its N, or the
-  window), and for a weekdays habit (each due day).
+  4. A due slot is the habit showing as due (HAB-002 AC4): an N-in-window habit is due while its
+     quota of N events in the window is not achieved, and a weekdays habit is due on its weekday
+     until it is ticked.
 - **History:** 2026-12-05: added from the owner's decisions on #143; the cards' design exists.
+  2026-12-05 (third round): the due slot defined (AC4); the Open is removed.
