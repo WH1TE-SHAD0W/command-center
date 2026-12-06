@@ -55,7 +55,8 @@ nothing is ever deleted.
   live in `kinds/habits/`; all seven weekdays are allowed; N ranges from 1 to the window length.
 
 ### HAB-003 A habit holds every field the owner gives it
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #116, #117
 - **Acceptance:**
   1. The `habits` table holds one habit per row, with an auto-increment integer id, a name (1 to 80
      characters), an optional description (up to 500 characters), a kind plus config (HAB-001), a
@@ -75,7 +76,8 @@ nothing is ever deleted.
   The irregular habit's fixed points no longer exist.
 
 ### HAB-004 A habit feeds one or several character stats through an XP equation
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #116, #117
 - **Acceptance:**
   1. A habit's XP equation is a JSON array of `{ stat, weight }` with at least one entry. Every
      stat comes from the shared fixed enum of stats (CHR-001) in `api/src/enums/`. The habits
