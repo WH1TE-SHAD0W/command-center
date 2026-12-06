@@ -44,27 +44,20 @@ describe("PLT-013 #58 typed synchronous events", () => {
     expect(ran).toBe(false);
   });
 
-  it("PLT-013 AC2: a listener of a listed module runs, and a module that is not listed never runs", async () => {
+  it("PLT-013 AC2: a listener of a listed module runs", async () => {
     const seen: number[] = [];
-    const unlistedSeen: number[] = [];
     const listed: ListeningModule<typeof catalog> = {
       name: "listed",
       listeners: [{ event: "synthetic.ping", handle: (p) => void seen.push(p.count) }],
     };
-    // A module with a live listener that is left out of the registry the bus is built from.
-    const unlisted: ListeningModule<typeof catalog> = {
-      name: "unlisted",
-      listeners: [{ event: "synthetic.ping", handle: (p) => void unlistedSeen.push(p.count) }],
-    };
-    const registry: ListeningModule<typeof catalog>[] = [listed, unlisted];
-    const bus = createEventBus(
-      catalog,
-      registry.filter((m) => m.name !== "unlisted"),
-    );
+    const bus = createEventBus(catalog, [listed]);
     await bus.emit("synthetic.ping", { count: 1 });
     expect(seen).toEqual([1]);
-    expect(unlistedSeen).toEqual([]);
   });
+
+  // Needs the production bus built from modules.ts; the bus takes its modules as an argument, so this
+  // cannot be shown here. Tracked in #205.
+  it.todo("PLT-013 AC2: a module not listed in modules.ts never runs (#205)");
 
   it("PLT-013 AC2: with no listener registered, emitting still succeeds", async () => {
     const bus = createEventBus(catalog, [{ name: "empty" }]);
