@@ -51,16 +51,19 @@ describe("PLT-013 #58 typed synchronous events", () => {
       name: "listed",
       listeners: [{ event: "synthetic.ping", handle: (p) => void seen.push(p.count) }],
     };
-    // Built with the listed modules only: this module has a listener but is left out of the list.
+    // A module with a live listener that is left out of the registry the bus is built from.
     const unlisted: ListeningModule<typeof catalog> = {
       name: "unlisted",
       listeners: [{ event: "synthetic.ping", handle: (p) => void unlistedSeen.push(p.count) }],
     };
-    const bus = createEventBus(catalog, [listed]);
+    const registry: ListeningModule<typeof catalog>[] = [listed, unlisted];
+    const bus = createEventBus(
+      catalog,
+      registry.filter((m) => m.name !== "unlisted"),
+    );
     await bus.emit("synthetic.ping", { count: 1 });
     expect(seen).toEqual([1]);
     expect(unlistedSeen).toEqual([]);
-    expect(unlisted.name).toBe("unlisted");
   });
 
   it("PLT-013 AC2: with no listener registered, emitting still succeeds", async () => {
@@ -186,10 +189,13 @@ describe("PLT-013 #58 typed synchronous events", () => {
     expect(result.failures.map((f) => f.error)).toEqual(["Error", "NonError"]);
   });
 
-  it("PLT-013 AC6: the real modules.ts registry is what the bus is built from, and it builds", () => {
-    const names = modules.map((m) => m.name);
-    expect(names).toContain("kitchen");
-    expect(new Set(names).size).toBe(names.length);
+  it("PLT-013 AC6: every listener declared in a modules.ts entry is for an event in the catalog", () => {
+    // The catalog is empty today, so the declared listener type is `never`; read the event name as a string.
+    const declared = modules.flatMap((m) =>
+      (m.listeners ?? []).map((l: { event: string }) => ({ module: m.name, event: l.event })),
+    );
+    const unknown = declared.filter((d) => !Object.hasOwn(eventCatalog, d.event));
+    expect(unknown).toEqual([]);
     expect(() => createEventBus(eventCatalog, modules)).not.toThrow();
   });
 });

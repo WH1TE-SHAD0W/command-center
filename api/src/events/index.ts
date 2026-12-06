@@ -9,7 +9,5 @@ export type { EmitResult, EventBus, EventCatalog, ListenerFailure, ListenerFor }
  */
 export const eventCatalog = {} satisfies EventCatalog;
 
-/** The names a listener can subscribe to. */
-
 /** A listener of any catalogued event, as listed in a module's `modules.ts` entry. */
 export type Listener = ListenerFor<typeof eventCatalog>;

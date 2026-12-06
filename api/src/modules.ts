@@ -1,10 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { Hono } from "hono";
 import type { AppEnv, Bindings } from "./app";
+import type { Listener } from "./events";
 import { kitchenQueues } from "./jobs/kitchen";
 import { registerKitchenTools } from "./mcp/kitchen";
 import type { OAuthProps } from "./oauth";
-import type { Listener } from "./events";
 import { kitchenRoutes } from "./routes";
 
 /** What a module's MCP tools get for one request: the worker's bindings and the token's props. */
@@ -39,7 +39,7 @@ export interface Module {
   mcp?: McpRegistrar;
   /** The module's queue consumers, by queue name. */
   queues?: Record<string, QueueConsumer>;
-  /** The module's listeners to other modules' events (PLT-013 AC6), from `src/listeners/<module>.ts`. */
+  /** The module's listeners to other modules' events, declared here (PLT-013 AC6). */
   listeners?: readonly Listener[];
 }
 

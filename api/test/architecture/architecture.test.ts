@@ -56,3 +56,9 @@ describe("PLT-013 #58 listeners sit under the same architecture rule", () => {
     ]);
   });
 });
+
+describe("PLT-014 #68 shared day helper import", () => {
+  it("PLT-014 AC3: a module may import the shared time/day.ts helper, and the check allows it", async () => {
+    expect(await violations(`${FIXTURES}/shared/src`)).toEqual([]);
+  });
+});
