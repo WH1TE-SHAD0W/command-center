@@ -40,6 +40,17 @@ async function refusedFields(run: () => Promise<unknown>): Promise<string[]> {
 }
 
 describe("habits service: validation of a habit's fields (HAB-003, HAB-004)", () => {
+  it("HAB-003 AC3: a stored habit reads back with its configs and XP equation unchanged", async () => {
+    const created = await createHabit(db, syntheticHabit("Read back"));
+    const read = await getHabit(db, created.id);
+    expect(read.kindConfig).toEqual({ target: 8, unit: "glasses" });
+    expect(read.scheduleConfig).toEqual({ days: [1, 3, 5] });
+    expect(read.xpEquation).toEqual([
+      { stat: CharacterStat.Physique, weight: 1 },
+      { stat: CharacterStat.Mind, weight: 3 },
+    ]);
+  });
+
   it("HAB-003 AC1: a created habit is stored with its fields, the icon empty and the sort position 0", async () => {
     const created = await createHabit(db, syntheticHabit("Stored"));
     expect(created).toMatchObject({
@@ -207,6 +218,7 @@ describe("habits service: create, update and archive", () => {
     const created = await createHabit(db, syntheticHabit("Archive"));
     const first = await archiveHabit(db, created.id);
     expect(first.archivedAt).toBeInstanceOf(Date);
+    await new Promise((resolve) => setTimeout(resolve, 5));
     const again = await archiveHabit(db, created.id);
     expect(again.archivedAt?.getTime()).toBe(first.archivedAt?.getTime());
   });

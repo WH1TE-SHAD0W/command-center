@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "../db";
 import { parseHabitKind } from "../kinds/habits/habit-kinds";
@@ -149,10 +149,11 @@ export async function updateHabit(db: Db, id: number, input: unknown): Promise<H
 export async function archiveHabit(db: Db, id: number): Promise<Habit> {
   const current = await getHabit(db, id);
   if (current.archivedAt) return current;
+  // Only an active row is written, so two archives that race keep the first archived_at.
   const [archived] = await db
     .update(habits)
     .set({ archivedAt: new Date() })
-    .where(eq(habits.id, id))
+    .where(and(eq(habits.id, id), isNull(habits.archivedAt)))
     .returning();
-  return archived;
+  return archived ?? (await getHabit(db, id));
 }
