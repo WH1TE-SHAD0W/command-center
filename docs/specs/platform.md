@@ -139,7 +139,7 @@ Nothing here belongs to a single module.
   isolated, and the registration shape is a list in the module's `modules.ts` entry.
 
 ### PLT-014 The owner's day ends at 03:00 Europe/Dublin
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #68
 - **Acceptance:**
   1. A pure function returns the owner's day (`YYYY-MM-DD`) for an instant. Before 03:00
