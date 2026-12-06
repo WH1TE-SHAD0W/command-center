@@ -55,6 +55,8 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 ### Habits ([spec](docs/specs/habits.md))
 - **HAB-001** Habit kinds are pluggable: yes/no, and counted with a target
 - **HAB-002** Schedule kinds are pluggable: every day, weekdays, N times in a rolling window
+- **HAB-003** A habit holds every field the owner gives it
+- **HAB-004** A habit feeds one or several character stats through an XP equation
 
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer
