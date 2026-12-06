@@ -29,6 +29,13 @@
       "when": 1796546715339,
       "tag": "0003_habits_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796546839125,
+      "tag": "0004_checkins_schema",
+      "breakpoints": true
     }
   ]
 }
