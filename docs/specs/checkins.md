@@ -32,7 +32,7 @@ sensitive data in the app.
   Open item is gone with them.
 
 ### CHK-002 Hermes submits a check-in in one call, and a second one for the same day is refused
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #70
 - **Acceptance:**
   1. The input is validated server-side: an `external_id`, a non-empty list of
@@ -48,7 +48,7 @@ sensitive data in the app.
   each; the Open is removed. 2026-12-05: habit ticks removed from the input (HAB-012 retired).
 
 ### CHK-003 The API works out the check-in's day, and Hermes may backfill
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #70
 - **Acceptance:**
   1. Without `day`, the day comes from the submission time through the day boundary (PLT-014): a
