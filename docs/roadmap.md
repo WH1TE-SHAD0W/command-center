@@ -25,6 +25,7 @@ and a fully working data flow. Every issue belongs to an epic. How a feature is 
 | **Spec first** | epics with no spec and no tasks yet | #98 Travel, #99 Revolut finance |
 | **Idea, not decided** | needs its open questions answered (and maybe an ADR) | #7, #28, #29, #30, #31, #32 |
 | **Factory lesson** | waits for the owner's approval (`status:ready`, ADR 0014) | #101 |
+| **Awaiting owner merge** | open pull request, not merged yet | #213 and #214 (#70), #215 and #216 (#72), #217 (#118) |
 
 Every new module task (#58 onward) cites requirements that still have **Open:** lines. They start
 once a spec PR settles those items. The decisions themselves live in the specs, not here. The page
@@ -299,6 +300,26 @@ merges `main` in (no rebase, no force-push) before it is merged.
 
 ## Every issue
 
+**#205** waits for #70 to merge: its own issue says to build it when the first module emits an event.
+Each blocked issue below says "waits on #N" next to the blocker that unblocks it.
+
+### Blockers filed on 2026-12-10
+
+| # | Blocker | Blocks |
+|---|---|---|
+| 218 | Decide the dev bypass switch and the actor shape | #41 |
+| 219 | Decide the architecture test library and extra rules | #54 |
+| 220 | Settle the open items of JOB-001 | #59 |
+| 221 | Settle the open items of IDA-001 | #78 |
+| 222 | Decide the cron triggers and failure handling for PLT-015 | #104 |
+| 223 | Settle the open item of WTC-006 | #105 |
+| 224 | Settle the open items of WTC-002 and WTC-004 | #107 |
+| 225 | Settle the open item of THM-005 | #135 |
+| 226 | Settle the open items of CHR-003 and CHR-004 | #137 |
+| 227 | Settle the open items of PLT-016 | #157 |
+| 228 | Approve the factory build issues #179, #180, #184, #185, and commit ADR 0021 | #179, #180, #184, #185 |
+| 229 | Write the requirement for the avatar menu trigger | #134 |
+
 ### Foundation (scaffold, then epic #56)
 
 | # | Issue | Depends on | Built by | Decisions or requirements |
@@ -312,16 +333,16 @@ merges `main` in (no rebase, no force-push) before it is merged.
 | 15 | Serve the MCP server at /mcp with workers-oauth-provider | #10 #14 | Claude Code | ✅ merged (#46): optional `OAUTH_CONSENT_SECRET` remembers consent |
 | 36 | Upgrade the API worker to Wrangler 4 | #10 #11 #12 #14 | Claude Code | ✅ merged (#47): vitest 5 with `@cloudflare/vitest-plugin` |
 | 40 | Forward the Access JWT from the web worker to the API | #10 #14 | Claude Code | ✅ merged (#44): forwards only `Cf-Access-Jwt-Assertion` |
-| 41 | Add the local dev bypass and actor mapping to the Access check | #14 | Claude Code / you | **open**: how the bypass is switched on; the `actor` shape |
+| 41 | Add the local dev bypass and actor mapping to the Access check | #14 | Claude Code / you | **open**: how the bypass is switched on; the `actor` shape; waits on #218 |
 | 42 | Prepare the repository for Cloudflare Workers Builds deploys | #10 #14 | Claude Code | ✅ merged (#45): remote D1 migrations stay manual; real resource IDs in #48 |
-| 54 | Write the architecture rules as ArchUnit tests and run them in CI | #13 #17 | Claude Code | **open**: library (`archunit` recommended), replace or keep dependency-cruiser, which extra rules |
+| 54 | Write the architecture rules as ArchUnit tests and run them in CI | #13 #17 | Claude Code | **open**: library (`archunit` recommended), replace or keep dependency-cruiser, which extra rules; waits on #219 |
 | 58 | Add typed synchronous events and listener registration | #12 | Claude Code | PLT-013 (open items) |
 | 68 | Add the day-boundary helper for the 03:00 Europe/Dublin cutoff | #12 | Claude Code | PLT-014 (open items) |
-| 104 | Run scheduled work from one scheduled() handler | #12 | Claude Code | PLT-015 (open items; `triggers.crons` needs your OK) |
+| 104 | Run scheduled work from one scheduled() handler | #12 | Claude Code | PLT-015 (open items; `triggers.crons` needs your OK); waits on #222 |
 | 92 | Build the theme layer with a Zora-style first theme (header, nav, footer) | #10 | Claude Code | ✅ THM-001–004, 006, 008; **open**: THM-004 and THM-008, which the design answers once a spec PR records them |
 | 133 | Build the shared Zora component kit | #92 | Claude Code | ✅ THM-001, 006, 007; who writes the Hermes line (THM-005) |
-| 134 | Add the avatar menu trigger to the header | #92 | Claude Code | no requirement yet; opens nothing (settings live in D1, changed through Hermes) |
-| 157 | Add the Workers AI binding and a model connector | — | not set | PLT-016, ADR 0017 (open items: failed or used-up calls, what data may go to a model) |
+| 134 | Add the avatar menu trigger to the header | #92 | Claude Code | no requirement yet; opens nothing (settings live in D1, changed through Hermes); waits on #229 |
+| 157 | Add the Workers AI binding and a model connector | — | not set | PLT-016, ADR 0017 (open items: failed or used-up calls, what data may go to a model); waits on #227 |
 
 ### Kitchen (epic #6)
 
@@ -348,7 +369,7 @@ Every task is built by Claude Code (owner, 2026-11-28).
 
 | # | Issue | Implements | Depends on |
 |---|---|---|---|
-| 59 | Add the job kind interface with a basic kind | JOB-001 | #12 |
+| 59 | Add the job kind interface with a basic kind | JOB-001 | #12; waits on #220 |
 | 60 | Add the jobs schema and its first migration | JOB-002 | #11 #59 |
 | 61 | Register, archive and unarchive jobs | JOB-003, JOB-004 | #60 |
 | 62 | Record job runs idempotently | JOB-005 | #61 |
@@ -377,7 +398,7 @@ Split from #57 on 2026-11-29. Every task is built by Claude Code.
 
 | # | Issue | Implements | Depends on |
 |---|---|---|---|
-| 78 | Add the ideas schema and its first migration | IDA-001 | #11 |
+| 78 | Add the ideas schema and its first migration | IDA-001 | #11; waits on #221 |
 | 79 | Capture ideas idempotently | IDA-002 | #78 |
 | 80 | Update, triage and archive ideas | IDA-003, IDA-004 | #79 |
 | 81 | Search ideas with FTS5, ignoring accents | IDA-005 | #78 |
@@ -393,9 +414,9 @@ Split from #57 on 2026-11-29. Every task is built by Claude Code.
 
 | # | Issue | Implements | Depends on |
 |---|---|---|---|
-| 105 | Add the watchtower check kinds and the target status enum | WTC-005, WTC-006 | #12 |
+| 105 | Add the watchtower check kinds and the target status enum | WTC-005, WTC-006 | #12; waits on #223 |
 | 106 | Add the watchtower targets schema and its first migration | WTC-001 | #11 #105 |
-| 107 | Add the swappable UptimeRobot connector | WTC-002, WTC-004 | #12 |
+| 107 | Add the swappable UptimeRobot connector | WTC-002, WTC-004 | #12; waits on #224 |
 | 108 | Sync UptimeRobot monitors into targets on a schedule | WTC-003 | #104 #106 #107 |
 | 109 | Mute and unmute watchtower targets | WTC-008 | #106 |
 | 110 | Alert through Telegram when a target stays down, and keep the alert history | WTC-007, WTC-009 | #104 #108 #109 |
@@ -431,7 +452,7 @@ Split from #57 on 2026-11-29. Every task is built by Claude Code.
 
 | # | Issue | Implements | Depends on |
 |---|---|---|---|
-| 135 | Show the Bridge with Hermes at the centre (orb, nodes, greeting) | THM-005, THM-007, PLT-010 | #92 #133 |
+| 135 | Show the Bridge with Hermes at the centre (orb, nodes, greeting) | THM-005, THM-007, PLT-010 | #92 #133; waits on #225 |
 
 The module widgets on the Bridge stay in their page's epic: #127, #141, #74, #148, #113, #65 (and
 #87, which has no node in the design yet).
@@ -443,7 +464,7 @@ waits for them.
 
 | # | Issue | Implements | Depends on |
 |---|---|---|---|
-| 137 | Show the rank ladders on the Captain's Record (page frame) | CHR-001, CHR-003, CHR-004 | #92 #133 |
+| 137 | Show the rank ladders on the Captain's Record (page frame) | CHR-001, CHR-003, CHR-004 | #92 #133; waits on #226 |
 | 138 | Show the hex-stat radar with the 30-day overlay | CHR-001, THM-007 | #137 |
 | 139 | Show today's power pips per system | CHR-005 | #137 |
 | 140 | Show how habits flow into stats | CHR-002 | #137 #123 |
@@ -470,6 +491,10 @@ How the software factory works, not app features. No dependencies on the module 
 | 89 | Complete spec-driven development with living module specs | `docs/specs/`, `spec-writer`, CI traceability (ADR 0015) | ✅ merged (#90) |
 | 94 | Keep the public docs current and conform the factory to its spec | README, `docs/guide/`, FAC-001–008 | ✅ merged (#95) |
 | 101 | Owner conventions saved only to local memory never reach the factory (lesson) | the breakdown method in `.claude`; a rule against memory-only decisions | **waits for your approval** (`status:ready`) |
+| 179 | Generate the roadmap state view from the issues | CI script | waits on #228 |
+| 180 | Documenter writes the README list and the roadmap prose | documenter scope | waits on #228 |
+| 184 | One script gathers a ticket for every agent | CI script | waits on #228 |
+| 185 | Check the PR body structure in CI | CI check | waits on #228 |
 
 ### Ideas, not decided
 
