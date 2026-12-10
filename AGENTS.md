@@ -19,9 +19,9 @@ conflicts with your own default workflow, **this file wins**.
   gap. Of 66 early questions, 41 were answered with the recommended option (13 with another one,
   8 with a typed reply, 4 had no recommendation), and the owner asked for fewer questions.
 - **Decide and record (the default).** If the spec, the issue or the docs leave a gap in
-  implementation detail (names, env var names, libraries and versions, column types inside a field
-  the spec already defines, enum values, limits, error statuses, ordering, file layout, CI settings,
-  what a refusal says), pick the option you would have recommended, carry on, and record it:
+  implementation detail outside the database schema (names, env var names, libraries and versions,
+  enum values, limits, error statuses, ordering, file layout, CI settings, what a refusal says),
+  pick the option you would have recommended, carry on, and record it:
   - behaviour a user or Hermes can observe → a one-line `Default:` entry in the module's spec through
     `spec-writer`, with a History line "settled by default, <date>";
   - everything else → the PR's **Decisions taken** line (add it under *Approach*): the choice, the
@@ -33,7 +33,10 @@ conflicts with your own default workflow, **this file wins**.
   3. it is gated and cannot be undone by a later ordinary PR: a deploy, a remote migration, a
      `wrangler.jsonc` binding or ID, authentication or authorisation, a route that bypasses Access,
      deleting data;
-  4. it exposes personal data or anything the public repository must not hold.
+  4. it exposes personal data or anything the public repository must not hold;
+  5. it touches the database schema in any way the spec or the issue does not already settle: a
+     table, a column, its name, type, default or nullability, an index, a constraint, a stored enum
+     value or a migration.
 - **Never re-ask.** Before asking, search the spec, the issue and its comments, the ADRs and
   `context/brainstorm-log.md`; a question already answered there is not asked again. A message the
   owner typed instead of picking an option is the answer. Where two owner answers disagree, the

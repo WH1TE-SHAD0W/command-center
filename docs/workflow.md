@@ -33,7 +33,7 @@ Cloudflare Workers Builds deploys main (once connected)
 | Merge method | squash, then delete the branch |
 | `main` | changed only through PRs (the one exception was the initial docs commit, 7b9fca5) |
 | CI | must be green before merging (GitHub Actions; arrives with the scaffold epic) |
-| Undecided design | routine gaps are settled at the recommendation and listed under **Decisions taken**; the owner vetoes in a PR comment. Only product, contradiction, gated or privacy gaps are asked, once, in one batch on the issue |
+| Undecided design | routine gaps are settled at the recommendation and listed under **Decisions taken**; the owner vetoes in a PR comment. Only product, contradiction, gated, schema or privacy gaps are asked, once, in one batch on the issue |
 
 ## What makes an issue ready for an agent
 

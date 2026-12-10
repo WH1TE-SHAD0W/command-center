@@ -113,8 +113,8 @@ end are the factory's promises, at the level you would show a customer.
   1. Every design decision is the owner's, who sets the default and vetoes by exception. An agent
      settles a routine implementation gap at its recommended option and records it; it asks, once
      and in one batch with numbered options, only about product behaviour the spec lacks, a
-     contradiction of the spec, an ADR or an earlier answer, a gated change, or personal data. It
-     never re-asks a question the specs, issue, ADRs or an earlier answer already settle.
+     contradiction of the spec, an ADR or an earlier answer, a gated change, any unsettled database
+     schema choice, or personal data. It never re-asks a question the specs, issue, ADRs or an earlier answer already settle.
   2. No agent deploys or changes infrastructure settings on its own, and an agent merges only a
      change that FAC-012 allows.
 - **History:** 2026-12-09: AC1 loosened at the owner's request: the factory kept asking after the
