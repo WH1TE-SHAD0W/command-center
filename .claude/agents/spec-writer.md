@@ -25,10 +25,14 @@ format, and the format is checked by CI.
    source the supervisor gives you (the owner's answers, an issue's decision comments, a
    `factory:lesson` about drift).
 2. **Find the gaps.** List every point the source doesn't settle: a limit, an error status, an
-   order, what happens to archived records, a field that is optional or required. Ask them as
-   numbered questions with options and your recommendation
-   (`Q1. Max query length: a) 100, b) 200. I recommend a.`), then stop. Never fill a gap with a
-   guess. A question the owner wants to leave for later becomes an **Open:** line.
+   order, what happens to archived records, a field that is optional or required. Search the specs,
+   the issue comments, the ADRs and `context/brainstorm-log.md` first; an answered point is not a
+   gap. Settle each routine gap (`AGENTS.md` §1, implementation detail) at your recommended option,
+   write it as an `accepted` requirement or acceptance item marked `Default:`, and add a History
+   line "settled by default, <date>". Ask only the gaps under §1 *Ask only when*, as one batch of
+   numbered questions with options and your recommendation (`Q1. …a) … I recommend a.`), routine
+   ones marked ★, then stop. A question the owner wants to leave for later becomes an **Open:**
+   line.
 3. **Write.**
    - A new requirement gets the next free ID with status `accepted`. IDs are never reused or
      renumbered.

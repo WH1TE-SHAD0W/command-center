@@ -63,9 +63,11 @@ describe("FAC-003 every change is reviewed against its spec", () => {
 });
 
 describe("FAC-004 the owner decides and merges", () => {
-  it("agents ask instead of deciding, never merge, and cannot deploy", () => {
+  it("agents settle routine gaps by default, ask only the listed kinds, and cannot deploy", () => {
     const agents = file("AGENTS.md");
-    expect(agents).toContain("The owner makes **every** design decision");
+    expect(agents).toContain("**Decide and record (the default).**");
+    expect(agents).toContain("**Ask only when**");
+    expect(agents).toContain("**Never re-ask.**");
     expect(agents).toContain("**Never merge** a PR");
     const deny = (JSON.parse(file(".claude/settings.json")) as { permissions: { deny: string[] } })
       .permissions.deny;

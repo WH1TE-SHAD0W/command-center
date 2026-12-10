@@ -31,7 +31,9 @@ features.
 1. **Read the ticket yourself.** `gh issue view <N> --comments` in the repository behind `origin`.
    Implement against the requirements it cites in `docs/specs/` (ADR 0015) *verbatim*, not against
    a summary someone pasted for you. If the issue cannot be fetched, stop and say so. Cite the issue
-   URL in your report. A gap in a requirement goes back to `spec-writer`; never decide it in code.
+   URL in your report. A routine gap (implementation detail, `AGENTS.md` §1) you settle at the option you would
+   recommend and list under **Decisions taken** in your report; do not stop. A gap under *Ask only
+   when* goes back to `spec-writer`; never decide that one in code.
    When done, set each delivered requirement's **Status** to `implemented` and fill **Delivered by**;
    change nothing else in the spec.
 2. Read `context.md` and the ADRs that touch the task, `docs/architecture.md` for the layout, and
@@ -61,4 +63,5 @@ features.
 - Issue fetched: `owner/repo#N — <title>` (URL).
 - Files changed, each mapped to the acceptance criterion it serves.
 - Result of `npm run typecheck -w api` (and web if touched) — exact output summary.
-- Anything ambiguous you decided, and anything you could not do.
+- **Decisions taken:** each default you chose, the alternative rejected, and why. Anything you could
+  not do.
