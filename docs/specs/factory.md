@@ -110,10 +110,16 @@ end are the factory's promises, at the level you would show a customer.
 - **Status:** implemented
 - **Delivered by:** #94
 - **Acceptance:**
-  1. Every design decision is the owner's; an agent asks with numbered options instead of guessing.
+  1. Every design decision is the owner's, who sets the default and vetoes by exception. An agent
+     settles a routine implementation gap at its recommended option and records it; it asks, once
+     and in one batch with numbered options, only about product behaviour the spec lacks, a
+     contradiction of the spec, an ADR or an earlier answer, a gated change, or personal data. It
+     never re-asks a question the specs, issue, ADRs or an earlier answer already settle.
   2. No agent deploys or changes infrastructure settings on its own, and an agent merges only a
      change that FAC-012 allows.
-- **History:** 2026-12-04: AC2 no longer says "no agent merges"; FAC-012 lets an agent merge an
+- **History:** 2026-12-09: AC1 loosened at the owner's request: the factory kept asking after the
+  spec existed, and most early questions were answered with the recommendation, so routine gaps are
+  settled by default and only the listed kinds are asked. 2026-12-04: AC2 no longer says "no agent merges"; FAC-012 lets an agent merge an
   implementation PR that meets its gate (ADR 0019). The status stays `implemented`: until FAC-012
   is built no change is allowed, so the behaviour is the same.
 

@@ -18,8 +18,10 @@ session rules:
   yourself during this task — the point is the separation of duties.
 - Pass each subagent what it needs explicitly (issue number, numbered criteria, previous agent's
   report). Subagents do not see this conversation.
-- Stop and ask the human when the gather step reports ambiguities, when a step fails three times,
-  or when a subagent reports it could not fetch the issue.
+- Stop and ask the human only for an ambiguity under `AGENTS.md` §1 *Ask only when* (one batch,
+  after checking the spec, issue and ADRs for an answer), when a step fails three times, or when a
+  subagent reports it could not fetch the issue. Routine gaps are settled at the recommended option
+  and reported as **Decisions taken**; never re-ask a question the owner already answered.
 - Specialists commit their own slices on the issue branch (`CLAUDE.md`, *Planning, testing, commits*). Invoking
   `/build-feature N` is the human's go-ahead to push that issue's branch and open its PR — done only
   by `pr-manager`, only after the reviewer approved. `pr-reviewer`'s comment on the PR ends the flow.

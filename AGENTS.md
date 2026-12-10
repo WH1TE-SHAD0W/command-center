@@ -15,12 +15,33 @@ conflicts with your own default workflow, **this file wins**.
 
 ## 1. The owner decides; you implement
 
-- The owner makes **every** design decision, including small ones: names, libraries, table
-  columns, enum values, file layout.
-- If the spec, the issue or the docs do not settle something you need, **stop and ask**. Do not
-  guess. A gap in a requirement is fixed by a spec PR (`spec-writer`) before the code.
-  Comment on the issue with numbered options and your recommendation, then wait. Example:
-  "Q1. Column type for `servings`: a) integer, b) text such as '2–3'. I recommend a."
+- The owner decides by **setting the default and vetoing by exception**, not by answering every
+  gap. Of 66 early questions, 41 were answered with the recommended option (13 with another one,
+  8 with a typed reply, 4 had no recommendation), and the owner asked for fewer questions.
+- **Decide and record (the default).** If the spec, the issue or the docs leave a gap in
+  implementation detail (names, env var names, libraries and versions, column types inside a field
+  the spec already defines, enum values, limits, error statuses, ordering, file layout, CI settings,
+  what a refusal says), pick the option you would have recommended, carry on, and record it:
+  - behaviour a user or Hermes can observe → a one-line `Default:` entry in the module's spec through
+    `spec-writer`, with a History line "settled by default, <date>";
+  - everything else → the PR's **Decisions taken** line (add it under *Approach*): the choice, the
+    alternative you rejected, and why. The owner vetoes by commenting; a veto is an ordinary change.
+- **Ask only when** (then comment on the issue with numbered options and your recommendation, and
+  wait):
+  1. the choice adds, removes or changes product behaviour the spec does not describe;
+  2. it contradicts the spec, an ADR, `context.md` or an earlier owner answer;
+  3. it is gated and cannot be undone by a later ordinary PR: a deploy, a remote migration, a
+     `wrangler.jsonc` binding or ID, authentication or authorisation, a route that bypasses Access,
+     deleting data;
+  4. it exposes personal data or anything the public repository must not hold.
+- **Never re-ask.** Before asking, search the spec, the issue and its comments, the ADRs and
+  `context/brainstorm-log.md`; a question already answered there is not asked again. A message the
+  owner typed instead of picking an option is the answer. Where two owner answers disagree, the
+  later one wins; record it, don't ask which.
+- **Batch.** Ask at most once per issue. Put every item that must be asked in one numbered list,
+  with the routine items marked ★ so "accept all ★" answers them in one line.
+- A gap in a requirement is fixed by a spec PR (`spec-writer`) before the code when it falls under
+  *Ask only when*; a routine one is settled by default in that spec as above.
 - Never change `context.md`, an ADR's decision, or `wrangler.jsonc` bindings or IDs, unless the
   issue explicitly asks.
 - Record every owner decision or convention where every lane reads it: a spec PR, the issue, or a
