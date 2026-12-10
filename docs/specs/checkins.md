@@ -110,9 +110,8 @@ sensitive data in the app.
   3. Only the owner's Access JWT is accepted (PLT-002): without it, `401`, and a service token is
      refused.
   4. Responses carry `Cache-Control: private, no-store`.
-- **Open:**
-  - The paths, for example `GET /api/checkins?from=&to=` and `GET /api/checkins/:day`.
-  - The maximum range per request.
+- **Default:** `GET /api/checkins?from=YYYY-MM-DD&to=YYYY-MM-DD` returns the check-ins from `from` to `to`, both days included, newest first; both dates are required, `from` is not after `to`, and the range is at most 366 days (longer is `400`). `GET /api/checkins/:day` (`YYYY-MM-DD`) returns one check-in, or `404` when that day has none. A service token gets `403`.
+- **History:** settled by default, 2026-12-10: the paths above and a maximum range of 366 days, both ends included (about one year, so a leap year fits); a service token gets `403`.
 
 ### CHK-007 The check-in history page lists past check-ins
 - **Status:** accepted
