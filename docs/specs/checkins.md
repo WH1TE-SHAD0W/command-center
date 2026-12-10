@@ -101,7 +101,7 @@ sensitive data in the app.
   as AC1, AC3 and AC5. Reading check-ins back by Hermes stays forbidden.
 
 ### CHK-006 The owner reads check-ins through read-only HTTP routes
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #72
 - **Acceptance:**
   1. Routes list check-ins by date range and get one by day. There is no create, update or

@@ -16,10 +16,10 @@ and a fully working data flow. Every issue belongs to an epic. How a feature is 
 
 | State | Meaning | Issues |
 |---|---|---|
-| **Done** | closed (merged) | #9, #10, #11, #12, #13, #14, #15, #16, #17, #36, #40, #42, #52, #75, #89, #94, #18, #20, #19, #22, #21, #92, #133, #25, #23, #24, #146 |
+| **Done** | closed (merged) | #9, #10, #11, #12, #13, #14, #15, #16, #17, #36, #40, #42, #52, #75, #89, #94, #18, #20, #19, #22, #21, #92, #133, #25, #23, #24, #146, #72 |
 | **Startable** | every dependency is closed and nothing is undecided in its requirements | |
 | **Unblocked, needs your decision** | every dependency is closed, but a cited requirement still has an **Open:** line (or the issue has a **Decision needed**) | #41, #54, #58, #59, #68, #69, #78, #104, #105, #107, #114, #115, #157 |
-| **Locked** | at least one dependency is still open |–#26, #60–#67, #70–#74, #79–#85, #88, #106, #108–#113, #116–#124, #127, #134–#145, #147–#150 |
+| **Locked** | at least one dependency is still open |–#26, #60–#67, #70–#71, #73–#74, #79–#85, #88, #106, #108–#113, #116–#124, #127, #134–#145, #147–#150 |
 | **Design pending** | no page design yet, even once unlocked | #86, #87, #125, #126 |
 | **Blocked outside this repo** | waits for work elsewhere | #4 (the portfolio's own worker first) |
 | **Spec first** | epics with no spec and no tasks yet | #98 Travel, #99 Revolut finance |
@@ -277,7 +277,7 @@ waits for the **Open:** items of the requirements it cites.
 | 0 | #9 ✅, #157 | — |
 | 1 | #10 ✅, #11 ✅, #12 ✅, #14 ✅, #16 ✅ | — |
 | 2 | #13 ✅, #15 ✅, #17 ✅, #36 ✅, #40 ✅, #41, #42 ✅, #92 ✅ | #58, #59, #68, #69, #78, #104, #105, #107, #114, #115 |
-| 3 | #18 ✅, #20 ✅, #23 ✅, #54, #133 ✅, #134 | #60, #70, #72, #79, #81, #106, #116 |
+| 3 | #18 ✅, #20 ✅, #23 ✅, #54, #72 ✅, #133 ✅, #134 | #60, #70, #79, #81, #106, #116 |
 | 4 | #19 ✅, #24 ✅ | #61, #71, #73, #80, #88, #108, #109, #117, #135, #137 |
 | 5 | #21 ✅, #22 ✅ | #62, #74, #82, #83, #110, #111, #112, #118, #138, #139, #144 |
 | 6 | #25 ✅, #26 ✅, #148 | #63, #64, #84, #86, #87, #113, #119, #120, #121, #136, #141, #149 |
