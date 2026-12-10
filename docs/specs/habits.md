@@ -144,7 +144,8 @@ nothing is ever deleted.
   retries. The Open items on future days and notes are settled.
 
 ### HAB-008 The day ends only at the 03:00 Europe/Dublin cutoff
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #118
 - **Acceptance:**
   1. A tick with no day given belongs to the owner's day from PLT-014: a tick at 01:30 on
      2026-03-11 goes to day 2026-03-10.
@@ -163,7 +164,8 @@ nothing is ever deleted.
   requirement. The irregular rule is gone with the irregular schedule.
 
 ### HAB-010 Every event earns decimal points per stat, through a swappable calculation
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #118
 - **Acceptance:**
   1. The points calculation sits behind one interface in `kinds/habits/` (ADR 0011 rule 4), so the
      formula can be replaced after real use without touching the rest of the module.
