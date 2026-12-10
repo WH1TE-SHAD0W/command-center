@@ -44,7 +44,10 @@ sensitive data in the app.
   4. Answers are never logged and never echoed in an error.
   5. A check-in holds at most 20 answers, and each question and each answer is at most 2000
      characters; more is refused with a field-level validation error.
-- **History:** 2026-12-05 (fourth round): limits accepted by the owner: 20 answers, 2000 characters
+- **Default:** the external id is 1 to 200 characters after trimming; a question is not blank; an
+  answer may be empty.
+- **History:** settled by default, 2026-12-10: the external id and the blank-question and empty-answer
+  rules above. 2026-12-05 (fourth round): limits accepted by the owner: 20 answers, 2000 characters
   each; the Open is removed. 2026-12-05: habit ticks removed from the input (HAB-012 retired).
 
 ### CHK-003 The API works out the check-in's day, and Hermes may backfill
@@ -54,6 +57,8 @@ sensitive data in the app.
   1. Without `day`, the day comes from the submission time through the day boundary (PLT-014): a
      check-in at 01:30 Dublin time counts for the previous day.
   2. With `day`, the check-in is a backfill for that day. A future day is refused.
+- **Default:** a future day is any day after the owner's current day (PLT-014); today is allowed.
+- **History:** settled by default, 2026-12-10: a future day is a day after the owner's current day.
 
 ### CHK-004 A submitted check-in emits an event, never carrying the answers
 - **Status:** accepted
