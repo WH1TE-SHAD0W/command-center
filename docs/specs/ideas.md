@@ -9,7 +9,8 @@ them from Telegram over MCP, and the owner can also add them in the browser. D1 
 truth and replaces `ideas_backlog.json`. Each idea goes through a short lifecycle by status, can
 be searched ignoring accents, and is archived, never deleted. There are no blueprints, no
 categories or tags, and no promotion to GitHub issues. The people met are third-party personal
-data: private in D1, never in logs, errors or fixtures.
+data: private in D1, never in logs, errors or fixtures. Later, read-only connectors (Meetup, Luma,
+and maybe LinkedIn and newsletters) may feed events and enrich the people met (IDA-013, IDA-014).
 
 ## Requirements
 
@@ -176,3 +177,55 @@ data: private in D1, never in logs, errors or fixtures.
   - Whether the embedding provider is a connector (ADR 0011 rule 6), so that it can be swapped.
   - The note text leaves D1 for the model (Workers AI runs on Cloudflare). Is that acceptable?
   - The node or map visual itself needs a UI design first.
+
+### IDA-013 Event connectors bring real events in as the source of an idea
+- **Status:** accepted
+- **Delivered by:** #209 (later stage)
+- **Acceptance:**
+  1. The Meetup API and the Luma API are read-only event sources, each a swappable connector under
+     the ideas module (ADR 0011 rule 6): kinds behind one interface in `api/src/kinds/ideas/`, and
+     a new connector is added without changing the others or the ideas service.
+  2. A connector pulls the events the owner attended or RSVP'd to, each with an external event id,
+     a title and a date, so that an idea's `source` can be picked from a real event with a date.
+  3. The API worker's `scheduled()` handler (Cron Trigger) polls every connector, because both are
+     reachable from the internet.
+  4. Importing is idempotent by external event id: polling the same events twice stores each
+     event once, and a changed event updates the stored one. Nothing is deleted (ADR 0009); an
+     event that disappears from the provider stays stored.
+  5. A connector that fails (network error, a non-2xx status, an invalid payload, missing
+     credentials) is recorded and does not stop the other connectors or fail the cron run.
+  6. Credentials are Worker secrets. They, the event payloads and any attendee data are never
+     logged and never echoed in an error or a fixture; tests use synthetic events and a fake
+     connector.
+- **Open:**
+  - The exact API access, plans and authentication for Meetup and for Luma, and whether each
+    offers an API that returns the owner's own attended or RSVP'd events at all.
+  - Whether event data is stored in its own table (the "no meetup table" rule in IDA-001 would
+    need revisiting) or only snapshotted onto the idea.
+  - Whether the event date becomes its own field on the idea, or `captured_at` stays enough.
+  - The poll frequency.
+  - New secrets change the worker's configuration: they need the owner's explicit OK.
+
+### IDA-014 People enrichment and newsletters come through further connectors
+- **Status:** accepted
+- **Delivered by:** #209 (later stage)
+- **Acceptance:**
+  1. A LinkedIn connector, behind the same kind of interface as IDA-013, can look up a profile
+     for a person met, from a name or a profile URL, and the result is stored privately in D1
+     with that idea's people.
+  2. The looked-up data is third-party personal data: it is never logged, never put in an
+     error message and never in a fixture. Tests use a fake connector and synthetic people.
+  3. A failed or refused lookup leaves the idea and its people unchanged, and does not fail
+     capturing or updating the idea.
+  4. If the owner's further newsletter sources are added, each is its own connector and its
+     items reach the ideas module through the same idempotent, external-id based path as
+     IDA-002; nothing is deleted (ADR 0009).
+- **Open:**
+  - LinkedIn's API is tightly restricted. Whether any permitted access route exists must be
+    verified first; the connector may be infeasible, in which case this requirement is retired
+    or reduced to newsletters.
+  - What "newsletter aggregation" means: ingesting newsletters as ideas, or something else.
+  - Which newsletter sources, and how they are received (pushed through `/api/ingest/*`, or by
+    email).
+  - Whether the people stay a JSON list or take a shape with a profile URL (see the people
+    shape in IDA-001).
