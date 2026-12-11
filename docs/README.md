@@ -37,5 +37,6 @@
 | [0019](adr/0019-let-agents-merge-implementation-prs-that-meet-a-spec-backed-gate.md) | Let agents merge implementation PRs that meet a spec-backed gate | Accepted |
 | [0020](adr/0020-ci-writes-the-roadmap-refresh-pull-request.md) | Let CI write to its own roadmap refresh pull request, and to nothing else | Accepted, narrowed by 0021 |
 | [0021](adr/0021-keep-only-the-roadmap-status-automatic-and-let-agents-write-the-docs.md) | Keep only the roadmap's status automatic; agents write the rest of the public docs | Accepted |
+| [0022](adr/0022-let-workflows-merge-gated-implementation-prs-and-set-status-labels.md) | Let workflows merge gated implementation PRs and set status labels | Accepted |
 
 The question-and-answer record behind these decisions: [`context/brainstorm-log.md`](../context/brainstorm-log.md).

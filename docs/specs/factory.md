@@ -171,8 +171,8 @@ end are the factory's promises, at the level you would show a customer.
      runs the app from it.
 
 ### FAC-010 The owner answers each wave's open questions in one sitting
-- **Status:** accepted
-- **Delivered by:** waits for its issue
+- **Status:** retired
+- **Delivered by:** nothing; retired before it was built
 - **Acceptance:**
   1. For each roadmap wave that has issues waiting on an **Open:** line or a **Decision needed**
      list, `spec-writer` produces one decision sheet. It lists each such item once, with its
@@ -184,11 +184,12 @@ end are the factory's promises, at the level you would show a customer.
   3. The owner answers the whole sheet by number. Each answer becomes a spec change that removes
      the **Open:** line it settles.
   4. A sheet holds no personal data.
-- **Open:** where the sheet lives: a GitHub issue, a pull request description or a file in `docs/`.
+- **History:** 2026-12-11: retired by the owner. FAC-004 AC1 now settles routine gaps at once and
+  asks about the rest, so a sheet and a 48-hour default add nothing (#181, #182 closed).
 
 ### FAC-011 A reversible decision nobody vetoes is settled at its recommendation after 48 hours
-- **Status:** accepted
-- **Delivered by:** waits for its issue
+- **Status:** retired
+- **Delivered by:** nothing; retired before it was built
 - **Acceptance:**
   1. A reversible item whose recommendation the owner has neither answered nor vetoed 48 hours
      after its sheet was published is settled at that recommendation. The requirement's History
@@ -197,20 +198,23 @@ end are the factory's promises, at the level you would show a customer.
   3. An answer or a veto given before the spec change merges replaces the default. A change after
      that is an ordinary spec change.
   4. A sheet states the date its items become default-accepted.
-- **Open:** how the owner vetoes (a comment on the sheet, a label), and who merges the spec change
-  that records a default-accepted item.
+- **History:** 2026-12-11: retired by the owner. FAC-004 AC1 now settles routine gaps at once and
+  asks about the rest, so a sheet and a 48-hour default add nothing (#181, #182 closed).
 
 ### FAC-012 A change that meets its spec merges without waiting for the owner
 - **Status:** accepted
 - **Delivered by:** waits for its issue
 - **Acceptance:**
-  1. An implementation pull request is merged without the owner when all of these hold: every
-     requirement it cites is `accepted` on `main` with no **Open:** line; CI is green on its head
+  1. An implementation pull request is merged without the owner when all of these hold: it is not a
+     draft; every requirement it cites is `accepted` on `main` with no **Open:** line; CI is green on its head
      commit; the reviewer's verdict on that same commit is approve; and it changes no gated area:
      schema or migrations, authentication or authorisation, a route that bypasses Access, a deploy
      or infrastructure setting (`wrangler.jsonc`, workflows), or the factory's own files (`CLAUDE.md`,
      `AGENTS.md`, `.claude/`), so the gate cannot rewrite itself.
-  2. Any other pull request, including every spec change, waits for the owner to merge it.
+  2. Any other pull request, including every change that is only to the specs, waits for the owner
+     to merge it. The spec lines an implementation pull request writes (**Status**, **Delivered by**,
+     **History** and `Default:` entries) do not hold it back, and neither does its **Decisions
+     taken** list: the owner overrules a decision with a later change.
   3. The merge is a squash, and the issue closes through its `Closes #N` line.
   4. The pull request carries a comment naming the checks and the verdict the merge relied on, so
      the owner can find and revert it.
@@ -222,13 +226,16 @@ end are the factory's promises, at the level you would show a customer.
      to 5, only the squash in item 3 applies. The `Closes #N` line, item 4 and item 5 do not apply,
      because a refresh pull request closes no issue and has no reviewer verdict. Every other pull
      request keeps items 1 to 5 unchanged.
-- **Open:** how the reviewer's verdict is recorded against the head commit (a label, a check run or
-  a comment), and how the owner holds a pull request back.
+  7. The reviewer's verdict is recorded as a check run on the head commit.
+  8. The owner holds a pull request back by turning it into a draft.
 - **History:** 2026-12-05: item 6 added. The roadmap refresh's own pull request (FAC-015) merges
   itself once CI passes, with no reviewer and no cited requirement, because it only regenerates the
   README capability list and the roadmap state view. Nothing else gets this exception.
   2026-12-06: item 6 narrowed to the roadmap's status view. The README list is no longer generated,
-  so a pull request that touches the README falls under items 1 and 2 (ADR 0021).
+  so a pull request that touches the README falls under items 1 and 2 (ADR 0021). 2026-12-11: the
+  owner settled the open items so development can run unattended: decisions an agent made do not
+  hold a pull request back (items 1 and 2), the verdict is a check run and a draft is the hold
+  (items 7 and 8), and a workflow may merge (ADR 0022).
 
 ### FAC-013 A step with a fixed answer is a script or a check, not an agent
 - **Status:** accepted
@@ -243,8 +250,10 @@ end are the factory's promises, at the level you would show a customer.
   3. The `status:*` label of an issue follows its pull request without an agent: in review when a
      pull request that closes it is open, and cleared when it closes.
   4. This file names the script or check that does each of these steps.
-- **Open:** how the status labels set by a workflow fit with the ones the Hermes Kanban bridge sets
-  (ADR 0012).
+  5. The Hermes Kanban bridge keeps setting `status:in-progress` and `status:blocked` (ADR 0012).
+     The workflow sets only `status:in-review`, and clears the status labels when the work closes.
+- **History:** 2026-12-11: the owner let a workflow edit issue labels (ADR 0022). Item 5 settled by
+  default.
 
 ### FAC-014 The factory files describe this repository
 - **Status:** implemented
