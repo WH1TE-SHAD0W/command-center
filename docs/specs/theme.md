@@ -58,10 +58,8 @@ the owner is the captain, and Hermes is the mind that knows them.
   1. The home page centres on Hermes as the ship's intelligence, with the modules arranged around it.
   2. The home page still shows every module's widget, and anything in a fault state is visible
      without scrolling.
-- **Open:** do pages carry a line from Hermes, and who writes it: API templates from module data,
-  Hermes through a new MCP tool, or both? Suggested actions ("remind me at 22:00") would need a
-  queue in the API that Hermes reads over MCP, because the worker cannot reach the LAN (context §4).
-- **History:** 2026-11-30: until this is settled, pages show no line; the component takes the text
+  3. Pages show no line from Hermes.
+- **History:** 2026-12-11: no line from Hermes for now (owner). 2026-11-30: until this is settled, pages show no line; the component takes the text
   as input and is hidden without it.
 
 ### THM-006 Holographic visuals are translated to a flat web page
@@ -100,5 +98,5 @@ the owner is the captain, and Hermes is the mind that knows them.
 - **Acceptance:**
   1. The Astro server renders the active theme on each request, so the page arrives themed with no
      flash.
-- **Open:** where the choice is stored: a setting in the app (in D1, switchable from the browser
-  and perhaps by Hermes) or fixed per deploy.
+  2. The choice is a setting stored in D1, changed through Hermes.
+- **History:** 2026-12-11: the choice is a setting in D1, changed through Hermes (owner, 2026-11-29).

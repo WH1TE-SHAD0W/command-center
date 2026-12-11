@@ -50,30 +50,30 @@ happened in other modules only through their events.
 - **Status:** accepted
 - **Acceptance:**
   1. Each stat has a level derived from its points.
-- **Open:** the level curve (context §8). Suggested in the brainstorm: a named rank ladder per stat
-  ending in a top rank.
+  2. A level is a number. No rank names are shown.
+- **Default:** a stat reaches levels 1 to 5 at 0, 50, 200, 600 and 1,500 points; a table in code, to be tuned after use.
+- **Open:** how the character's overall level is worked out from the stats.
+- **History:** 2026-12-11: numbered levels with no rank names for now (owner); naming is idea #239.
 
-### CHR-004 Each stat is a starship system the owner manages
+### CHR-004 Each stat is a system that only improves
 - **Status:** accepted
 - **Acceptance:**
-  1. Every active stat maps to exactly one ship system, and the character page shows each system
-     with its level.
-  2. A system's condition reflects how the stat is being developed.
-- **Open:**
-  - The mapping of stats to systems (for example warp core, sensors, shields, communications).
-  - Does neglect show (a system dims when its stat is not developed), or does a system only ever
-    upgrade?
+  1. The character page shows each stat as a system with its level, under the stat's own name.
+  2. A system never dims or loses its level because the stat is neglected.
+- **History:** 2026-12-11: no ship names for now and systems never dim (owner); naming is idea #239.
 
 ### CHR-005 Today's points are shown as power distributed across systems
 - **Status:** accepted
+- **Deferred:** not built for now; the owner will give the power bars a different use.
 - **Acceptance:**
   1. The character page and its dashboard widget show today's points split across the systems as
      power pips, filled in proportion to each stat's share of today's points.
   2. A day with no points shows every system unpowered, not an error.
-- **Open:** can pips also be spent as research points in a skill tree (#30)?
+- **History:** 2026-12-11: the owner has a different use for the power bars, to be decided.
 
 ### CHR-006 A five-year mission is the long-term goal target
 - **Status:** accepted
+- **Deferred:** its own epic, #237; designed in #238.
 - **Acceptance:**
   1. A mission has a start date and ends five years later; the character page shows how far into
      the mission the owner is.
@@ -84,6 +84,7 @@ happened in other modules only through their events.
     it relates to the skill tree (#30).
   - Who sets goals: the owner in the browser, Hermes through MCP, or both.
   - Is there one mission at a time, and what happens when it ends?
+- **History:** 2026-12-11: the mission is its own epic, #237, designed later (#238).
 
 ### CHR-007 The character page shows a heatmap per stat
 - **Status:** accepted
@@ -93,5 +94,14 @@ happened in other modules only through their events.
   2. The heatmaps are drawn in the frontend from the points already stored; no heatmap data is
      stored.
   3. A day with no points shows as empty, not as an error.
-- **Open:** what a cell's shade reflects (the day's points, or the share of a daily maximum), and how
-  far back a heatmap goes.
+  4. A cell's shade is the day's points, brighter for more on the dark theme, over the last 365 days.
+- **History:** 2026-12-11: shade is the day's points over the last year (owner).
+
+### CHR-008 The home page shows the character's chart and level
+- **Status:** accepted
+- **Delivered by:** #141 (design: `docs/design/zora/bridge.html`)
+- **Acceptance:**
+  1. The widget shows the six stats as a six-sided chart, and the character's level.
+  2. A failed fetch shows the shared error card (ADR 0011 rule 8).
+- **History:** 2026-12-11: added from the owner's answer. The 30-day comparison (#138) and the diagram of
+  which habits feed which stats (#140) come later.
