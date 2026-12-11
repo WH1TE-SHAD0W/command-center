@@ -51,9 +51,9 @@ happened in other modules only through their events.
 - **Acceptance:**
   1. Each stat has a level derived from its points.
   2. A level is a number. No rank names are shown.
+  3. The character's overall level is the average of the six stat levels, rounded down.
 - **Default:** a stat reaches levels 1 to 5 at 0, 50, 200, 600 and 1,500 points; a table in code, to be tuned after use.
-- **Open:** how the character's overall level is worked out from the stats.
-- **History:** 2026-12-11: numbered levels with no rank names for now (owner); naming is idea #239.
+- **History:** 2026-12-11: numbered levels with no rank names for now, and the overall level is the rounded-down average (owner); naming is idea #239.
 
 ### CHR-004 Each stat is a system that only improves
 - **Status:** accepted

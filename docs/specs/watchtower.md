@@ -17,14 +17,14 @@ probe silent" alert, and the failed-job alert, which was dropped.
 ### WTC-001 Targets are stored in a D1 table, one per monitored service
 - **Status:** accepted
 - **Acceptance:**
-  1. Each target is one row. A provider-backed target records its provider and the provider's
-     monitor id, and that pair is unique.
+  1. Each target is one row in `watchtower_targets`: name, type (its check kind, WTC-005), provider,
+     the provider's monitor id (that pair is unique), muted, current alert state and `archived_at`.
+     Alert history (WTC-009) is a second table, `watchtower_alerts`.
   2. At first the only targets are UptimeRobot's monitors (WTC-003); other services are registered
      as targets later.
   3. Targets are archived, never deleted (ADR 0009).
   4. A target whose monitor disappears from UptimeRobot is archived.
-- **Open:** the table name and its fields.
-- **History:** 2026-12-11: services are one table, and a monitor deleted in UptimeRobot is archived (owner).
+- **History:** 2026-12-11: services are one table with a second for alert history, and a monitor deleted in UptimeRobot is archived (owner).
 
 ### WTC-002 UptimeRobot is a swappable connector under the watchtower
 - **Status:** accepted
