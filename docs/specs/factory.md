@@ -132,10 +132,13 @@ end are the factory's promises, at the level you would show a customer.
   2. The guide has a quick start from a fresh clone to a running app, and a page for each module the
      owner can use.
   3. The roadmap shows every issue's state and what can start next.
-  4. Each change keeps them current: the generated parts as FAC-015 says, the prose in the same PR.
-     CI catches a delivered requirement missing from the README.
+  4. Each change keeps them current in the same PR: the documenter agent updates the README list and
+     the roadmap prose, and CI keeps the roadmap's status view current as FAC-015 says. CI catches a
+     delivered requirement missing from the README.
 - **History:** 2026-12-05: AC4 no longer has every change hand-edit the lists; FAC-015 generates the
-  scriptable parts. The status stays `implemented`: what is built today still meets the new wording.
+  scriptable parts. 2026-12-06: AC4 gives the README list and the roadmap prose back to the documenter
+  agent; CI keeps only the roadmap's status view (FAC-015, ADR 0021). The status stays `implemented`:
+  what is built today still meets the wording.
 
 ### FAC-006 The factory learns after every phase
 - **Status:** implemented
@@ -212,8 +215,8 @@ end are the factory's promises, at the level you would show a customer.
   4. The pull request carries a comment naming the checks and the verdict the merge relied on, so
      the owner can find and revert it.
   5. A new commit after the verdict withdraws it: the pull request waits for a new verdict.
-  6. Exception to items 1 and 2: a pull request opened by the roadmap refresh script (FAC-015),
-     whose diff touches only the generated parts of the public docs, is merged by the FAC-012 gate
+  6. Exception to items 1 and 2: a pull request opened by the roadmap refresh job (FAC-015),
+     whose diff touches only the status view between the markers in the roadmap, is merged by the FAC-012 gate
      once all CI checks pass, with no reviewer approval and no cited requirement. This is its one
      limit: a refresh pull request that touches anything else falls under items 1 and 2. Of items 3
      to 5, only the squash in item 3 applies. The `Closes #N` line, item 4 and item 5 do not apply,
@@ -224,6 +227,8 @@ end are the factory's promises, at the level you would show a customer.
 - **History:** 2026-12-05: item 6 added. The roadmap refresh's own pull request (FAC-015) merges
   itself once CI passes, with no reviewer and no cited requirement, because it only regenerates the
   README capability list and the roadmap state view. Nothing else gets this exception.
+  2026-12-06: item 6 narrowed to the roadmap's status view. The README list is no longer generated,
+  so a pull request that touches the README falls under items 1 and 2 (ADR 0021).
 
 ### FAC-013 A step with a fixed answer is a script or a check, not an agent
 - **Status:** accepted
@@ -250,31 +255,31 @@ end are the factory's promises, at the level you would show a customer.
      cites a repository file, folder or `CLAUDE.md` section that does not exist.
   2. A CI check fails on any of these and names the file and the stale text.
 
-### FAC-015 The scriptable parts of the public docs are generated in CI; an agent writes the prose
+### FAC-015 CI keeps the roadmap's status current; an agent writes the rest of the public docs
 - **Status:** accepted
 - **Delivered by:** waits for its issue
 - **Acceptance:**
-  1. The README's **What it can do** list is produced by a script from the specs (each
-     `implemented` requirement's ID and title, under its module). CI fails when the committed list
-     differs from the script's output.
-  2. The roadmap's state view is produced by a script from the GitHub issues: each issue's state
+  1. The roadmap's status view is produced by a script from the GitHub issues: each issue's state
      and labels, its "blocked by" links, whether a cited requirement still has an **Open:** line,
-     the groups (done, startable, needs the owner's decision, locked) and the dependency graph. The
-     roadmap stays in the repository as the owner's view of what is going on. When an issue closes,
-     the refresh loads the issues that list it under "blocked by", and any of them with no open
-     blocker moves from the locked group to the startable group. An open blocker is a "blocked by"
-     issue that is still open. An issue with any open blocker stays in the locked group.
-  3. Generated parts sit between markers. A change inside the markers that the script did not make
+     the groups (done, startable, needs the owner's decision, locked) and the dependency graph. CI
+     fails when the committed status view differs from the script's output.
+  2. When an issue closes, the refresh loads the issues that list it under "blocked by", and any of
+     them with no open blocker moves from the locked group to the startable group. An open blocker is
+     a "blocked by" issue that is still open. An issue with any open blocker stays in the locked group.
+  3. The status view sits between markers. A change inside the markers that the script did not make
      fails CI, and the script never changes anything outside them.
-  4. What a script cannot derive stays prose written by an agent outside the markers: what each
-     epic is for, the wave notes, the Retros table and the guide pages.
-  5. A change to the issues or the specs refreshes the generated parts without an agent editing
-     them, and the `documenter` agent's duties no longer include them.
+  4. Everything else is written by an agent, the `documenter` agent under FAC-005: the README's
+     **What it can do** list, the roadmap's prose, its epic and wave tables, the wave notes, the
+     Retros table and the guide pages. No script generates them.
+  5. A change to the issues refreshes the status view without an agent editing it.
   6. CI's write access is limited to the refresh branch `chore/roadmap-refresh` and its pull
-     request, as ADR 0020 records. The refresh pull request merges itself under the exception in
-     FAC-012 item 6.
+     request, and to the status view, as ADR 0020 records and ADR 0021 narrows. The refresh pull
+     request merges itself under the exception in FAC-012 item 6.
 - **History:** 2026-12-05: the owner settled how the roadmap refreshes. It runs on issue and pull
   request events, and its result lands as a pull request that merges itself once its checks pass
   (FAC-012 item 6), not as a commit to `main`; ADR 0001's no-write rule changes for this job only,
-  as ADR 0020 records. AC2 gains the dependency step: an issue closing moves the issues
-  it blocks to the startable group once they have no open blocker.
+  as ADR 0020 records. AC2 gains the dependency step: an issue closing moves the issues it blocks to
+  the startable group once they have no open blocker. 2026-12-06: the owner moved everything except
+  the status back to the agents. The generated README list (AC1 of the earlier wording) and the
+  generated prose parts are dropped, and AC4 and AC5 now give them to the documenter agent. Only the
+  status view stays automatic (ADR 0021). Nothing is built yet, so the status stays `accepted`.
