@@ -51,7 +51,9 @@ exact test result reported by `tester`, attributed; if none was provided, state 
 | sets a requirement to `implemented` | its line in the **What it can do** list of `README.md` (ID and title, under its module); a test fails if one is missing |
 | changes what the owner can use (a page, a Hermes tool, an MCP tool) | the module's page in `docs/guide/` (create it with the module's first user-facing requirement) and `docs/guide/README.md` |
 | changes how to install, run, test or deploy | `docs/guide/quick-start.md` |
-| closes, files or re-links an issue | `docs/roadmap.md`: states, graph classes, waves, issue rows |
+
+A feature PR never edits `docs/roadmap.md`. After the merges, update it for every issue closed,
+filed or re-linked (states, graph classes, waves, issue rows) in its own docs PR, one per batch.
 
 Write the guide from the spec, citing requirement IDs. Describe features, never the owner's data.
 
