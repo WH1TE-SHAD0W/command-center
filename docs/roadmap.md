@@ -483,7 +483,9 @@ waits for them.
 
 ### Factory (epic #100, `docs/specs/factory.md`)
 
-How the software factory works, not app features. No dependencies on the module issues.
+How the software factory works, not app features. No dependencies on the module issues. The
+factory's own automation is set by ADR 0020 and ADR 0021: CI keeps only the roadmap's status view,
+and the agents write the rest of the public docs.
 
 | # | Issue | Delivers | State |
 |---|---|---|---|
@@ -548,7 +550,9 @@ Access, with the `API` service binding. The API worker has `CLOUDFLARE_ACCESS_TE
 ## Keeping this page current
 
 Update it when an issue closes, a new issue is filed, or a "Depends on" line changes. The issue
-always wins over this page for the work, and the spec for the behaviour.
+always wins over this page for the work, and the spec for the behaviour. An agent (the `documenter`
+agent) writes this page, prose and tables alike (ADR 0021). CI refreshes only the status view, once
+that view is built (FAC-015).
 
 When every issue of a wave is closed, run `/retro <wave>` (ADR 0014): the factory learns from that
 wave's PRs, and the run is recorded below.

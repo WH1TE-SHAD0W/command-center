@@ -35,5 +35,7 @@
 | [0017](adr/0017-run-the-apis-own-ai-calls-on-workers-ai-free-tier-behind-a-connector.md) | The API's own AI calls run on Workers AI, within the free tier, behind a connector | Accepted |
 | [0018](adr/0018-resize-photos-in-the-background-through-a-queue.md) | Resize photos once, in the background, through a Cloudflare Queue | Accepted |
 | [0019](adr/0019-let-agents-merge-implementation-prs-that-meet-a-spec-backed-gate.md) | Let agents merge implementation PRs that meet a spec-backed gate | Accepted |
+| [0020](adr/0020-ci-writes-the-roadmap-refresh-pull-request.md) | Let CI write to its own roadmap refresh pull request, and to nothing else | Accepted, narrowed by 0021 |
+| [0021](adr/0021-keep-only-the-roadmap-status-automatic-and-let-agents-write-the-docs.md) | Keep only the roadmap's status automatic; agents write the rest of the public docs | Accepted |
 
 The question-and-answer record behind these decisions: [`context/brainstorm-log.md`](../context/brainstorm-log.md).
