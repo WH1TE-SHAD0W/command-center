@@ -80,6 +80,7 @@ How the app is built, as promises the factory keeps:
 - **FAC-006** The factory learns after every phase
 - **FAC-007** Personal data never enters the repository
 - **FAC-008** The whole factory is described in one place
+- **FAC-016** The local login bypass is never committed or deployed
 - **FAC-014** The factory files describe this repository
 
 ## Docs
