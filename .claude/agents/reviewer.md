@@ -52,8 +52,9 @@ with one schema file per module; no applied migration edited and nothing hand-ed
 **Accessibility** (`.claude/rules/web.md`) — labels, focus, keyboard, contrast for UI changes.
 **Docs** — `docs/` updated; ADR present when a constraining decision was made.
 **Public docs** (FAC-005) — the README lists every requirement the PR sets to `implemented`; the
-guide covers what changed for the owner, and the quick start how to run it; `docs/roadmap.md`
-reflects every issue the PR closes, files or re-links. BLOCK when any is stale.
+guide covers what changed for the owner, and the quick start how to run it. BLOCK when any is
+stale. A feature PR does not edit `docs/roadmap.md` (the documenter updates it after the merge), so
+never block one because the roadmap is stale; check its body has the `Closes #N` line instead.
 
 ## Report format
 ```

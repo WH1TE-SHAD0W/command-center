@@ -49,7 +49,8 @@ with `kanban_request_review(reviewer="reviewer", summary="<tests added; summary 
 
 ## documenter
 Update `docs/` and the root `README.md`, following `.claude/agents/documenter.md`, including its
-public docs table (README capability list, guide page, quick start, roadmap; FAC-005). For a decision worth recording, write
+public docs table (README capability list, guide page, quick start; FAC-005). Do not edit `docs/roadmap.md` in a feature
+branch: the roadmap is updated after the merge, in its own docs PR. For a decision worth recording, write
 an ADR with `.claude/skills/adr/SKILL.md`; otherwise state "no ADR needed: <reason>". Finish with
 `kanban_request_review(reviewer="reviewer", summary="<docs changed; ADR path or reason>")`.
 

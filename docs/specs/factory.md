@@ -27,7 +27,7 @@ end are the factory's promises, at the level you would show a customer.
 4. **Tests.** At least one test per acceptance item, named with the requirement ID.
 5. **Review against the spec.** Every cited requirement delivered and tested, nothing built that no
    requirement asks for, security and privacy rules kept.
-6. **Docs.** The README, the guide and the roadmap are updated in the same PR.
+6. **Docs.** The README and the guide are updated in the same PR; the roadmap after the merge.
 7. **PR.** Opened with a Lessons section, verified on GitHub. Nobody but the owner merges.
 8. **Retro.** When a roadmap wave closes, the factory re-checks the delivered work against the
    specs, collects the lessons, and fixes itself with the owner's approval.
@@ -133,13 +133,15 @@ end are the factory's promises, at the level you would show a customer.
   2. The guide has a quick start from a fresh clone to a running app, and a page for each module the
      owner can use.
   3. The roadmap shows every issue's state and what can start next.
-  4. Each change keeps them current in the same PR: the documenter agent updates the README list and
-     the roadmap prose, and CI keeps the roadmap's status view current as FAC-015 says. CI catches a
-     delivered requirement missing from the README.
+  4. Each change keeps the README list and the guide current in the same PR. A feature PR does not
+     edit the roadmap: the documenter agent updates the roadmap prose after the merge, in one PR per
+     batch, and CI keeps the roadmap's status view current as FAC-015 says. CI catches a delivered
+     requirement missing from the README.
 - **History:** 2026-12-05: AC4 no longer has every change hand-edit the lists; FAC-015 generates the
   scriptable parts. 2026-12-06: AC4 gives the README list and the roadmap prose back to the documenter
   agent; CI keeps only the roadmap's status view (FAC-015, ADR 0021). The status stays `implemented`:
-  what is built today still meets the wording.
+  what is built today still meets the wording. 2026-12-11: AC4 takes the roadmap out of the feature
+  PR, because neighbouring state rows conflicted between feature PRs (#233, ADR 0021).
 
 ### FAC-006 The factory learns after every phase
 - **Status:** implemented
