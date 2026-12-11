@@ -18,12 +18,12 @@ and a fully working data flow. Every issue belongs to an epic. How a feature is 
 |---|---|---|
 | **Done** | closed (merged) | #9, #10, #11, #12, #13, #14, #15, #16, #17, #36, #40, #42, #52, #75, #89, #94, #18, #20, #19, #22, #21, #92, #133, #25, #23, #24, #146 |
 | **Startable** | every dependency is closed and nothing is undecided in its requirements | |
-| **Unblocked, needs your decision** | every dependency is closed, but a cited requirement still has an **Open:** line (or the issue has a **Decision needed**) | #41, #54, #58, #59, #68, #69, #78, #104, #105, #107, #114, #115, #157 |
+| **Unblocked, needs your decision** | every dependency is closed, but a cited requirement still has an **Open:** line (or the issue has a **Decision needed**) | #41, #54, #58, #59, #68, #69, #78, #104, #105, #107, #114, #115, #157, #212 (needs a new ADR) |
 | **Locked** | at least one dependency is still open |–#26, #60–#67, #70–#74, #79–#85, #88, #106, #108–#113, #116–#124, #127, #134–#145, #147–#150 |
 | **Design pending** | no page design yet, even once unlocked | #86, #87, #125, #126 |
 | **Blocked outside this repo** | waits for work elsewhere | #4 (the portfolio's own worker first) |
 | **Spec first** | epics with no spec and no tasks yet | #98 Travel, #99 Revolut finance |
-| **Idea, not decided** | needs its open questions answered (and maybe an ADR) | #7, #28, #29, #30, #31, #32 |
+| **Idea, not decided** | needs its open questions answered (and maybe an ADR) | #7, #28, #29, #30, #31, #32, #198, #199, #209 |
 | **Factory lesson** | waits for the owner's approval (`status:ready`, ADR 0014) | #101 |
 | **Awaiting owner merge** | open pull request, not merged yet | #213 and #214 (#70), #215 and #216 (#72), #217 (#118) |
 
@@ -343,6 +343,7 @@ Each blocked issue below says "waits on #N" next to the blocker that unblocks it
 | 133 | Build the shared Zora component kit | #92 | Claude Code | ✅ THM-001, 006, 007; who writes the Hermes line (THM-005) |
 | 134 | Add the avatar menu trigger to the header | #92 | Claude Code | no requirement yet; opens nothing (settings live in D1, changed through Hermes); waits on #229 |
 | 157 | Add the Workers AI binding and a model connector | — | not set | PLT-016, ADR 0017 (open items: failed or used-up calls, what data may go to a model); waits on #227 |
+| 212 | Move both workers from Wrangler to the Cloudflare CLI (`cf`) | — | not set | **needs your decision**: a new ADR superseding the Wrangler part of ADR 0002 ("npm and Wrangler only"); the owner's OK, since the move changes the bindings (CLAUDE.md); the guards for `cf` deploy and remote-migration commands must land first (criterion 5) |
 
 ### Kitchen (epic #6)
 
@@ -506,6 +507,9 @@ How the software factory works, not app features. No dependencies on the module 
 | 30 | A character skill tree tied to goals across modules | habits (epic #103), events from the other modules, `character.md` |
 | 31 | Strava activities as a fitness connector | epic #98 (Travel) |
 | 32 | Garmin health data as a fitness connector | epic #98 (Travel) |
+| 198 | Pick each habit's icon in an icon picker | #126 (manage habits, not yet started) and the HAB-003 icon item; needs a requirement before `status:ready` |
+| 199 | Show the daily points target and estimated closing on Routines | #124 (today's habits, not yet started); out of scope for epic #103 until after some use (owner, 2026-12-05) |
+| 209 | Ideas connectors: Meetup, Luma, LinkedIn and newsletter aggregation | IDA-013 and IDA-014 (proposed, not accepted); LinkedIn API access and what newsletter aggregation means are still open |
 
 ## UI design
 
