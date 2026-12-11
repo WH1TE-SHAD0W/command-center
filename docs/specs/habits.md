@@ -240,6 +240,8 @@ nothing is ever deleted.
 - **Note:** the design exists (Stitch). The daily points target and "est. closing" shown on it are
   out of scope for now (a follow-up issue is to be filed). With the widget (HAB-018), the year ring
   (HAB-019) and the cards (HAB-020), this page is the browser scope of epic #103.
+  3. No "New routine" button, daily points target or "est. closing" is shown for now.
+- **History:** 2026-12-11: the "New routine" button waits for habit management.
 
 ### HAB-016 Each habit has a page with its heatmap and all its settings
 - **Status:** accepted
@@ -279,8 +281,7 @@ nothing is ever deleted.
      from the API, built only from the shared component library (ADR 0011 rule 8) and rendered
      through the theme layer.
   2. A failing widget shows an error card and does not break the home page.
-- **Open:** the widget's design (on hold until the UI design exists).
-- **History:** 2026-12-05: the summary is settled: done count of today's due habits and the list.
+- **History:** 2026-12-11: the design settles the widget. 2026-12-05: the summary is settled: done count of today's due habits and the list.
 
 ### HAB-019 The Routines page shows a year ring of points per stat
 - **Status:** accepted
@@ -292,9 +293,10 @@ nothing is ever deleted.
   3. A stat with no events shows an empty ring, not an error.
   4. The per-stat heatmap stays on the character page (CHR-007). No "fleet level eligibility" is
      shown.
-- **Open:** how the possible points are worked out from the schedule and the due slots (HAB-002
-  AC4, HAB-020).
-- **History:** 2026-12-05: added from the owner's decisions on #142. 2026-12-05 (second round):
+  5. Possible points are what the schedules asked for. Extra ticks keep their points but never take
+     the ring above 100%.
+- **Default:** the cap applies to each habit in each schedule window, so extra ticks on one habit do not hide a miss on another.
+- **History:** 2026-12-11: 100% is what was scheduled; extra ticks do not go above it (owner). 2026-12-05: added from the owner's decisions on #142. 2026-12-05 (second round):
   rolling 365 days, starting at the first entry. 2026-12-05 (third round): the measure is earned
   over possible points (the owner said "efficiency" was the wrong word, so the name is dropped);
   only the derivation of possible points remains Open.
@@ -309,5 +311,7 @@ nothing is ever deleted.
   4. A due slot is the habit showing as due (HAB-002 AC4): an N-in-window habit is due while its
      quota of N events in the window is not achieved, and a weekdays habit is due on its weekday
      until it is ticked.
-- **History:** 2026-12-05: added from the owner's decisions on #143; the cards' design exists.
+  5. Each card compares its figure with the 30 days before. With no earlier data it shows no
+     comparison.
+- **History:** 2026-12-11: the cards compare with the previous 30 days (owner). 2026-12-05: added from the owner's decisions on #143; the cards' design exists.
   2026-12-05 (third round): the due slot defined (AC4); the Open is removed.

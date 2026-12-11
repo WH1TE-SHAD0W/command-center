@@ -95,10 +95,8 @@ sensitive data in the app.
   5. Updating an unknown check-in returns error text Hermes can relay, and invalid input is
      refused with field errors.
   6. An update finds the check-in by its id and leaves `submitted_at` unchanged.
-- **Open:**
-  - The submit tool's name (`submit_checkin` proposed) is still to confirm.
-  - Does an update replace the whole answer list (the proposed default) or change single answers?
-- **History:** 2026-12-05 (fourth round): the update is an MCP tool, not an HTTP route (owner); its
+- **Default:** the submit tool is `submit_checkin`, and an update replaces the whole answer list.
+- **History:** 2026-12-11: tool name and update behaviour settled. 2026-12-05 (fourth round): the update is an MCP tool, not an HTTP route (owner); its
   name `update_checkin` is a spec-writer proposal; input validated with the submit limits; the
   proposed default is that an update replaces the whole answer list, awaiting the owner's
   confirmation. 2026-12-05 (third round): an update finds the check-in by id and keeps
@@ -119,23 +117,33 @@ sensitive data in the app.
   - The paths, for example `GET /api/checkins?from=&to=` and `GET /api/checkins/:day`.
   - The maximum range per request.
 
-### CHK-007 The check-in history page lists past check-ins
+### CHK-007 The Evening Log page shows last night and the past 30 nights
 - **Status:** accepted
 - **Delivered by:** #73 (design: `docs/design/zora/evening-log.html`)
 - **Acceptance:**
-  1. The page lists check-ins newest first by day, and a single day opens with all its questions
-     and answers.
+  1. The page shows the latest check-in with all its questions and answers, and a strip of the past
+     30 nights with missed nights marked. Choosing a night shows that day.
   2. A day without a check-in shows an empty state, not an error.
   3. Escaping only, never `{@html}`.
-- **Open:** design pending (ADR 0016, `theme.md`); these criteria may change with it.
+- **History:** 2026-12-11: the page follows the design instead of a list (owner).
 
 ### CHK-008 The dashboard widget shows whether tonight's check-in is done
 - **Status:** accepted
 - **Delivered by:** #74 (design: `docs/design/zora/bridge.html`)
 - **Acceptance:**
-  1. The widget shows whether today's check-in (the owner's day, PLT-014) is submitted, and the
-     date of the latest one.
+  1. The widget shows a done mark when today's check-in (the owner's day, PLT-014) is submitted, and
+     the 23:30 time when it is not.
   2. A failed fetch shows the shared error card (ADR 0011 rule 8).
   3. Built from the shared component library only. No answer text is shown on the dashboard
      unless the design decides otherwise.
-- **Open:** design pending (ADR 0016, `theme.md`).
+- **History:** 2026-12-11: the node shows the time or a done mark only (owner).
+
+### CHK-009 The Evening Log shows what was done that day
+- **Status:** accepted
+- **Delivered by:** #145
+- **Acceptance:**
+  1. For the shown day, a panel lists the habits ticked on that date. A day with none shows an empty
+     state.
+  2. The data comes from the habits API; neither module imports the other (ADR 0011).
+- **History:** 2026-12-11: added from the owner's answer; it replaces the design's "Ticked by this log",
+  because check-ins no longer tick habits.
