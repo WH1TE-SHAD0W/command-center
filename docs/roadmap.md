@@ -387,7 +387,7 @@ Split from #57 on 2026-11-29. Every task is built by Claude Code.
 | # | Issue | Implements | Depends on |
 |---|---|---|---|
 | 69 | Add the check-ins schema and its first migration | CHK-001 | #11 |
-| 70 | Submit a nightly check-in | CHK-002, CHK-003, CHK-004 | #68 #69 #58 |
+| 70 ✅ | Submit a nightly check-in | CHK-002, CHK-003, CHK-004 | #68 #69 #58 |
 | 71 | Add the submit_checkin MCP tool | CHK-005 | #70 #15 |
 | 72 | Add read-only check-in HTTP routes for the owner | CHK-006 | #69 #14 |
 | 73 | Show the Evening Log with last night's check-in (page frame) | CHK-007 | #72 #133 |
