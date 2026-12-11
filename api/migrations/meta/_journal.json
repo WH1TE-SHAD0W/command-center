@@ -36,6 +36,13 @@
       "when": 1796546839125,
       "tag": "0004_checkins_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796931180190,
+      "tag": "0005_sleepy_excalibur",
+      "breakpoints": true
     }
   ]
 }

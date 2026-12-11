@@ -137,8 +137,10 @@ npm run build -w web
   spec traceability test fails otherwise. Quote the real summary line in the PR, and never claim a
   pass you didn't see.
 - The same PR updates the public docs (FAC-005): the `README.md` capability list for every
-  requirement it implements, the module's page in `docs/guide/`, the quick start if running
-  changed, and `docs/roadmap.md` for every issue it closes, files or re-links.
+  requirement it implements, the module's page in `docs/guide/`, and the quick start if running
+  changed. It does not edit `docs/roadmap.md`: its PR body names the issue on a `Closes #N` line,
+  and the documenter updates the roadmap after the merge, in one PR per batch, so neighbouring
+  state rows never conflict.
 
 ## 5. The learning loop (ADR 0014)
 

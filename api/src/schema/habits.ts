@@ -9,6 +9,12 @@ export interface XpEntry {
   weight: number;
 }
 
+/** One stat's points in an event's snapshot, decimals, negative for an untick (HAB-007, HAB-010). */
+export interface EventAmount {
+  stat: CharacterStat;
+  amount: number;
+}
+
 /**
  * The habit's kind config (HAB-001), e.g. `{ target, unit }` for a counted habit and `{}` for yes/no.
  * Validated by the kind's own schema in `kinds/habits/` before it is stored.
@@ -50,3 +56,26 @@ export const habits = sqliteTable("habits", {
 
 export type Habit = typeof habits.$inferSelect;
 export type NewHabit = typeof habits.$inferInsert;
+
+/**
+ * One tick or untick of a habit (HAB-007). Append-only: nothing is edited or deleted (ADR 0009).
+ * The day is not stored: it is derived from `occurred_at` with the 03:00 cutoff (HAB-008).
+ */
+export const events = sqliteTable("events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  habitId: integer("habit_id")
+    .notNull()
+    .references(() => habits.id),
+  /** The full datetime the tick happened, backfills included (HAB-007 AC9). */
+  occurredAt: integer("occurred_at", { mode: "timestamp_ms" }).notNull(),
+  /** Signed: +1 for a tick, -1 for an untick (HAB-007 AC3). */
+  value: integer("value").notNull(),
+  /** Snapshot of the points per stat, taken when recorded, so later habit edits never change it. */
+  amounts: text("amounts", { mode: "json" }).$type<EventAmount[]>().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export type HabitEvent = typeof events.$inferSelect;
+export type NewHabitEvent = typeof events.$inferInsert;
