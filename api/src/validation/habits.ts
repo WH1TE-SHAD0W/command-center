@@ -2,6 +2,7 @@ import { z } from "zod";
 import { characterStatSchema } from "../enums/character-stat";
 import { habitKindSchema } from "../enums/habit-kind";
 import { habitScheduleKindSchema } from "../enums/habit-schedule-kind";
+import { ownerDay } from "../time/day";
 
 /**
  * Input validation for the habits, shared by the HTTP routes and the MCP tools (HAB-005 AC1). The
@@ -71,5 +72,23 @@ export const updateHabitSchema = z.object({
   sortPosition: habitFields.sortPosition.optional(),
 });
 
+/**
+ * Logging a tick or an untick (HAB-007 AC3, AC5, AC9). The value is +1 for a tick and -1 for an
+ * untick. The time is a full datetime; when it is not given the event is taken as now. A future
+ * day is refused here and again in the service.
+ */
+export const logHabitEventSchema = z
+  .object({
+    value: z.union([z.literal(1), z.literal(-1)]),
+    occurredAt: z.iso.datetime({ offset: true }).optional(),
+  })
+  // Strict: a note or any other key is refused, since a tick has no note (HAB-007 AC7).
+  .strict()
+  .refine((input) => input.occurredAt === undefined || ownerDay(new Date(input.occurredAt)) <= ownerDay(new Date()), {
+    message: "a future day cannot be ticked",
+    path: ["occurredAt"],
+  });
+
 export type CreateHabitInput = z.input<typeof createHabitSchema>;
 export type UpdateHabitInput = z.input<typeof updateHabitSchema>;
+export type LogHabitEventInput = z.input<typeof logHabitEventSchema>;

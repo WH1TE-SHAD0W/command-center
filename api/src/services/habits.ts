@@ -3,8 +3,18 @@ import type { z } from "zod";
 import type { Db } from "../db";
 import { parseHabitKind } from "../kinds/habits/habit-kinds";
 import { parseHabitSchedule } from "../kinds/habits/habit-schedules";
-import { habits, type Habit, type HabitKindConfig, type HabitScheduleConfig, type XpEntry } from "../schema/habits";
-import { createHabitSchema, updateHabitSchema } from "../validation/habits";
+import { pointsCalculation } from "../kinds/habits/points";
+import {
+  events,
+  habits,
+  type Habit,
+  type HabitEvent,
+  type HabitKindConfig,
+  type HabitScheduleConfig,
+  type XpEntry,
+} from "../schema/habits";
+import { ownerDay } from "../time/day";
+import { createHabitSchema, logHabitEventSchema, updateHabitSchema } from "../validation/habits";
 
 /** The habits' logic, and the only place that queries their table (ADR 0011). */
 
@@ -13,6 +23,14 @@ export class HabitValidationError extends Error {
   constructor(readonly fields: Record<string, string[]>) {
     super("invalid habit input");
     this.name = "HabitValidationError";
+  }
+}
+
+/** A tick or untick of an archived habit is refused (HAB-006 AC2). The id is all it carries. */
+export class HabitArchivedError extends Error {
+  constructor(readonly id: number) {
+    super("habit is archived");
+    this.name = "HabitArchivedError";
   }
 }
 
@@ -156,4 +174,34 @@ export async function archiveHabit(db: Db, id: number): Promise<Habit> {
     .where(and(eq(habits.id, id), isNull(habits.archivedAt)))
     .returning();
   return archived ?? (await getHabit(db, id));
+}
+
+/**
+ * Records a tick (`value` +1) or an untick (`value` -1) as a new append-only event (HAB-007 AC1,
+ * AC3). The event keeps a snapshot of its points per stat, taken from the habit's XP equation now
+ * (HAB-007 AC2, HAB-010), so later edits never change it. The time is the given datetime, or now
+ * (HAB-008 AC1). A future day and an archived or unknown habit are refused (HAB-007 AC5, AC6).
+ */
+export async function logHabitEvent(db: Db, habitId: number, input: unknown): Promise<HabitEvent> {
+  const data = parseShape(logHabitEventSchema, input);
+  const habit = await getHabit(db, habitId);
+  if (habit.archivedAt) throw new HabitArchivedError(habitId);
+
+  const now = new Date();
+  const occurredAt = data.occurredAt ? new Date(data.occurredAt) : now;
+  // The same future-day rule as the schema, checked again on the server (HAB-007 AC5).
+  if (ownerDay(occurredAt) > ownerDay(now)) {
+    throw new HabitValidationError({ occurredAt: ["a future day cannot be ticked"] });
+  }
+
+  const [created] = await db
+    .insert(events)
+    .values({
+      habitId,
+      occurredAt,
+      value: data.value,
+      amounts: pointsCalculation.amounts(habit.xpEquation, data.value),
+    })
+    .returning();
+  return created;
 }
