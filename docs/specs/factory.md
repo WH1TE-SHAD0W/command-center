@@ -74,6 +74,7 @@ end are the factory's promises, at the level you would show a customer.
 | Guard | What it enforces |
 |---|---|
 | `block-dangerous-commands` | blocks destructive shell commands for every agent |
+| `dev-bypass-guard` | blocks committing, deploying or printing the local login bypass (FAC-016) |
 | `bash-guard` | per-agent shell modes: GitHub read-only, fully read-only, docs-only commits, branch push only, PR comments only |
 | `tmp-write-guard` | lets `pr-manager` and `pr-reviewer` write only temp files |
 | `verify-on-stop` | runs typecheck and tests when a session or agent stops |
@@ -152,6 +153,16 @@ end are the factory's promises, at the level you would show a customer.
 - **Delivered by:** #94
 - **Acceptance:**
   1. Specs, tests, fixtures, issues, PRs, lessons and logs use synthetic data only.
+
+### FAC-016 The local login bypass is never committed or deployed
+- **Status:** implemented
+- **Delivered by:** #41 (the guards; the bypass itself is not built yet)
+- **Acceptance:**
+  1. A hook blocks every Claude Code agent from putting `ENVIRONMENT=development` into a committed
+     config file, from giving a deployed worker an `ENVIRONMENT` variable or secret, and from
+     printing, copying, sending or staging a `.dev.vars` file.
+  2. CI fails when a committed config file sets `ENVIRONMENT` to development, or a `.dev.vars` file
+     is tracked. This also covers Hermes workers and people, who run no hook.
 
 ### FAC-008 The whole factory is described in one place
 - **Status:** implemented
