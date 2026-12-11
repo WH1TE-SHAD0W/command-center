@@ -5,7 +5,7 @@ import type { Listener } from "./events";
 import { kitchenQueues } from "./jobs/kitchen";
 import { registerKitchenTools } from "./mcp/kitchen";
 import type { OAuthProps } from "./oauth";
-import { kitchenRoutes } from "./routes";
+import { checkinRoutes, kitchenRoutes } from "./routes";
 
 /** What a module's MCP tools get for one request: the worker's bindings and the token's props. */
 export interface McpContext {
@@ -45,5 +45,6 @@ export interface Module {
 
 /** The explicit module list. Add a module here, and remove it here. */
 export const modules: readonly Module[] = [
+  { name: "checkins", routes: checkinRoutes },
   { name: "kitchen", routes: kitchenRoutes, mcp: registerKitchenTools, queues: kitchenQueues },
 ];

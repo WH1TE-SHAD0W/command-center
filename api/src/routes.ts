@@ -1,8 +1,14 @@
 import { Hono } from "hono";
 import type { AppEnv } from "./app";
+import * as checkins from "./controllers/checkins";
 import * as kitchen from "./controllers/kitchen";
 
 /** The one router (ADR 0011): a group per module, mounted only if `modules.ts` lists it. */
+
+export const checkinRoutes = new Hono<AppEnv>()
+  .onError(checkins.checkinsError)
+  .get("/api/checkins", ...checkins.list)
+  .get("/api/checkins/:day", ...checkins.get);
 
 export const kitchenRoutes = new Hono<AppEnv>()
   .onError(kitchen.kitchenError)

@@ -49,6 +49,9 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **KIT-018** The recipe page shows the preparation steps
 - **KIT-019** The recipe page archives and unarchives a dish, after a confirmation
 
+### Check-ins ([spec](docs/specs/checkins.md))
+- **CHK-006** The owner reads check-ins through read-only HTTP routes
+
 ### Character ([spec](docs/specs/character.md))
 - **CHR-001** The character has up to six stats, from one shared fixed list
 

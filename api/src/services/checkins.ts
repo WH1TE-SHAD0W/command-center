@@ -1,10 +1,9 @@
-import { eq } from "drizzle-orm";
-import type { z } from "zod";
+import { and, desc, eq, gte, lte } from "drizzle-orm";
 import type { Db } from "../db";
 import { type EventBus, eventCatalog } from "../events";
-import { diary, type DiaryEntry } from "../schema/checkins";
+import { diary, type CheckinAnswer, type DiaryEntry } from "../schema/checkins";
 import { ownerDay } from "../time/day";
-import { submitCheckinSchema } from "../validation/checkins";
+import { checkinRangeSchema, daySchema, submitCheckinSchema, type CheckinRange } from "../validation/checkins";
 
 /** The check-ins' logic, and the only place that queries the diary table (ADR 0011). */
 
@@ -42,16 +41,20 @@ export interface CheckinAcknowledgement {
 
 type Fields = Record<string, string[]>;
 
-/** Checks the shape with zod and returns the parsed value, or throws the field errors. */
-function parseShape(input: unknown): z.output<typeof submitCheckinSchema> {
-  const parsed = submitCheckinSchema.safeParse(input);
-  if (parsed.success) return parsed.data;
+function fieldsOf(error: { issues: { path: PropertyKey[]; message: string }[] }): Fields {
   const fields: Fields = {};
-  for (const issue of parsed.error.issues) {
-    const field = issue.path.length > 0 ? issue.path.join(".") : "input";
+  for (const issue of error.issues) {
+    const field = issue.path.length > 0 ? issue.path.map(String).join(".") : "input";
     (fields[field] ??= []).push(issue.message);
   }
-  throw new CheckinValidationError(fields);
+  return fields;
+}
+
+/** Checks the shape with zod and returns the parsed value, or throws the field errors. */
+function parseShape(input: unknown) {
+  const parsed = submitCheckinSchema.safeParse(input);
+  if (!parsed.success) throw new CheckinValidationError(fieldsOf(parsed.error));
+  return parsed.data;
 }
 
 function acknowledge(row: DiaryEntry, duplicate: boolean): CheckinAcknowledgement {
@@ -132,4 +135,53 @@ export async function submitCheckin(
   }
 
   return acknowledge(row, false);
+}
+
+/** The owner's read view of a check-in (CHK-006). The external id and timestamps stay private. */
+export interface CheckinView {
+  id: number;
+  day: string;
+  answers: CheckinAnswer[];
+  submittedAt: string;
+}
+
+/** No check-in exists for the day (CHK-006 AC2). */
+export class CheckinNotFoundError extends Error {
+  constructor() {
+    super("check-in not found");
+  }
+}
+
+const view = (row: DiaryEntry): CheckinView => ({
+  id: row.id,
+  day: row.day,
+  answers: row.answers,
+  submittedAt: row.submittedAt.toISOString(),
+});
+
+/** Parses the range, or throws `CheckinValidationError` (CHK-006 AC2). */
+export function parseCheckinRange(input: unknown): CheckinRange {
+  const parsed = checkinRangeSchema.safeParse(input);
+  if (!parsed.success) throw new CheckinValidationError(fieldsOf(parsed.error));
+  return parsed.data;
+}
+
+/** The check-ins from `from` to `to`, both included, newest first (CHK-006 AC1). */
+export async function listCheckins(db: Db, input: unknown): Promise<CheckinView[]> {
+  const range = parseCheckinRange(input);
+  const rows = await db
+    .select()
+    .from(diary)
+    .where(and(gte(diary.day, range.from), lte(diary.day, range.to)))
+    .orderBy(desc(diary.day));
+  return rows.map(view);
+}
+
+/** One check-in by its day, or `CheckinNotFoundError` (CHK-006 AC1, AC2). */
+export async function getCheckinByDay(db: Db, day: string): Promise<CheckinView> {
+  const parsed = daySchema.safeParse(day);
+  if (!parsed.success) throw new CheckinValidationError(fieldsOf(parsed.error));
+  const [row] = await db.select().from(diary).where(eq(diary.day, day)).limit(1);
+  if (!row) throw new CheckinNotFoundError();
+  return view(row);
 }
