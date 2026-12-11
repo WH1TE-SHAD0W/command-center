@@ -498,6 +498,9 @@ and the agents write the rest of the public docs.
 | 180 | Documenter writes the README list and the roadmap prose | documenter scope | waits on #228 |
 | 184 | One script gathers a ticket for every agent | CI script | waits on #228 |
 | 185 | Check the PR body structure in CI | CI check | waits on #228 |
+| 181, 182 | Decision sheets and the 48-hour default | FAC-010, FAC-011 (retired) | closed, not planned |
+| 183 | Auto-merge implementation PRs that meet the spec gate | FAC-012 (ADR 0022) | not approved yet |
+| 186 | Set status labels from pull request events | FAC-013 AC3 (ADR 0022) | not approved yet |
 
 ### Ideas, not decided
 
