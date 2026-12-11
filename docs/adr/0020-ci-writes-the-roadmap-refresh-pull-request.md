@@ -1,6 +1,6 @@
 # 0020. Let CI write to its own roadmap refresh pull request, and to nothing else
 
-- **Status:** Accepted
+- **Status:** Accepted, narrowed by [ADR 0021](0021-keep-only-the-roadmap-status-automatic-and-let-agents-write-the-docs.md) (the README list is no longer generated; the job writes only the roadmap's status view)
 - **Date:** 2026-12-05
 - **Source:** Owner's decision on 2026-12-05, recorded as the decision that FAC-015 left open
   (`docs/specs/factory.md`, FAC-015 and its History line); FAC-012 item 6, added by the FAC-015 spec

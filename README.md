@@ -61,6 +61,10 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **HAB-003** A habit holds every field the owner gives it
 - **HAB-004** A habit feeds one or several character stats through an XP equation
 
+### Nightly check-ins ([spec](docs/specs/checkins.md))
+- **CHK-002** Hermes submits a check-in in one call, and a second one for the same day is refused
+- **CHK-003** The API works out the check-in's day, and Hermes may backfill
+
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer
 - **THM-002** Modules and the API return meaning, never display words or colours
@@ -79,6 +83,7 @@ How the app is built, as promises the factory keeps:
 - **FAC-006** The factory learns after every phase
 - **FAC-007** Personal data never enters the repository
 - **FAC-008** The whole factory is described in one place
+- **FAC-016** The local login bypass is never committed or deployed
 - **FAC-014** The factory files describe this repository
 
 ## Docs

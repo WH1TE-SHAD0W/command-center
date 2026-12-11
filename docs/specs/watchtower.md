@@ -17,14 +17,14 @@ probe silent" alert, and the failed-job alert, which was dropped.
 ### WTC-001 Targets are stored in a D1 table, one per monitored service
 - **Status:** accepted
 - **Acceptance:**
-  1. Each target is one row. A provider-backed target records its provider and the provider's
-     monitor id, and that pair is unique.
+  1. Each target is one row in `watchtower_targets`: name, type (its check kind, WTC-005), provider,
+     the provider's monitor id (that pair is unique), muted, current alert state and `archived_at`.
+     Alert history (WTC-009) is a second table, `watchtower_alerts`.
   2. At first the only targets are UptimeRobot's monitors (WTC-003); other services are registered
      as targets later.
   3. Targets are archived, never deleted (ADR 0009).
-- **Open:**
-  - The table name and its fields.
-  - Whether a synced monitor that disappears from UptimeRobot archives its target.
+  4. A target whose monitor disappears from UptimeRobot is archived.
+- **History:** 2026-12-11: services are one table with a second for alert history, and a monitor deleted in UptimeRobot is archived (owner).
 
 ### WTC-002 UptimeRobot is a swappable connector under the watchtower
 - **Status:** accepted
@@ -35,7 +35,8 @@ probe silent" alert, and the failed-job alert, which was dropped.
      tool; a test runs the module against a fake provider.
   3. It calls UptimeRobot's API with a read-only API key held as a secret. The key is never
      logged, never returned and never in an error.
-- **Open:** the secret's name.
+- **Default:** the secret is `UPTIMEROBOT_API_KEY`.
+- **History:** 2026-12-11: the secret name was settled.
 
 ### WTC-003 The connector syncs UptimeRobot's monitors into targets automatically
 - **Status:** accepted
@@ -43,9 +44,9 @@ probe silent" alert, and the failed-job alert, which was dropped.
   1. A scheduled run (PLT-015) makes every UptimeRobot monitor exist as exactly one target, with
      its provider and monitor id.
   2. A new monitor adds one target; running the sync twice creates no duplicate.
-- **Open:**
-  - The cron interval.
-  - What happens to a target whose monitor disappears (see WTC-001).
+  3. The sync runs every 5 minutes.
+  4. A target whose monitor is gone is archived (WTC-001).
+- **History:** 2026-12-11: every 5 minutes, and the owner approves adding `triggers.crons` through #104.
 
 ### WTC-004 No check data from UptimeRobot is stored in D1; history is read live
 - **Status:** accepted
@@ -53,7 +54,8 @@ probe silent" alert, and the failed-job alert, which was dropped.
   1. No table stores UptimeRobot's check results or response times.
   2. A target's status and check history come from UptimeRobot through the connector when they are
      asked for.
-- **Open:** caching of live reads, given UptimeRobot's API rate limits.
+- **Default:** live reads may be cached for up to 5 minutes, without being stored in D1.
+- **History:** 2026-12-11: caching settled.
 
 ### WTC-005 Check kinds are pluggable, and only HTTPS is used now
 - **Status:** accepted
@@ -63,31 +65,26 @@ probe silent" alert, and the failed-job alert, which was dropped.
   2. Adding a kind is one new file plus one map entry (ADR 0011 rule 4).
   3. An unknown kind key is refused.
 
-### WTC-006 A target's status is up or down, from its last check
+### WTC-006 A target's status is up, down or no data, from its last check
 - **Status:** accepted
 - **Acceptance:**
-  1. The status is exactly `up` or `down` (one enum file in `api/src/enums/`), taken from the
+  1. The status is exactly `up`, `down` or `no_data` (one enum file in `api/src/enums/`), taken from the
      target's last check.
-- **Open:** what a target shows before its first check, or while its monitor is paused in
-  UptimeRobot.
+  2. A target that was never checked, or whose monitor is paused, is `no_data`.
+- **History:** 2026-12-11: paused or never-checked targets show "no data" (owner).
 
 ### WTC-007 The worker alerts through Telegram when a target stays down
 - **Status:** accepted
 - **Acceptance:**
-  1. When a target has been down for more than N minutes, one alert is sent. No further alert is
+  1. When a target has been down for more than 5 minutes, one alert is sent. No further alert is
      sent while it stays down.
   2. When it comes back up, one recovery alert is sent.
   3. The API worker sends the alerts itself through the Telegram Bot API, with its own bot token
      held as a secret; Hermes is not involved.
   4. An alert carries no personal data, and the token is never logged.
-- **Open:**
-  - N.
-  - How "down for more than N minutes" and "one alert per transition" work while no UptimeRobot
-    data is stored in D1 (WTC-004). Storing this app's own alert state looks consistent with that,
-    but the owner has not confirmed it.
-  - The names of the bot token and chat id secrets.
-  - The alert wording.
-  - Is a recovery alert sent only after a down alert was sent?
+  5. The app keeps its own alert state in D1; check results are still not copied (WTC-004).
+- **Default:** the secrets are `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; an alert names the service, its state and since when; a recovery alert follows only a sent down alert.
+- **History:** 2026-12-11: 5 minutes, and the app's own alert state in D1 (owner).
 
 ### WTC-008 A target can be muted, and a muted target sends no alerts
 - **Status:** accepted
@@ -102,21 +99,17 @@ probe silent" alert, and the failed-job alert, which was dropped.
 - **Acceptance:**
   1. Each down and recovery alert is recorded with its target, its type and the time it was sent.
   2. Alert history is never deleted (ADR 0009).
-- **Open:** confirm that storing alert history (this app's own records) fits "no data from
-  UptimeRobot in D1" (WTC-004).
+- **History:** 2026-12-11: the owner confirmed that the app's own alert history is stored.
 
-### WTC-010 Hermes reads status and adds or pauses targets over MCP
+### WTC-010 Hermes reads status and history and mutes targets over MCP
 - **Status:** accepted
 - **Acceptance:**
-  1. Tools read every target's status, add a target, and pause or unpause one, and `watchtower` is
+  1. Tools read every target's status and history, and mute or unmute one, and `watchtower` is
      listed in `modules.ts`. The tools only validate and call the watchtower service.
-  2. For a provider-backed target, adding or pausing only registers or mutes it here; the monitor
-     itself stays managed in UptimeRobot, and no tool writes to UptimeRobot.
+  2. No tool adds a target or writes to UptimeRobot; monitors are managed there.
   3. Input is validated server-side; errors return text Hermes can relay.
-- **Open:**
-  - The tool names.
-  - How adding a target relates to the automatic sync (WTC-003) for UptimeRobot monitors.
-  - The owner said this requirement "might change at this stage".
+- **Default:** the tools are `list_targets`, `get_target_history`, `mute_target` and `unmute_target`.
+- **History:** 2026-12-11: monitors are managed in UptimeRobot, so Hermes reads and mutes only (owner).
 
 ### WTC-011 The watchtower has HTTP routes for the owner
 - **Status:** accepted
@@ -125,14 +118,25 @@ probe silent" alert, and the failed-job alert, which was dropped.
      read live (WTC-004). There is no `DELETE` route.
   2. Invalid input gets `400`, and an unknown target `404`.
   3. Every route is behind the Access check (PLT-002); without it, `401`.
-- **Open:**
-  - The paths.
-  - Whether the browser can also mute or pause a target, and read the alert history.
+  4. Routes also mute and unmute a target and list the alert history.
+- **Default:** `GET /api/watchtower/targets`, `GET /api/watchtower/targets/:id/history`, `POST /api/watchtower/targets/:id/mute` and `/unmute`, and `GET /api/watchtower/alerts`.
+- **History:** 2026-12-11: the browser also reads history and mutes (owner).
 
 ### WTC-012 The dashboard widget shows every target's status
 - **Status:** accepted
 - **Acceptance:**
-  1. The widget shows every non-archived target as up or down, through WTC-011.
+  1. The widget shows every non-archived target as up, down or no data, through WTC-011.
   2. A failed fetch shows the shared error card (ADR 0011 rule 8); no targets shows an empty state.
   3. Built from the shared component library only. Escaping only.
-- **Open:** design pending (ADR 0016, `theme.md`).
+  4. It shows 14 days of history.
+  5. The header fault badge counts down targets only, and otherwise shows that all is fine.
+- **History:** 2026-12-11: 14 days of history and a badge that counts down services (owner).
+
+### WTC-013 The Systems page shows each target's last 30 days
+- **Status:** accepted
+- **Acceptance:**
+  1. The page shows every non-archived target with its status and 30 days of history, through
+     WTC-011.
+  2. A failed fetch shows the shared error card; no targets shows an empty state.
+  3. Escaping only. No wiring diagram, "degraded" state or "next check" is shown.
+- **History:** 2026-12-11: added from the owner's answers. The wiring diagram comes later.

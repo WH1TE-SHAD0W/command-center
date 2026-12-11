@@ -164,10 +164,9 @@ Nothing here belongs to a single module.
   2. An entry only calls a module's service (ADR 0011 rule 1), and entries exist only for modules
      listed in `modules.ts` (rule 2).
   3. A test invokes the handler with a synthetic event and shows that each listed entry runs.
-- **Open:**
-  - Adding `triggers.crons` to the API's `wrangler.jsonc` needs the owner's explicit OK.
-  - The cron expression or expressions, and how an entry picks the trigger it runs on.
-  - What happens to the other entries when one throws.
+  4. The API's `wrangler.jsonc` has one cron trigger, every 5 minutes.
+- **Default:** every entry runs on that trigger, and one that throws is recorded and does not stop the others.
+- **History:** 2026-12-11: every 5 minutes; the owner approves `triggers.crons` through #104.
 
 ### PLT-016 AI models the API runs itself run on Cloudflare Workers AI
 - **Status:** accepted
@@ -178,6 +177,7 @@ Nothing here belongs to a single module.
   3. Every call goes through a connector (ADR 0011 rule 6): services never use the AI binding
      directly, and tests run against a fake model.
   4. This covers only the API's own calls. Hermes keeps its own models.
-- **Open:**
-  - What an action does when the model call fails or the allocation is used up.
-  - Which data may be sent to a model, in particular check-in answers.
+  5. A failed model call, or a used-up allocation, never fails the action that asked for it.
+  6. Idea titles and notes and recipe text may be sent to a model. Check-in answers and habit notes
+     may not.
+- **History:** 2026-12-11: failure behaviour and allowed data settled; the owner approves the AI binding through #157.

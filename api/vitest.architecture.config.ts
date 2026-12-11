@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
@@ -46,6 +47,42 @@ const factoryFiles = [
   ...claudeTree.filter((f) => /\.(md|json|mjs)$/.test(f)),
 ];
 
+// FAC-016: run the bypass hook on sample tool calls, and collect the files that could switch it on.
+const dev = '"ENVIRONMENT": "development"';
+const samples: [name: string, expected: boolean, input: Record<string, string>][] = [
+  ["edit wrangler config", true, { file_path: "api/wrangler.jsonc", new_string: `"vars": { ${dev} }` }],
+  ["write a workflow", true, { file_path: ".github/workflows/x.yml", content: "ENVIRONMENT: development" }],
+  ["deploy with the variable", true, { command: "npx wrangler deploy --var ENVIRONMENT:development" }],
+  ["set it as a secret", true, { command: "npx wrangler secret put ENVIRONMENT" }],
+  ["shell edit of the config", true, { command: `echo '${dev}' >> api/wrangler.jsonc` }],
+  ["print the secrets file", true, { command: "cat api/.dev.vars" }],
+  ["stage the secrets file", true, { command: "git add -f api/.dev.vars" }],
+  ["read it in PowerShell", true, { command: "Get-Content api\\.dev.vars" }],
+  ["create the local file", false, { command: "echo ENVIRONMENT=development > api/.dev.vars" }],
+  ["write the local file", false, { file_path: "api/.dev.vars", content: "ENVIRONMENT=development" }],
+  ["set it in a test", false, { file_path: "api/test/x.test.ts", content: `{ ${dev} }` }],
+  ["compare it in code", false, { file_path: "api/src/x.ts", content: 'env.ENVIRONMENT === "development"' }],
+  ["commit about it", false, { command: 'git commit -m "ignore .dev.vars"' }],
+];
+const hook = samples.map(([name, expected, tool_input]) => {
+  const run = spawnSync(process.execPath, [`${repoRoot}.claude/hooks/dev-bypass-guard.mjs`], {
+    input: JSON.stringify({ tool_input }),
+    encoding: "utf8",
+  });
+  if (run.status !== 0) throw new Error(`dev-bypass-guard failed on "${name}": ${run.stderr}`);
+  return { name, expected, blocked: run.stdout.includes('"deny"') };
+});
+const tracked = execFileSync("git", ["ls-files"], { cwd: repoRoot, encoding: "utf8" }).split("\n");
+const bypass = {
+  hook,
+  settings: readFileSync(`${repoRoot}.claude/settings.json`, "utf8"),
+  gitignore: readFileSync(`${repoRoot}.gitignore`, "utf8"),
+  trackedDevVars: tracked.filter((f) => /(^|\/)\.dev\.vars$/.test(f)),
+  configs: read(
+    tracked.filter((f) => /(^|\/)(wrangler\.(jsonc|json|toml)|package\.json|\.dev\.vars\.example)$|^\.github\//.test(f)),
+  ),
+};
+
 export default defineConfig({
   test: {
     name: "architecture",
@@ -59,6 +96,7 @@ export default defineConfig({
       factoryFiles: read(factoryFiles),
       claudeTree,
       repoTree,
+      bypass,
     },
   },
 });

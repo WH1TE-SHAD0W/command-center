@@ -18,20 +18,16 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
 - **Status:** accepted
 - **Delivered by:** #78
 - **Acceptance:**
-  1. An idea has an id, an `external_id` (unique when present), a title, a note (the raw text), a
-     source (free text: the meetup or event), `captured_at`, the people met (a JSON list), a status
-     (one enum file, `api/src/enums/idea-status.ts`), `archived_at`, `created_at` and `updated_at`.
+  1. An idea (table `ideas_ideas`) has an auto-increment integer id, an `external_id` (unique when present), a title, a note (the raw text), a
+     source (free text: the meetup or event), `captured_at`, the people met (a JSON list of `{ name, note }`), a status, `new`, `exploring`, `done` or `dropped` (one enum file,
+     `api/src/enums/idea-status.ts`), `status_changed_at`, an empty embedding (IDA-012), `archived_at`, `created_at` and `updated_at`.
   2. There is no category, no tag, no blueprint and no meetup table.
   3. Nothing is deleted (ADR 0009).
   4. The migration is generated into `api/migrations/` (ADR 0013), and a synthetic idea
      round-trips through the local D1 unchanged.
-- **Open:**
-  - The table name (`ideas_ideas` proposed).
-  - The id type (kitchen chose a text UUID).
-  - The status values, for example `new`, `exploring`, `done`, `dropped`.
-  - Is `external_id` required, or optional for ideas captured in the browser (IDA-010)?
-  - The people shape: a list of names, or `[{ name, note }]`.
-  - Whether the meetup date is its own field, or `captured_at` is enough.
+  5. `captured_at` serves as the meetup date; there is no separate date field.
+- **Default:** `external_id` is optional, for ideas captured in the browser.
+- **History:** 2026-12-11: table, id, statuses, people shape and an embedding column settled by the owner.
 
 ### IDA-002 Capturing an idea is idempotent, and repeated ideas are welcome
 - **Status:** accepted
@@ -46,19 +42,17 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
      `external_id`). A future date is refused.
   5. An empty title or note, or a malformed people list, is refused with a field-level error.
   6. The note and the people are never logged and never echoed in an error.
-- **Open:** the maximum length of the title and the note.
+- **Default:** a title is at most 200 characters and a note at most 10,000.
+- **History:** 2026-12-11: lengths settled.
 
 ### IDA-003 An idea can be corrected and triaged by status
 - **Status:** accepted
 - **Delivered by:** #80
 - **Acceptance:**
   1. An update changes only the given fields (title, note, source, people) and re-validates them.
-  2. Changing the status moves an idea to another status. A transition that is not allowed is
-     refused with an error naming both statuses.
+  2. Any status can change to any other, and the change sets `status_changed_at`.
   3. An unknown id is refused with a not-found error.
-- **Open:**
-  - Which status transitions are allowed, or any status to any status.
-  - Whether a status change records when it happened (for example `status_changed_at`).
+- **History:** 2026-12-11: any status can move to any other, and the time is stored (owner).
 
 ### IDA-004 An idea can be archived and unarchived, never deleted
 - **Status:** accepted
@@ -75,14 +69,12 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
 - **Acceptance:**
   1. An FTS5 index covers the ideas and stays correct after capture, update and archive; its
      migration is in the shared `api/migrations/` folder.
-  2. Search matches title and note, ignoring case and accents: a query without accents finds text
+  2. Search matches title, note, source and people, ignoring case and accents: a query without accents finds text
      with them.
   3. Results can be filtered by status, and archived ideas are left out unless asked for.
   4. An empty query returns the newest ideas, paginated. The query is parameterised.
-- **Open:**
-  - Whether the index also covers the source and the people.
-  - How the index stays in sync: SQL triggers (as kitchen chose for #20) or the service.
-  - The maximum query length.
+- **Default:** SQL triggers keep the index in step; a query is at most 200 characters.
+- **History:** 2026-12-11: search also covers source and people (owner).
 
 ### IDA-006 Hermes captures, searches and reads ideas through MCP tools
 - **Status:** accepted
@@ -93,10 +85,9 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
   2. Their input is validated with the same schemas as the service.
   3. The capture tool returns the idea's id and the duplicate flag.
   4. Errors return text Hermes can relay, without echoing the note or the people.
-- **Open:**
-  - The tool names (`capture_idea`, `search_ideas`, `list_ideas` and `get_idea` proposed).
-  - Whether Hermes may also triage over MCP (update, change status, archive), or only the browser
-    does.
+  5. Tools also update an idea, change its status, and archive and unarchive it.
+- **Default:** `capture_idea`, `search_ideas`, `list_ideas`, `get_idea`, `update_idea`, `set_idea_status`, `archive_idea` and `unarchive_idea`.
+- **History:** 2026-12-11: Hermes may also change ideas (owner).
 
 ### IDA-007 The ideas have HTTP routes for the owner
 - **Status:** accepted
@@ -104,11 +95,11 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
 - **Acceptance:**
   1. Routes list ideas with an optional search query and status filter, get one by id, create,
      update, change the status, and archive and unarchive. There is no `DELETE` route.
-  2. Invalid input gets `400` with field errors, a disallowed status change `409`, and an unknown
+  2. Invalid input gets `400` with field errors, and an unknown
      id `404`.
   3. Every route is behind the Access check (PLT-002); without it, `401`.
-- **Open:** the paths, for example `GET` and `POST /api/ideas`, `GET` and `PATCH /api/ideas/:id`,
-  `POST /api/ideas/:id/status`, `POST /api/ideas/:id/archive` and `POST /api/ideas/:id/unarchive`.
+- **Default:** `GET` and `POST /api/ideas`, `GET` and `PATCH /api/ideas/:id`, and `POST /api/ideas/:id/status`, `/archive` and `/unarchive`.
+- **History:** 2026-12-11: no status change is refused any more (IDA-003).
 
 ### IDA-008 The backlog page lists and searches ideas
 - **Status:** accepted
@@ -119,19 +110,19 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
   2. A search box uses IDA-005, and a query without accents finds text with them.
   3. No ideas, or no matches, shows an empty state.
   4. Built from the shared component library only. Escaping only, never `{@html}`.
-- **Open:** design pending (ADR 0016, `theme.md`). The node or map view belongs to IDA-012, not
-  here.
+  5. Each status has its own colour, from the theme (THM-002).
+- **History:** 2026-12-11: the owner chose a searchable list now.
 
-### IDA-009 Each idea has a page with triage controls
+### IDA-009 An idea's details open in a side panel with triage controls
 - **Status:** accepted
 - **Delivered by:** #85 (design: `docs/design/zora/star-chart.html`)
 - **Acceptance:**
-  1. The page shows the title, note, source, date, people and status.
+  1. The panel shows the title, note, source, date, people and status.
   2. Status and archive controls go through IDA-007; a refused change shows the API's error.
-  3. An archived idea still opens, marked archived, with an unarchive control. An unknown id shows
-     a 404 page.
+  3. An archived idea still opens, marked archived, with an unarchive control. An unknown id shows a
+     not-found state.
   4. Escaping only, never `{@html}`.
-- **Open:** design pending (ADR 0016, `theme.md`).
+- **History:** 2026-12-11: details open in a side panel; there is no page per idea (owner).
 
 ### IDA-010 The owner captures and edits ideas in the browser
 - **Status:** accepted
@@ -148,6 +139,7 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
 
 ### IDA-011 The dashboard widget shows what waits for triage
 - **Status:** accepted
+- **Deferred:** not on the home page for now.
 - **Delivered by:** #87 (no Bridge node in the design yet)
 - **Acceptance:**
   1. The widget shows the number of ideas in the initial status and the newest idea's title.
@@ -156,13 +148,14 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
 - **Open:**
   - Design pending (ADR 0016, `theme.md`).
   - Whether this needs a small summary endpoint, or the list route (IDA-007) is enough.
+- **History:** 2026-12-11: the owner keeps ideas off the home page for now.
 
 ### IDA-012 Ideas are grouped by meaning through embeddings the API makes itself
 - **Status:** accepted
 - **Delivered by:** #88 (later stage)
 - **Acceptance:**
   1. When an idea is captured or its title or note changes, the API makes an embedding of it with
-     its own model call (Workers AI) and stores the vector.
+     its own model call (Workers AI) and stores the vector in the idea's embedding column in D1.
   2. Embedding runs in the background (Cloudflare Queues, ADR 0011 rule 3): capture does not wait
      for it and still succeeds when the model call fails. A failed embedding is retried, and an
      idea without a vector is reported, not hidden.
@@ -170,13 +163,8 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
      layout of the whole backlog.
   4. Existing ideas can be embedded in one backfill run.
   5. The note is never logged.
-- **Open:**
-  - The model, and whether the vectors live in Vectorize or in D1.
-  - The new bindings (AI, and maybe Vectorize and a queue) change `wrangler.jsonc`: they need the
-    owner's explicit OK, and maybe an ADR.
-  - Whether the embedding provider is a connector (ADR 0011 rule 6), so that it can be swapped.
-  - The note text leaves D1 for the model (Workers AI runs on Cloudflare). Is that acceptable?
-  - The node or map visual itself needs a UI design first.
+- **Open:** the model, and how the 2D constellation map works and looks; both are designed later.
+- **History:** 2026-12-11: vectors in an embedding column in D1, made from title and note; AI binding approved (owner).
 
 ### IDA-013 Event connectors bring real events in as the source of an idea
 - **Status:** accepted

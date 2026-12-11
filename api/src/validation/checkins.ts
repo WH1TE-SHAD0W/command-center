@@ -1,9 +1,19 @@
 import { z } from "zod";
 
 /**
- * Input validation for the owner's check-in reads (CHK-006). A day is `YYYY-MM-DD` and must be a
- * real calendar day. A range is inclusive and at most `CHECKIN_RANGE_DAYS` days long (CHK-006
- * Default: 366, so a leap year fits within about one year).
+ * Input validation for the check-ins, shared by the MCP tools (CHK-005). The limits are the
+ * owner's (CHK-002 AC5) and the defaults recorded in the check-ins spec: an external id of 1 to 200
+ * characters, a question that is not blank, and an answer that may be empty.
+ */
+export const CHECKIN_LIMITS = {
+  answers: 20,
+  text: 2000,
+  externalId: 200,
+} as const;
+
+/**
+ * The owner's reads (CHK-006). A day is `YYYY-MM-DD` and must be a real calendar day. A range is
+ * inclusive and at most `CHECKIN_RANGE_DAYS` days long (CHK-006 Default: 366).
  */
 export const CHECKIN_RANGE_DAYS = 366;
 
@@ -48,3 +58,28 @@ export const checkinRangeSchema = z
   });
 
 export type CheckinRange = z.infer<typeof checkinRangeSchema>;
+
+/** One question and its answer, both plain strings (CHK-002 AC5). Unknown keys are refused. */
+export const checkinAnswerSchema = z.strictObject({
+  question: z
+    .string()
+    .max(CHECKIN_LIMITS.text)
+    .refine((question) => question.trim().length > 0, { message: "must not be blank" }),
+  answer: z.string().max(CHECKIN_LIMITS.text),
+});
+
+/**
+ * The submit input (CHK-002 AC1). Unknown keys are refused, so habit ticks cannot be sent with a
+ * check-in (HAB-012 is retired). `day` is optional: without it the API works the day out (CHK-003).
+ */
+export const submitCheckinSchema = z.strictObject({
+  externalId: z.string().trim().min(1).max(CHECKIN_LIMITS.externalId),
+  answers: z.array(checkinAnswerSchema).min(1).max(CHECKIN_LIMITS.answers),
+  day: z
+    .string()
+    .regex(DAY_SHAPE, { message: "must be a day as YYYY-MM-DD" })
+    .refine(isCalendarDay, { message: "must be a real calendar day" })
+    .optional(),
+});
+
+export type SubmitCheckinInput = z.input<typeof submitCheckinSchema>;
