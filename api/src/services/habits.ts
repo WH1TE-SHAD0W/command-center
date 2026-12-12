@@ -1,8 +1,10 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lt } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "../db";
-import { parseHabitKind } from "../kinds/habits/habit-kinds";
-import { parseHabitSchedule } from "../kinds/habits/habit-schedules";
+import type { HabitKind } from "../enums/habit-kind";
+import type { HabitScheduleKind } from "../enums/habit-schedule-kind";
+import { habitKinds, parseHabitKind } from "../kinds/habits/habit-kinds";
+import { habitSchedules, parseHabitSchedule } from "../kinds/habits/habit-schedules";
 import { pointsCalculation } from "../kinds/habits/points";
 import {
   events,
@@ -204,4 +206,119 @@ export async function logHabitEvent(db: Db, habitId: number, input: unknown): Pr
     })
     .returning();
   return created;
+}
+
+/** One active habit for one owner's day: its tick state and whether it is due (HAB-009 AC1). */
+export interface DayHabit {
+  id: number;
+  name: string;
+  description: string | null;
+  kind: HabitKind;
+  kindConfig: HabitKindConfig;
+  schedule: HabitScheduleKind;
+  sortPosition: number;
+  /** The sum of the day's event values: a tick is +1, an untick -1 (HAB-007 AC3). */
+  count: number;
+  /** The kind's completion for the day, 0..1 (HAB-001 AC3). */
+  completion: number;
+  /** Not ticked, done, or counted against the target: done once the completion reaches 1. */
+  done: boolean;
+  /** Due by the schedule (HAB-002 AC4). Says nothing about a miss: nothing is ever missed (HAB-009 AC2). */
+  due: boolean;
+}
+
+const MS_PER_DAY = 86_400_000;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The ISO weekday (Monday = 1 .. Sunday = 7) of a `YYYY-MM-DD` day. */
+function isoWeekdayOf(day: string): number {
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return weekday === 0 ? 7 : weekday;
+}
+
+/** The `YYYY-MM-DD` day `days` days away (negative: before). Calendar arithmetic only. */
+function shiftDay(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+/**
+ * Every active habit for one owner's day, in manual order, each with its tick state and its due
+ * flag (HAB-009 AC1, HAB-002 AC4). Archived habits are left out (HAB-006 AC2). Nothing is marked
+ * missed (HAB-009 AC2). The day's events come from the ledger in one range read; the owner's day
+ * of each event is derived with the 03:00 cutoff (HAB-008), so a rolling window counts back from
+ * the given day and never past it.
+ */
+export async function listHabitsForDay(db: Db, day: string): Promise<DayHabit[]> {
+  if (!DAY_PATTERN.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) {
+    throw new HabitValidationError({ day: ["a day must be YYYY-MM-DD"] });
+  }
+
+  const active = await db
+    .select()
+    .from(habits)
+    .where(isNull(habits.archivedAt))
+    .orderBy(asc(habits.sortPosition), asc(habits.id));
+  if (active.length === 0) return [];
+
+  // The longest trailing window any active schedule counts over, so one range read covers them all.
+  const longest = Math.max(
+    1,
+    ...active.map((habit) => habitSchedules[habit.schedule].windowDays?.(habit.scheduleConfig) ?? 1),
+  );
+  // An owner's day X lies within [X 02:00 UTC, X+1 03:00 UTC), so these bounds cover every window
+  // day; the exact owner's day is then checked per event.
+  const from = new Date(Date.parse(`${shiftDay(day, -(longest - 1))}T00:00:00Z`));
+  const until = new Date(Date.parse(`${shiftDay(day, 2)}T00:00:00Z`));
+  const rows = await db
+    .select()
+    .from(events)
+    .where(and(gte(events.occurredAt, from), lt(events.occurredAt, until)));
+
+  // habit id -> owner's day -> sum of the values (HAB-007 AC3).
+  const sums = new Map<number, Map<string, number>>();
+  for (const row of rows) {
+    const perDay = sums.get(row.habitId) ?? new Map<string, number>();
+    const eventDay = ownerDay(row.occurredAt);
+    perDay.set(eventDay, (perDay.get(eventDay) ?? 0) + row.value);
+    sums.set(row.habitId, perDay);
+  }
+
+  return active.map((habit) => {
+    const perDay = sums.get(habit.id) ?? new Map<string, number>();
+    const count = perDay.get(day) ?? 0;
+    const completion = habitKinds[habit.kind].completion(habit.kindConfig, count);
+    const done = completion >= 1;
+
+    const schedule = habitSchedules[habit.schedule];
+    const window = schedule.windowDays?.(habit.scheduleConfig) ?? 1;
+    let netCountInWindow = 0;
+    for (let back = 0; back < window; back++) {
+      netCountInWindow += perDay.get(shiftDay(day, -back)) ?? 0;
+    }
+    const due = schedule.isDue(habit.scheduleConfig, {
+      isoWeekday: isoWeekdayOf(day),
+      doneToday: done,
+      netCountInWindow,
+    });
+
+    return {
+      id: habit.id,
+      name: habit.name,
+      description: habit.description,
+      kind: habit.kind,
+      kindConfig: habit.kindConfig,
+      schedule: habit.schedule,
+      sortPosition: habit.sortPosition,
+      count,
+      completion,
+      done,
+      due,
+    };
+  });
+}
+
+/** Today's list: the owner's day of the given instant, with the 03:00 cutoff (HAB-008 AC1). */
+export async function listTodayHabits(db: Db, now: Date = new Date()): Promise<{ day: string; habits: DayHabit[] }> {
+  const day = ownerDay(now);
+  return { day, habits: await listHabitsForDay(db, day) };
 }
