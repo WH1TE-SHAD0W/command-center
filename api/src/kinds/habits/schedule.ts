@@ -14,4 +14,9 @@ export interface DueContext {
 export interface HabitScheduleDefinition<Config> {
   readonly configSchema: z.ZodType<Config>;
   isDue(config: Config, context: DueContext): boolean;
+  /**
+   * The trailing window in days, counted back from the day, that `netCountInWindow` covers. Only
+   * rolling-window schedules give one; the others count the day alone (HAB-009).
+   */
+  windowDays?(config: Config): number;
 }
