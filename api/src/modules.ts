@@ -3,9 +3,10 @@ import type { Hono } from "hono";
 import type { AppEnv, Bindings } from "./app";
 import type { Listener } from "./events";
 import { kitchenQueues } from "./jobs/kitchen";
+import { registerHabitTools } from "./mcp/habits";
 import { registerKitchenTools } from "./mcp/kitchen";
 import type { OAuthProps } from "./oauth";
-import { checkinRoutes, kitchenRoutes } from "./routes";
+import { checkinRoutes, habitRoutes, kitchenRoutes } from "./routes";
 
 /** What a module's MCP tools get for one request: the worker's bindings and the token's props. */
 export interface McpContext {
@@ -46,5 +47,6 @@ export interface Module {
 /** The explicit module list. Add a module here, and remove it here. */
 export const modules: readonly Module[] = [
   { name: "checkins", routes: checkinRoutes },
+  { name: "habits", routes: habitRoutes, mcp: registerHabitTools },
   { name: "kitchen", routes: kitchenRoutes, mcp: registerKitchenTools, queues: kitchenQueues },
 ];

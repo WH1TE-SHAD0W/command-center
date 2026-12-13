@@ -10,6 +10,9 @@ export const checkinRoutes = new Hono<AppEnv>()
   .get("/api/checkins", ...checkins.list)
   .get("/api/checkins/:day", ...checkins.get);
 
+/** The habits' HTTP routes come with #123; until then the group is empty, and the MCP tools serve Hermes. */
+export const habitRoutes = new Hono<AppEnv>();
+
 export const kitchenRoutes = new Hono<AppEnv>()
   .onError(kitchen.kitchenError)
   .get("/api/kitchen/recipes", ...kitchen.list)
