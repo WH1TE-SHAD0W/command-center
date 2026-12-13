@@ -59,8 +59,10 @@ the owner is the captain, and Hermes is the mind that knows them.
   2. The home page still shows every module's widget, and anything in a fault state is visible
      without scrolling.
   3. Pages show no line from Hermes.
+  4. The Bridge shows one fixed greeting in the slot above the centre, taken from the active theme's
+     words. It is not a line from Hermes and does not change with the data.
 - **History:** 2026-12-11: no line from Hermes for now (owner). 2026-11-30: until this is settled, pages show no line; the component takes the text
-  as input and is hidden without it. 2026-12-13: which modules get a node, settled by default.
+  as input and is hidden without it. 2026-12-13: which modules get a node, settled by default. 2026-12-13: a fixed greeting on the Bridge instead of an empty slot (owner); the wording comes from the theme.
 - **Default:** the Bridge shows six nodes around Zora, in the design's positions: Routines, Captain's Record, Evening Log, Replicator, Systems and Tasks. A node opens its module's page when that page exists, and stays empty until the module's widget lands. Ideas has no node yet.
 
 ### THM-006 Holographic visuals are translated to a flat web page
