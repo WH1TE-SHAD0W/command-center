@@ -2,23 +2,33 @@
   import type { Snippet } from "svelte";
   // One module's node around the Bridge's centre (THM-005 AC1). It opens the module's page when there is
   // one, and it stays empty until the module's widget lands: the widget is passed as the children.
+  // An optional count is shown in the circle (THM-005 AC5); the link's name then carries it with the module's name.
   let {
     label,
     href,
     x,
     y,
+    count,
     children,
-  }: { label: string; href?: string; x: number; y: number; children?: Snippet } = $props();
+  }: {
+    label: string;
+    href?: string;
+    x: number;
+    y: number;
+    count?: { value: string; label: string };
+    children?: Snippet;
+  } = $props();
+  const accessibleName = $derived(count ? `${label}, ${count.label}` : undefined);
 </script>
 
 {#snippet content()}
-  <span class="disc">{#if children}{@render children()}{/if}</span>
+  <span class="disc">{#if count}<span class="count" data-role="count">{count.value}</span>{/if}{#if children}{@render children()}{/if}</span>
   <span class="name">{label}</span>
 {/snippet}
 
 <div class="node" data-state={children ? "ok" : "empty"} style="left: {x}%; top: {y}%;">
   {#if href}
-    <a class="link" {href}>{@render content()}</a>
+    <a class="link" {href} aria-label={accessibleName}>{@render content()}</a>
   {:else}
     <span class="link">{@render content()}</span>
   {/if}
