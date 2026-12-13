@@ -101,6 +101,8 @@ Nothing here belongs to a single module.
   1. It calls `GET /api/health` through the `API` binding.
   2. It shows "API ok" on success, and an error card, without leaking the binding's error, on a
      non-2xx answer, a not-ok body or a failed call.
+- **Default:** the check is a status pill in the Bridge frame, above the orb; a fault shows the error card in its place. The Systems strip (#113) takes it over when it lands.
+- **History:** 2026-12-13: where the check shows on the Bridge, settled by default.
 
 ### PLT-011 The web worker forwards only the Access JWT to the API
 - **Status:** implemented
