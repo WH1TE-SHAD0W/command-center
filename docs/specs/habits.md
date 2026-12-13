@@ -231,7 +231,8 @@ nothing is ever deleted.
   2. One request reads at most 366 days of events; a longer range gets `400`.
   3. Invalid input gets `400` with field errors, an unknown id `404`.
   4. Every route is behind the Access check (PLT-002); without it, `401`.
-- **History:** 2026-12-05: paths and the 366-day range limit settled.
+- **Default:** bodies are JSON; a created habit or a logged event answers `201`, other successes `200`; a path id that is not a positive integer is `400` (field `id`); a tick or untick of an archived habit is `409`; `GET /api/habits` lists active habits only (an archived one is read by id); `PUT /api/habits/order` takes `{ "ids": [...] }` listing every active habit exactly once, which sets the sort positions in that order (anything else is `400`); `GET /api/habits/:id/events` takes `?from=&to=` as owner's days (`YYYY-MM-DD`), both required and inclusive, `to` before `from` is `400`, and lists events oldest first; `GET /api/habits/today` answers `{ day, habits }`.
+- **History:** 2026-12-05: paths and the 366-day range limit settled. 2026-12-13: settled by default, the bodies, status codes, order and range shapes (see Default).
 
 ### HAB-015 The browser shows today's habits with tick controls (the Routines page)
 - **Status:** accepted
