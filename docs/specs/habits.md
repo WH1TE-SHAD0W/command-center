@@ -319,5 +319,6 @@ nothing is ever deleted.
      until it is ticked.
   5. Each card compares its figure with the 30 days before. With no earlier data it shows no
      comparison.
-- **History:** 2026-12-11: the cards compare with the previous 30 days (owner). 2026-12-05: added from the owner's decisions on #143; the cards' design exists.
+- **Default:** a habit has a due slot on each owner's day from its creation day up to its archive day, when it is due at the start of that day (its schedule, with the trailing window ending the day before); the slot is done when that day's completion reaches 1. The cycle is the 30 days up to today and the comparison the 30 days before; no comparison is shown when those 30 days have no due slot. Points are the sum of every event's amounts in the cycle, archived habits included, rounded only for display.
+- **History:** settled by default, 2026-12-13: the due slot, the done rule, the cycle and the comparison rule (the Default line). 2026-12-11: the cards compare with the previous 30 days (owner). 2026-12-05: added from the owner's decisions on #143; the cards' design exists.
   2026-12-05 (third round): the due slot defined (AC4); the Open is removed.
