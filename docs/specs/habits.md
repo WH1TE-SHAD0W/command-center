@@ -236,7 +236,8 @@ nothing is ever deleted.
 - **History:** 2026-12-05: paths and the 366-day range limit settled. 2026-12-13: settled by default, the bodies, status codes, order and range shapes (see Default).
 
 ### HAB-015 The browser shows today's habits with tick controls (the Routines page)
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #124
 - **Acceptance:**
   1. The Routines page lists today's habits (HAB-009) and ticks or unticks each one with one
      button click; a counted habit adds or removes one.
