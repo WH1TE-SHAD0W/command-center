@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getContainerRenderer } from "@astrojs/svelte/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
 import Index from "../src/pages/index.astro";
 import { env } from "./stubs/cloudflare-workers";
@@ -49,7 +51,7 @@ describe("PLT-009 #10 scaffold the Astro web worker", () => {
 
   it("loads no external fonts, CDNs or analytics", async () => {
     env.API = { fetch: async () => Response.json({ ok: true }) } as unknown as Fetcher;
-    const html = await (await AstroContainer.create()).renderToString(Index);
+    const html = await (await AstroContainer.create({ renderers: await loadRenderers([getContainerRenderer()]) })).renderToString(Index);
     delete env.API;
     expect(html).not.toMatch(/(src|href)=["']?(https?:)?\/\//i);
     expect(html).not.toMatch(/@import|url\(\s*["']?(https?:)?\/\//i);

@@ -76,6 +76,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **THM-002** Modules and the API return meaning, never display words or colours
 - **THM-003** Adding or removing a theme touches no module
 - **THM-004** The Zora-style theme is the first and default theme
+- **THM-005** Hermes is at the centre of the home page
 - **THM-006** Holographic visuals are translated to a flat web page
 - **THM-008** The theme speaks a starship's language
 

@@ -87,6 +87,10 @@ export interface Lexicon {
     points: string;
     cardsErrorTitle: string;
   };
+  bridge: {
+    /** The accessible name of the ring of module nodes around the centre (THM-005). */
+    field: string;
+  };
   health: {
     ok: string;
     errorTitle: string;

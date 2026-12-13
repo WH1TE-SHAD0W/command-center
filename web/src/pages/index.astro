@@ -1,12 +1,20 @@
 ---
 import { env } from "cloudflare:workers";
+import ModuleNode from "../components/bridge/ModuleNode.svelte";
+import Orb from "../components/bridge/Orb.svelte";
+import ErrorCard from "../components/ui/ErrorCard.svelte";
+import HermesLine from "../components/ui/HermesLine.svelte";
+import StatusPill from "../components/ui/StatusPill.svelte";
 import Base from "../layouts/Base.astro";
 import { getApiHealth } from "../lib/api";
+import { BRIDGE_NODES, HERMES_LINE, nodeHref } from "../lib/bridge";
 import { activeTheme } from "../themes";
 
-// Forwards the incoming request's Access assertion to the API (#40).
+// The Bridge (THM-005): Zora at the centre, the modules around it. The API health (PLT-010) stays in
+// the frame above the orb, so a fault shows without scrolling. Forwards the Access assertion (#40).
+const { lexicon } = activeTheme();
+const words = lexicon.health;
 const health = await getApiHealth(env.API, Astro.request);
-const words = activeTheme().lexicon.health;
 const error = health.ok
   ? ""
   : health.reason === "status"
@@ -17,41 +25,60 @@ const error = health.ok
 ---
 
 <Base page="bridge">
-  {
-    health.ok ? (
-      <section class="card ok" role="status" data-state="ok">
-        <p class="mono">{words.ok}</p>
-      </section>
-    ) : (
-      <section class="card error" role="alert" data-state="error">
-        <h2 class="mono">{words.errorTitle}</h2>
-        <p>{error}</p>
-      </section>
-    )
-  }
+  <div class="bridge">
+    <div class="top">
+      <HermesLine text={HERMES_LINE} />
+      {
+        health.ok ? (
+          <div class="health" role="status" data-state="ok">
+            <StatusPill status="ok" label={words.ok} />
+          </div>
+        ) : (
+          <ErrorCard title={words.errorTitle} message={error} />
+        )
+      }
+    </div>
+    <section class="field" aria-label={lexicon.bridge.field}>
+      <Orb label={lexicon.agent} />
+      {
+        BRIDGE_NODES.map((node) => (
+          <ModuleNode label={lexicon.nav[node.key]} href={nodeHref(node.key)} x={node.x} y={node.y} />
+        ))
+      }
+    </section>
+  </div>
 </Base>
 
 <style>
-  .card {
-    border: 1px solid var(--border);
-    border-left-width: 4px;
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
+  .bridge {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
   }
-  .card p,
-  .card h2 {
-    margin: 0;
+  .top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
-  .card h2 {
-    font-size: 1rem;
+  .health {
+    display: flex;
+    justify-content: center;
   }
-  .ok {
-    border-left-color: var(--ok);
+  .field {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    aspect-ratio: 1;
+    margin: 0 auto;
   }
-  .error {
-    border-left-color: var(--error);
-  }
-  .error h2 {
-    color: var(--error);
+  @media (max-width: 40rem) {
+    .field {
+      aspect-ratio: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
   }
 </style>

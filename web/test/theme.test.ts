@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { getContainerRenderer } from "@astrojs/svelte/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadRenderers } from "astro:container";
 import { afterEach, describe, expect, it } from "vitest";
 import Index from "../src/pages/index.astro";
 import { activeTheme, DEFAULT_THEME, themes } from "../src/themes";
@@ -39,7 +41,7 @@ function literals(source: string): string[] {
 
 async function home() {
   env.API = { fetch: async () => Response.json({ ok: true }) } as unknown as Fetcher;
-  return (await AstroContainer.create()).renderToString(Index);
+  return (await AstroContainer.create({ renderers: await loadRenderers([getContainerRenderer()]) })).renderToString(Index);
 }
 afterEach(() => {
   delete env.API;
@@ -71,7 +73,7 @@ describe("#92 theme layer", () => {
 
   it("THM-002 AC1: failures reach the page as values, worded by the theme", async () => {
     env.API = { fetch: async () => new Response("", { status: 503 }) } as unknown as Fetcher;
-    const html = await (await AstroContainer.create()).renderToString(Index);
+    const html = await (await AstroContainer.create({ renderers: await loadRenderers([getContainerRenderer()]) })).renderToString(Index);
     expect(html).toContain(activeTheme().lexicon.health.status(503));
   });
 

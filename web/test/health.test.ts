@@ -1,4 +1,6 @@
+import { getContainerRenderer } from "@astrojs/svelte/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadRenderers } from "astro:container";
 import { afterEach, describe, expect, it } from "vitest";
 import { getApiHealth } from "../src/lib/api";
 import Index from "../src/pages/index.astro";
@@ -26,7 +28,7 @@ const healthy: Handler = () => Response.json({ ok: true });
 
 async function renderIndex(binding: Fetcher) {
   env.API = binding;
-  const container = await AstroContainer.create();
+  const container = await AstroContainer.create({ renderers: await loadRenderers([getContainerRenderer()]) });
   return container.renderToString(Index);
 }
 

@@ -53,7 +53,8 @@ the owner is the captain, and Hermes is the mind that knows them.
 - **History:** 2026-11-30: the owner named the ship's intelligence Zora in this theme (AC3).
 
 ### THM-005 Hermes is at the centre of the home page
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #135
 - **Acceptance:**
   1. The home page centres on Hermes as the ship's intelligence, with the modules arranged around it.
   2. The home page still shows every module's widget, and anything in a fault state is visible
