@@ -1,4 +1,5 @@
 import type { RecipeTag } from "../../../api/src/enums/recipe-tag";
+import type { HabitScheduleKind } from "../../../api/src/enums/habit-schedule-kind";
 import type { RecipeType } from "../../../api/src/enums/recipe-type";
 
 /** What every theme supplies (THM-001). Pages and widgets give meaning; the theme gives the rest. */
@@ -62,6 +63,23 @@ export interface Lexicon {
       archiveConfirm: string;
       actionFailed: string;
     };
+  };
+  routines: {
+    title: string;
+    subtitle: string;
+    complete: (done: number, total: number) => string;
+    empty: string;
+    errorTitle: string;
+    notDue: string;
+    schedule: Record<`${HabitScheduleKind}`, string>;
+    counted: (count: number, target: number, unit?: string) => string;
+    tick: string;
+    untick: string;
+    increase: string;
+    decrease: string;
+    increaseSymbol: string;
+    decreaseSymbol: string;
+    actionFailed: string;
   };
   health: {
     ok: string;

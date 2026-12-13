@@ -1,0 +1,156 @@
+---
+import { env } from "cloudflare:workers";
+import HabitTick from "../../components/routines/HabitTick.svelte";
+import EmptyCard from "../../components/ui/EmptyCard.svelte";
+import ErrorCard from "../../components/ui/ErrorCard.svelte";
+import Panel from "../../components/ui/Panel.svelte";
+import SectionTitle from "../../components/ui/SectionTitle.svelte";
+import Base from "../../layouts/Base.astro";
+import { getToday, progressOf, summarise } from "../../lib/routines";
+import { activeTheme } from "../../themes";
+
+// Forwards the incoming request's Access assertion to the API (#40). Every active habit is listed with
+// its tick state and due flag (HAB-009). Nothing is shown about points, a daily target or a closing
+// time yet (HAB-015 AC3).
+const { lexicon } = activeTheme();
+const words = lexicon.routines;
+const today = await getToday(env.API, Astro.request);
+const error = today.ok
+  ? ""
+  : today.reason === "status"
+    ? lexicon.health.status(today.status)
+    : lexicon.health.unreachable;
+const { done, total } = today.ok ? summarise(today.habits) : { done: 0, total: 0 };
+const tickLabels = {
+  tick: words.tick,
+  untick: words.untick,
+  increase: words.increase,
+  decrease: words.decrease,
+  increaseSymbol: words.increaseSymbol,
+  decreaseSymbol: words.decreaseSymbol,
+  failed: words.actionFailed,
+};
+---
+
+<Base page="routines">
+  {
+    !today.ok ? (
+      <ErrorCard title={words.errorTitle} message={error} />
+    ) : (
+      <Panel>
+        <header class="head">
+          <SectionTitle title={words.title} suffix={words.subtitle} />
+          <p class="summary">{words.complete(done, total)}</p>
+        </header>
+        {today.habits.length === 0 && <EmptyCard message={words.empty} />}
+        {today.habits.length > 0 && (
+          <ul>
+            {today.habits.map((habit) => {
+              const progress = progressOf(habit);
+              return (
+                <li class="routine" data-done={habit.done ? "true" : "false"}>
+                  <div class="text">
+                    <span class="name">{habit.name}</span>
+                    {habit.description && <span class="description">{habit.description}</span>}
+                    <span class="meta">
+                      <span class="chip">{words.schedule[habit.schedule]}</span>
+                      {!habit.due && <span class="chip">{words.notDue}</span>}
+                      {progress && (
+                        <span class="progress">{words.counted(progress.count, progress.target, progress.unit)}</span>
+                      )}
+                    </span>
+                  </div>
+                  <HabitTick
+                    client:load
+                    habitId={habit.id}
+                    counted={progress !== null}
+                    done={habit.done}
+                    count={habit.count}
+                    labels={tickLabels}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
+    )
+  }
+</Base>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .head :global(h2) {
+    margin: 0;
+  }
+  .summary,
+  .chip,
+  .progress {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .summary {
+    margin: 0;
+    color: var(--gold);
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .routine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .routine[data-done="true"] .name {
+    text-decoration: line-through;
+    opacity: 0.75;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .name {
+    font-family: var(--body);
+    font-size: 16px;
+    color: var(--fg);
+  }
+  .description {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .chip {
+    padding: 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+</style>
