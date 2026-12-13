@@ -16,7 +16,13 @@ import {
   type XpEntry,
 } from "../schema/habits";
 import { ownerDay } from "../time/day";
-import { createHabitSchema, logHabitEventSchema, updateHabitSchema } from "../validation/habits";
+import {
+  createHabitSchema,
+  habitEventRangeSchema,
+  logHabitEventSchema,
+  reorderHabitsSchema,
+  updateHabitSchema,
+} from "../validation/habits";
 
 /** The habits' logic, and the only place that queries their table (ADR 0011). */
 
@@ -326,4 +332,58 @@ export async function listHabitsForDay(db: Db, day: string): Promise<DayHabit[]>
 export async function listTodayHabits(db: Db, now: Date = new Date()): Promise<{ day: string; habits: DayHabit[] }> {
   const day = ownerDay(now);
   return { day, habits: await listHabitsForDay(db, day) };
+}
+
+/** Every active habit in the owner's order (HAB-006 AC2). Archived habits are left out by default. */
+export async function listActiveHabits(db: Db): Promise<Habit[]> {
+  return db.query.habits.findMany({
+    where: isNull(habits.archivedAt),
+    orderBy: [asc(habits.sortPosition), asc(habits.id)],
+  });
+}
+
+/**
+ * Sets the manual order of the active habits (HAB-017 AC1, HAB-014 AC1). The input must list every
+ * active habit exactly once, and the sort positions then follow that order; anything else is
+ * refused as invalid input. Rows are written one at a time, so a failure midway leaves the order
+ * partly set, and sending the same list again repairs it.
+ */
+export async function reorderHabits(db: Db, input: unknown): Promise<Habit[]> {
+  const data = parseShape(reorderHabitsSchema, input);
+  const active = await listActiveHabits(db);
+  const positions = new Map(active.map((habit) => [habit.id, habit.sortPosition]));
+  const listsEveryActive =
+    data.ids.length === positions.size && data.ids.every((id) => positions.has(id));
+  if (!listsEveryActive) {
+    throw new HabitValidationError({ ids: ["list every active habit exactly once"] });
+  }
+  for (const [position, id] of data.ids.entries()) {
+    if (positions.get(id) === position) continue;
+    await db.update(habits).set({ sortPosition: position }).where(eq(habits.id, id));
+  }
+  return listActiveHabits(db);
+}
+
+/**
+ * The events of one habit whose owner's day lies in the inclusive range, oldest first (HAB-014
+ * AC1). The range is checked first (HAB-014 AC2, AC3), then the habit: an unknown id is not found.
+ * An archived habit keeps its events (HAB-006 AC3). The owner's day is derived from each event's
+ * datetime (HAB-008), so the read is widened by a day on each side and each event is checked.
+ */
+export async function listHabitEvents(db: Db, habitId: number, input: unknown): Promise<HabitEvent[]> {
+  const range = parseShape(habitEventRangeSchema, input);
+  await getHabit(db, habitId);
+  const from = new Date(`${range.from}T00:00:00Z`);
+  const until = new Date(Date.parse(`${shiftDay(range.to, 2)}T00:00:00Z`));
+  const rows = await db
+    .select()
+    .from(events)
+    .where(
+      and(eq(events.habitId, habitId), gte(events.occurredAt, from), lt(events.occurredAt, until)),
+    )
+    .orderBy(asc(events.occurredAt), asc(events.id));
+  return rows.filter((row) => {
+    const day = ownerDay(row.occurredAt);
+    return day >= range.from && day <= range.to;
+  });
 }

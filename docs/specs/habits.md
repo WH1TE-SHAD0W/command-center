@@ -222,7 +222,8 @@ nothing is ever deleted.
   tool replaces tick and untick, `external_id` for retries (retries are Hermes's concern).
 
 ### HAB-014 The habits module has RESTful HTTP routes for the browser
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #123
 - **Acceptance:**
   1. The routes are: `GET /api/habits` and `POST /api/habits`; `GET /api/habits/:id` and
      `PATCH /api/habits/:id`; `POST /api/habits/:id/archive`; `GET /api/habits/today`;
