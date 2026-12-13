@@ -1,5 +1,6 @@
 <script lang="ts">
-  // The line from the ship's intelligence. Hidden until something writes one (THM-005 is open).
+  // The line from the ship's intelligence. Hidden until something writes one; none is written for now
+  // (THM-005 AC3).
   let { text }: { text?: string } = $props();
 </script>
 

@@ -96,7 +96,7 @@ Nothing here belongs to a single module.
 
 ### PLT-010 The home page shows the API's health
 - **Status:** implemented
-- **Delivered by:** #10 (PR #37)
+- **Delivered by:** #10 (PR #37); the Bridge's frame #135
 - **Acceptance:**
   1. It calls `GET /api/health` through the `API` binding.
   2. It shows "API ok" on success, and an error card, without leaking the binding's error, on a
