@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "./app";
 import * as checkins from "./controllers/checkins";
+import * as habits from "./controllers/habits";
 import * as kitchen from "./controllers/kitchen";
 
 /** The one router (ADR 0011): a group per module, mounted only if `modules.ts` lists it. */
@@ -10,8 +11,18 @@ export const checkinRoutes = new Hono<AppEnv>()
   .get("/api/checkins", ...checkins.list)
   .get("/api/checkins/:day", ...checkins.get);
 
-/** The habits' HTTP routes come with #123; until then the group is empty, and the MCP tools serve Hermes. */
-export const habitRoutes = new Hono<AppEnv>();
+export const habitRoutes = new Hono<AppEnv>()
+  .onError(habits.habitsError)
+  .get("/api/habits", ...habits.list)
+  .post("/api/habits", ...habits.create)
+  // Before `/api/habits/:id`, so that `today` is not read as an id.
+  .get("/api/habits/today", ...habits.today)
+  .put("/api/habits/order", ...habits.reorder)
+  .get("/api/habits/:id", ...habits.get)
+  .patch("/api/habits/:id", ...habits.update)
+  .post("/api/habits/:id/archive", ...habits.archive)
+  .post("/api/habits/:id/events", ...habits.logEvent)
+  .get("/api/habits/:id/events", ...habits.listEvents);
 
 export const kitchenRoutes = new Hono<AppEnv>()
   .onError(kitchen.kitchenError)

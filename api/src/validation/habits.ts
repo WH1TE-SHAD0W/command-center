@@ -92,3 +92,52 @@ export const logHabitEventSchema = z
 export type CreateHabitInput = z.input<typeof createHabitSchema>;
 export type UpdateHabitInput = z.input<typeof updateHabitSchema>;
 export type LogHabitEventInput = z.input<typeof logHabitEventSchema>;
+
+/**
+ * The owner's day as `YYYY-MM-DD`, a real calendar day (not 2026-02-30). The event range (HAB-014
+ * AC2) is inclusive and at most `HABIT_EVENT_RANGE_DAYS` long: the limit is the spec's
+ * (HAB-014 AC2), and the day format is the Default recorded in the spec (HAB-014).
+ */
+export const HABIT_EVENT_RANGE_DAYS = 366;
+
+const DAY_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
+const MS_PER_DAY = 86_400_000;
+
+function isCalendarDay(value: string): boolean {
+  if (!DAY_SHAPE.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number) as [number, number, number];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+const ownerDaySchema = z.string().refine(isCalendarDay, { message: "use a real day, as YYYY-MM-DD" });
+
+/** The events read's query: both days required, `from` not after `to`, at most the range limit. */
+export const habitEventRangeSchema = z
+  .object({ from: ownerDaySchema, to: ownerDaySchema })
+  .superRefine((range, ctx) => {
+    if (!isCalendarDay(range.from) || !isCalendarDay(range.to)) return;
+    if (range.from > range.to) {
+      ctx.addIssue({ code: "custom", path: ["to"], message: "to is before from" });
+      return;
+    }
+    const days = (Date.parse(`${range.to}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / MS_PER_DAY + 1;
+    if (days > HABIT_EVENT_RANGE_DAYS) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["to"],
+        message: `the range is longer than ${HABIT_EVENT_RANGE_DAYS} days`,
+      });
+    }
+  });
+
+export type HabitEventRange = z.infer<typeof habitEventRangeSchema>;
+
+/** The manual order (HAB-017 AC1): habit ids, each at most once. The service checks the set. */
+export const reorderHabitsSchema = z
+  .object({ ids: z.array(z.number().int().positive()) })
+  .strict()
+  .refine((input) => new Set(input.ids).size === input.ids.length, {
+    message: "each id may appear once",
+    path: ["ids"],
+  });
