@@ -62,7 +62,9 @@ the owner is the captain, and Hermes is the mind that knows them.
   3. Pages show no line from Hermes.
   4. The Bridge shows one fixed greeting in the slot above the centre, taken from the active theme's
      words. It is not a line from Hermes and does not change with the data.
-- **History:** 2026-12-11: no line from Hermes for now (owner). 2026-11-30: until this is settled, pages show no line; the component takes the text
+  5. The Routines node shows today's done count over the due count, as "5/8" in the design. It
+     reads the same data as the Routines widget (HAB-018 AC1). The other nodes show no count.
+- **History:** 2026-12-13: the Routines node shows done/due, as in the design (owner). 2026-12-11: no line from Hermes for now (owner). 2026-11-30: until this is settled, pages show no line; the component takes the text
   as input and is hidden without it. 2026-12-13: which modules get a node, settled by default. 2026-12-13: a fixed greeting on the Bridge instead of an empty slot (owner); the wording comes from the theme.
 - **Default:** the Bridge shows six nodes around Zora, in the design's positions: Routines, Captain's Record, Evening Log, Replicator, Systems and Tasks. A node opens its module's page when that page exists, and stays empty until the module's widget lands. Ideas has no node yet.
 
