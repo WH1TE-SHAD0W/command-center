@@ -24,7 +24,11 @@ function stubBinding(handler: Handler) {
   return { binding, requests };
 }
 
-const healthy: Handler = () => Response.json({ ok: true });
+// The Bridge also reads today's habits (HAB-018); a valid empty list keeps the widget quiet here.
+const healthy: Handler = (request) =>
+  new URL(request.url).pathname === "/api/habits/today"
+    ? Response.json({ day: "2026-12-13", habits: [] })
+    : Response.json({ ok: true });
 
 async function renderIndex(binding: Fetcher) {
   env.API = binding;
@@ -75,7 +79,7 @@ describe("PLT-010 #10 the index page calls /api/health over the binding", () => 
   it('shows "API ok" when the health call succeeds', async () => {
     const { binding, requests } = stubBinding(healthy);
     const html = await renderIndex(binding);
-    expect(requests).toHaveLength(1);
+    expect(requests.filter((r) => new URL(r.url).pathname === "/api/health")).toHaveLength(1);
     expect(html).toContain("API ok");
     expect(html).toContain('data-state="ok"');
     expect(html).not.toContain('data-state="error"');

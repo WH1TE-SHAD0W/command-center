@@ -28,17 +28,32 @@ export type TodayHabits =
   | { ok: true; day: string; habits: RoutineHabit[] }
   | ({ ok: false } & ApiFailure);
 
-/** Today's active habits, in the owner's order. Never throws: failures come back as `ok: false`. */
+/**
+ * Today's active habits, in the owner's order. Never throws: failures come back as `ok: false`. An
+ * answer without a day and a habit list is unreachable, so a malformed body shows as an error card.
+ */
 export async function getToday(api: Fetcher, request: Request): Promise<TodayHabits> {
   const url = new URL("/api/habits/today", BINDING_BASE_URL);
   try {
     const res = await api.fetch(url.toString(), { headers: forwardedHeaders(request) });
     if (!res.ok) return { ok: false, reason: "status", status: res.status };
-    const body = (await res.json()) as { day: string; habits: RoutineHabit[] };
-    return { ok: true, day: body.day, habits: body.habits };
+    const body = (await res.json()) as { day?: unknown; habits?: unknown };
+    if (typeof body?.day !== "string" || !Array.isArray(body?.habits)) {
+      return { ok: false, reason: "unreachable" };
+    }
+    return { ok: true, day: body.day, habits: body.habits as RoutineHabit[] };
   } catch {
     return { ok: false, reason: "unreachable" };
   }
+}
+
+/**
+ * The habits the Bridge widget lists (HAB-018): the ones due today and the ones already done today,
+ * in the owner's order. A weekdays or N-in-window habit ticked today is no longer due (HAB-002 AC4),
+ * so it stays listed as done (the 2026-12-13 default in the spec, as the design shows it ticked).
+ */
+export function widgetHabits(habits: RoutineHabit[]): RoutineHabit[] {
+  return habits.filter((habit) => habit.due || habit.done);
 }
 
 export type TickOutcome = { ok: true } | ({ ok: false } & ApiFailure);

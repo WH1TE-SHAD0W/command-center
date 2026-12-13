@@ -281,7 +281,8 @@ nothing is ever deleted.
   requirement stays accepted.
 
 ### HAB-018 The habits module has a dashboard widget
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #127
 - **Acceptance:**
   1. The widget shows how many of today's due habits are done, plus the list of today's due habits,
      from the API, built only from the shared component library (ADR 0011 rule 8) and rendered
