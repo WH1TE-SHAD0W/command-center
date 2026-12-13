@@ -40,6 +40,10 @@ const widgetRows = shown.map((habit) => {
     progress: progress ? lexicon.routines.counted(progress.count, progress.target, progress.unit) : null,
   };
 });
+// The Routines node shows the same done and total as the widget (THM-005 AC5), and no count when that read failed.
+const routinesCount = today.ok
+  ? { value: `${done}/${total}`, label: lexicon.routines.complete(done, total) }
+  : undefined;
 const widgetError = today.ok
   ? ""
   : today.reason === "status"
@@ -66,7 +70,13 @@ const widgetError = today.ok
         <Orb label={lexicon.agent} />
         {
           BRIDGE_NODES.map((node) => (
-            <ModuleNode label={lexicon.nav[node.key]} href={nodeHref(node.key)} x={node.x} y={node.y} />
+            <ModuleNode
+              label={lexicon.nav[node.key]}
+              href={nodeHref(node.key)}
+              x={node.x}
+              y={node.y}
+              count={node.key === "routines" ? routinesCount : undefined}
+            />
           ))
         }
       </section>
