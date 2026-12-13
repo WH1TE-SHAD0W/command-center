@@ -287,7 +287,8 @@ nothing is ever deleted.
      from the API, built only from the shared component library (ADR 0011 rule 8) and rendered
      through the theme layer.
   2. A failing widget shows an error card and does not break the home page.
-- **History:** 2026-12-11: the design settles the widget. 2026-12-05: the summary is settled: done count of today's due habits and the list.
+- **Default:** the list holds the habits due today and the habits already done today, in the owner's order, and the done count is taken over that list, so a weekdays or N-in-window habit ticked today stays listed and counted as done.
+- **History:** 2026-12-13: settled by default, the list keeps habits already done today, as the design shows them ticked (HAB-002 AC4 would otherwise drop them). 2026-12-11: the design settles the widget. 2026-12-05: the summary is settled: done count of today's due habits and the list.
 
 ### HAB-019 The Routines page shows a year ring of points per stat
 - **Status:** accepted
