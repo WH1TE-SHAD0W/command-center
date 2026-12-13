@@ -17,6 +17,7 @@ export const habitRoutes = new Hono<AppEnv>()
   .post("/api/habits", ...habits.create)
   // Before `/api/habits/:id`, so that `today` is not read as an id.
   .get("/api/habits/today", ...habits.today)
+  .get("/api/habits/summary", ...habits.summary)
   .put("/api/habits/order", ...habits.reorder)
   .get("/api/habits/:id", ...habits.get)
   .patch("/api/habits/:id", ...habits.update)

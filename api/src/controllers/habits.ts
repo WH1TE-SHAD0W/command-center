@@ -14,6 +14,7 @@ import {
   listTodayHabits,
   logHabitEvent,
   reorderHabits,
+  routineSummary,
   updateHabit,
 } from "../services/habits";
 
@@ -68,6 +69,9 @@ export const create = factory.createHandlers(async (c) =>
 
 /** `GET /api/habits/today`: today's active habits with their tick state and due flag (HAB-009). */
 export const today = factory.createHandlers(async (c) => c.json(await listTodayHabits(db(c))));
+
+/** `GET /api/habits/summary`: this cycle and the one before, for the Routines cards (HAB-020). */
+export const summary = factory.createHandlers(async (c) => c.json(await routineSummary(db(c))));
 
 /** `PUT /api/habits/order`: set the manual order of the active habits (HAB-017 AC1). */
 export const reorder = factory.createHandlers(async (c) =>

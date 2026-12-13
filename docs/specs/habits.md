@@ -308,7 +308,8 @@ nothing is ever deleted.
   only the derivation of possible points remains Open.
 
 ### HAB-020 The Routines page shows summary cards
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #143
 - **Acceptance:**
   1. The page shows an "integrity" card: the share of due habit slots done over the last 30 days.
   2. It shows a "cycle" card, a rolling 30 days, and the points earned this cycle.

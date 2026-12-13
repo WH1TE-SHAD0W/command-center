@@ -65,6 +65,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **HAB-009** Today's list shows every active habit, with its tick state and due flag; nothing is ever missed
 - **HAB-010** Every event earns decimal points per stat, through a swappable calculation
 - **HAB-015** The Routines page lists today's habits and ticks or unticks each with one click
+- **HAB-020** The Routines page shows protocol integrity and cycle harvest cards, each against the 30 days before
 
 ### Nightly check-ins ([spec](docs/specs/checkins.md))
 - **CHK-002** Hermes submits a check-in in one call, and a second one for the same day is refused

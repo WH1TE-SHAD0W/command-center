@@ -1,12 +1,13 @@
 ---
 import { env } from "cloudflare:workers";
 import HabitTick from "../../components/routines/HabitTick.svelte";
+import SummaryCard from "../../components/routines/SummaryCard.svelte";
 import EmptyCard from "../../components/ui/EmptyCard.svelte";
 import ErrorCard from "../../components/ui/ErrorCard.svelte";
 import Panel from "../../components/ui/Panel.svelte";
 import SectionTitle from "../../components/ui/SectionTitle.svelte";
 import Base from "../../layouts/Base.astro";
-import { getToday, progressOf, summarise } from "../../lib/routines";
+import { cardFiguresOf, getSummary, getToday, progressOf, summarise } from "../../lib/routines";
 import { activeTheme } from "../../themes";
 
 // Forwards the incoming request's Access assertion to the API (#40). Every active habit is listed with
@@ -14,13 +15,20 @@ import { activeTheme } from "../../themes";
 // time yet (HAB-015 AC3).
 const { lexicon } = activeTheme();
 const words = lexicon.routines;
-const today = await getToday(env.API, Astro.request);
+const [today, summary] = await Promise.all([getToday(env.API, Astro.request), getSummary(env.API, Astro.request)]);
 const error = today.ok
   ? ""
   : today.reason === "status"
     ? lexicon.health.status(today.status)
     : lexicon.health.unreachable;
 const { done, total } = today.ok ? summarise(today.habits) : { done: 0, total: 0 };
+// The two summary cards (HAB-020): a failing summary shows an error card and leaves the list up.
+const figures = summary.ok ? cardFiguresOf(summary.summary.cycle) : null;
+const cardsError = summary.ok ? "" : summary.reason === "status" ? lexicon.health.status(summary.status) : lexicon.health.unreachable;
+const formatPercent = (value: number | null) => (value === null ? null : `${value.toFixed(1)}%`);
+const formatPoints = (value: number | null) => (value === null ? null : `${value}`);
+const integrityVersus = figures && figures.integrityChange !== null ? words.versus(`${figures.integrityChange}%`) : null;
+const harvestVersus = figures && figures.harvestChange !== null ? words.versus(`${figures.harvestChange} ${words.points}`) : null;
 const tickLabels = {
   tick: words.tick,
   untick: words.untick,
@@ -37,6 +45,7 @@ const tickLabels = {
     !today.ok ? (
       <ErrorCard title={words.errorTitle} message={error} />
     ) : (
+      <>
       <Panel>
         <header class="head">
           <SectionTitle title={words.title} suffix={words.subtitle} />
@@ -74,6 +83,28 @@ const tickLabels = {
           </ul>
         )}
       </Panel>
+      <div class="cards">
+        {figures ? (
+          <>
+            <SummaryCard
+              label={words.integrity}
+              value={formatPercent(figures.integrity)}
+              versus={integrityVersus}
+              empty={words.cardsEmpty}
+            />
+            <SummaryCard
+              label={words.harvest}
+              value={formatPoints(figures.harvest)}
+              unit={words.points}
+              versus={harvestVersus}
+              empty={words.cardsEmpty}
+            />
+          </>
+        ) : (
+          <ErrorCard title={words.cardsErrorTitle} message={cardsError} />
+        )}
+      </div>
+      </>
     )
   }
 </Base>
@@ -112,6 +143,12 @@ const tickLabels = {
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
   }
   .routine {
     display: flex;

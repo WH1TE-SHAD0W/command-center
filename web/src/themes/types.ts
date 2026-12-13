@@ -80,6 +80,12 @@ export interface Lexicon {
     increaseSymbol: string;
     decreaseSymbol: string;
     actionFailed: string;
+    integrity: string;
+    harvest: string;
+    cardsEmpty: string;
+    versus: (change: string) => string;
+    points: string;
+    cardsErrorTitle: string;
   };
   health: {
     ok: string;

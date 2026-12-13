@@ -90,6 +90,12 @@ export const lexicon: Lexicon = {
     increaseSymbol: "+",
     decreaseSymbol: "\u2212",
     actionFailed: "The change did not go through. Try again.",
+    integrity: "Protocol integrity",
+    harvest: "Cycle harvest",
+    cardsEmpty: "No due slots in the last 30 days.",
+    versus: (change) => `${change} vs prev cycle`,
+    points: "PTS",
+    cardsErrorTitle: "Summary unavailable",
   },
   health: {
     ok: "API ok",
