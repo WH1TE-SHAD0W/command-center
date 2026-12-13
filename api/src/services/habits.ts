@@ -387,3 +387,98 @@ export async function listHabitEvents(db: Db, habitId: number, input: unknown): 
     return day >= range.from && day <= range.to;
   });
 }
+
+/** The length of one cycle of the Routines cards, in owner's days (HAB-020 AC1, AC2). */
+const CYCLE_DAYS = 30;
+
+/** One cycle's figures (HAB-020): due slots, the done ones, and the points the cycle's events earned. */
+export interface CycleFigures {
+  dueSlots: number;
+  doneSlots: number;
+  points: number;
+}
+
+/**
+ * The Routines cards' figures (HAB-020): this cycle, and the one before it when that one has a due
+ * slot (AC5). `previous` is null otherwise.
+ */
+export interface RoutineSummary {
+  day: string;
+  cycle: CycleFigures & { previous: CycleFigures | null };
+}
+
+/** A habit has a due slot on a day from its creation day, up to its archive day (HAB-006). */
+function hasSlotOn(habit: Habit, day: string): boolean {
+  if (day < ownerDay(habit.createdAt)) return false;
+  return !habit.archivedAt || day < ownerDay(habit.archivedAt);
+}
+
+/**
+ * The Routines cards' figures (HAB-020). A due slot is a habit's day on which it is due at the start
+ * of the day: its schedule decides with the trailing window ending the day before (HAB-002 AC4),
+ * and nothing ticked that day counts yet. A slot is done when that day's completion reaches 1
+ * (HAB-001). Points are the stored amounts of every event in the cycle, archived habits included
+ * (HAB-010). The cycle is the 30 days up to today; the previous one is the 30 days before it. Nothing
+ * is stored: one read covers both cycles.
+ */
+export async function routineSummary(db: Db, now: Date = new Date()): Promise<RoutineSummary> {
+  const today = ownerDay(now);
+  const cycleStart = shiftDay(today, -(CYCLE_DAYS - 1));
+  const previousStart = shiftDay(today, -(2 * CYCLE_DAYS - 1));
+  // A slot's trailing window reaches back up to 30 days before the first day counted.
+  const readFrom = shiftDay(previousStart, -30);
+
+  const allHabits = await db.select().from(habits);
+  const rows = await db
+    .select()
+    .from(events)
+    .where(
+      and(
+        gte(events.occurredAt, new Date(`${readFrom}T00:00:00Z`)),
+        lt(events.occurredAt, new Date(`${shiftDay(today, 2)}T00:00:00Z`)),
+      ),
+    );
+
+  // habit id -> owner's day -> sum of the values; owner's day -> points earned (HAB-007 AC3, HAB-010).
+  const valuesByHabit = new Map<number, Map<string, number>>();
+  const pointsByDay = new Map<string, number>();
+  for (const row of rows) {
+    const day = ownerDay(row.occurredAt);
+    const perDay = valuesByHabit.get(row.habitId) ?? new Map<string, number>();
+    perDay.set(day, (perDay.get(day) ?? 0) + row.value);
+    valuesByHabit.set(row.habitId, perDay);
+    const earned = row.amounts.reduce((sum, entry) => sum + entry.amount, 0);
+    pointsByDay.set(day, (pointsByDay.get(day) ?? 0) + earned);
+  }
+
+  const figuresBetween = (from: string, to: string): CycleFigures => {
+    const figures: CycleFigures = { dueSlots: 0, doneSlots: 0, points: 0 };
+    for (let day = from; day <= to; day = shiftDay(day, 1)) {
+      figures.points += pointsByDay.get(day) ?? 0;
+      for (const habit of allHabits) {
+        if (!hasSlotOn(habit, day)) continue;
+        const perDay = valuesByHabit.get(habit.id) ?? new Map<string, number>();
+        const schedule = habitSchedules[habit.schedule];
+        const window = schedule.windowDays?.(habit.scheduleConfig) ?? 1;
+        let netCountInWindow = 0;
+        for (let back = 1; back <= window; back++) {
+          netCountInWindow += perDay.get(shiftDay(day, -back)) ?? 0;
+        }
+        const due = schedule.isDue(habit.scheduleConfig, {
+          isoWeekday: isoWeekdayOf(day),
+          doneToday: false,
+          netCountInWindow,
+        });
+        if (!due) continue;
+        figures.dueSlots += 1;
+        const completion = habitKinds[habit.kind].completion(habit.kindConfig, perDay.get(day) ?? 0);
+        if (completion >= 1) figures.doneSlots += 1;
+      }
+    }
+    return figures;
+  };
+
+  const current = figuresBetween(cycleStart, today);
+  const earlier = figuresBetween(previousStart, shiftDay(cycleStart, -1));
+  return { day: today, cycle: { ...current, previous: earlier.dueSlots > 0 ? earlier : null } };
+}

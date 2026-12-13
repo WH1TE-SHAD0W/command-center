@@ -6,7 +6,16 @@ import { fileURLToPath } from "node:url";
 import { render } from "svelte/server";
 import { afterEach, describe, expect, it } from "vitest";
 import HabitTick from "../src/components/routines/HabitTick.svelte";
-import { progressOf, type RoutineHabit, summarise } from "../src/lib/routines";
+import {
+  cardFiguresOf,
+  getSummary,
+  percentOf,
+  progressOf,
+  type RoutineHabit,
+  type RoutineSummary,
+  signedChange,
+  summarise,
+} from "../src/lib/routines";
 import { POST } from "../src/pages/routines/[id]/[action]";
 import RoutinesPage from "../src/pages/routines/index.astro";
 import { activeTheme } from "../src/themes";
@@ -98,7 +107,7 @@ describe("#124 routines page", () => {
       ]),
     );
     expect(status).toBe(200);
-    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/api/habits/today"]);
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/api/habits/today", "/api/habits/summary"]);
     expect(html).toContain("Synthetic Stretch");
     expect(html).toContain("Synthetic Water");
     expect(html.match(/>Tick</g)).toHaveLength(1);
@@ -185,10 +194,9 @@ describe("#124 routines page", () => {
     expect(html).toContain(lexicon.routines.subtitle);
   });
 
-  it("HAB-015 AC2: the Hermes line is not shown, and the stat and points figures are absent", async () => {
+  it("HAB-015 AC2: the Hermes line is not shown", async () => {
     const { html } = await routines(today([habit()]));
     expect(html).not.toMatch(/<span aria-hidden="true"><\/span>/);
-    expect(html).not.toMatch(/\bPTS\b|points/i);
   });
 
   it("HAB-015 AC2: the page's files take colours from the theme and never insert raw HTML", () => {
@@ -197,6 +205,7 @@ describe("#124 routines page", () => {
       `${dir}/index.astro`,
       `${dir}/[id]/[action].ts`,
       fileURLToPath(new URL("../src/components/routines/HabitTick.svelte", import.meta.url)),
+      fileURLToPath(new URL("../src/components/routines/SummaryCard.svelte", import.meta.url)),
       fileURLToPath(new URL("../src/lib/routines.ts", import.meta.url)),
     ];
     expect(readdirSync(`${dir}/[id]`)).toEqual(["[action].ts"]);
@@ -225,5 +234,90 @@ describe("#124 routines page", () => {
     expect(summarise(habits)).toEqual({ done: 1, total: 3 });
     expect(progressOf(habits[1])).toEqual({ count: 3, target: 8, unit: undefined });
     expect(progressOf(habits[0])).toBeNull();
+  });
+});
+
+/** The summary answer for a cycle: the figures the API gives (HAB-020). Synthetic numbers only. */
+const summaryOf = (cycle: RoutineSummary["cycle"]): RoutineSummary => ({ day: "2026-12-12", cycle });
+const cycleWithPrevious = summaryOf({
+  dueSlots: 25,
+  doneSlots: 21,
+  points: 42.4,
+  previous: { dueSlots: 24, doneSlots: 19, points: 30 },
+});
+
+/** One stub that answers the summary with `summary` (or the given status) and today's list otherwise. */
+const answers = (habits: RoutineHabit[], summary: unknown, status = 200) => (url: URL) =>
+  url.pathname === "/api/habits/summary"
+    ? new Response(typeof summary === "string" ? summary : JSON.stringify(summary), { status })
+    : Response.json({ day: "2026-12-12", habits });
+
+describe("HAB-020 routines summary cards", () => {
+  it("HAB-020 AC1, AC2: the integrity and the cycle points are shown from the API", async () => {
+    const { html } = await routines(answers([habit()], cycleWithPrevious));
+    expect(html).toContain(lexicon.routines.integrity);
+    expect(html).toContain("84.0%");
+    expect(html).toContain(lexicon.routines.harvest);
+    expect(html).toContain(lexicon.routines.points);
+    expect(html).toMatch(/>42<!--\[0--><span class="unit/);
+  });
+
+  it("HAB-020 AC5: each card compares with the 30 days before", async () => {
+    const { html } = await routines(answers([habit()], cycleWithPrevious));
+    expect(html).toContain(lexicon.routines.versus("+4.8%"));
+    expect(html).toContain(lexicon.routines.versus(`+12 ${lexicon.routines.points}`));
+  });
+
+  it("HAB-020 AC5: with no earlier data the cards show no comparison", async () => {
+    const { html } = await routines(answers([habit()], summaryOf({ dueSlots: 25, doneSlots: 21, points: 42, previous: null })));
+    expect(html).toContain("84.0%");
+    expect(html).not.toContain("vs prev cycle");
+  });
+
+  it("HAB-020 AC3: with no due slot in the cycle both cards show the empty state, not an error", async () => {
+    const { html } = await routines(answers([habit()], summaryOf({ dueSlots: 0, doneSlots: 0, points: 0, previous: null })));
+    expect(html.split(lexicon.routines.cardsEmpty)).toHaveLength(3);
+    expect(html).not.toContain("NaN");
+    expect(html).not.toContain("Infinity");
+    expect(html).not.toContain(lexicon.routines.cardsErrorTitle);
+  });
+
+  it("HAB-020 AC1: a failing summary shows an error card, and the list still shows", async () => {
+    const { html } = await routines(answers([habit({ name: "Synthetic Listed" })], "synthetic internal detail", 500));
+    expect(html).toContain(lexicon.routines.cardsErrorTitle);
+    expect(html).toContain("Synthetic Listed");
+    expect(html).not.toContain("synthetic internal detail");
+  });
+
+  it("HAB-020 AC1: a summary of the wrong shape is a failure, not a figure", async () => {
+    stubApi(() => Response.json({ day: "2026-12-12", habits: [] }));
+    expect(await getSummary(env.API!, new Request(ORIGIN))).toEqual({ ok: false, reason: "unreachable" });
+  });
+
+  it("HAB-020 AC1: the integrity is the done share of the due slots, and none with no due slot", () => {
+    expect(percentOf({ dueSlots: 25, doneSlots: 21, points: 0 })).toBeCloseTo(84, 6);
+    expect(percentOf({ dueSlots: 0, doneSlots: 0, points: 0 })).toBeNull();
+  });
+
+  it("HAB-020 AC2: the points are rounded only for display", () => {
+    const figures = cardFiguresOf(cycleWithPrevious.cycle);
+    expect(figures.harvest).toBe(42);
+    expect(figures.harvestChange).toBe("+12");
+    expect(figures.integrityChange).toBe("+4.8");
+  });
+
+  it("HAB-020 AC3, AC5: no figure with no due slot, and no change against an empty previous cycle", () => {
+    expect(cardFiguresOf({ dueSlots: 0, doneSlots: 0, points: 0, previous: null })).toEqual({
+      integrity: null,
+      integrityChange: null,
+      harvest: null,
+      harvestChange: null,
+    });
+  });
+
+  it("HAB-020 AC5: the change is signed, and zero has no sign", () => {
+    expect(signedChange(84, 79.2, 1)).toBe("+4.8");
+    expect(signedChange(70, 79.2, 1)).toBe("-9.2");
+    expect(signedChange(12, 12, 0)).toBe("0");
   });
 });
