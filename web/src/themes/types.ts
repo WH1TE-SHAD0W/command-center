@@ -92,6 +92,14 @@ export interface Lexicon {
     field: string;
     /** The fixed greeting above the centre (THM-005 AC4). Not a line from Hermes. */
     greeting: string;
+    /** The habits widget beside the orb (HAB-018). */
+    routines: {
+      title: string;
+      /** The mark for a habit already done today. */
+      done: string;
+      /** Shown when no habit is due or done today. */
+      empty: string;
+    };
   };
   health: {
     ok: string;

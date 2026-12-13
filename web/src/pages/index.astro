@@ -1,5 +1,6 @@
 ---
 import { env } from "cloudflare:workers";
+import HabitsWidget from "../components/dashboard/HabitsWidget.astro";
 import ModuleNode from "../components/bridge/ModuleNode.svelte";
 import Orb from "../components/bridge/Orb.svelte";
 import ErrorCard from "../components/ui/ErrorCard.svelte";
@@ -7,13 +8,17 @@ import StatusPill from "../components/ui/StatusPill.svelte";
 import Base from "../layouts/Base.astro";
 import { getApiHealth } from "../lib/api";
 import { BRIDGE_NODES, nodeHref } from "../lib/bridge";
+import { getToday, progressOf, summarise, widgetHabits } from "../lib/routines";
 import { activeTheme } from "../themes";
 
 // The Bridge (THM-005): Zora at the centre, the modules around it. The API health (PLT-010) stays in
 // the frame above the orb, so a fault shows without scrolling. Forwards the Access assertion (#40).
 const { lexicon } = activeTheme();
 const words = lexicon.health;
-const health = await getApiHealth(env.API, Astro.request);
+const [health, today] = await Promise.all([
+  getApiHealth(env.API, Astro.request),
+  getToday(env.API, Astro.request),
+]);
 const error = health.ok
   ? ""
   : health.reason === "status"
@@ -21,6 +26,25 @@ const error = health.ok
     : health.reason === "not-ok"
       ? words.notOk
       : words.unreachable;
+
+// The habits widget (HAB-018): the habits due today and those already done, with the done count. A failing
+// read shows an error card beside the orb and leaves the rest of the Bridge as it is (HAB-018 AC2).
+const shown = today.ok ? widgetHabits(today.habits) : [];
+const { done, total } = summarise(shown);
+const widgetRows = shown.map((habit) => {
+  const progress = progressOf(habit);
+  return {
+    id: habit.id,
+    name: habit.name,
+    done: habit.done,
+    progress: progress ? lexicon.routines.counted(progress.count, progress.target, progress.unit) : null,
+  };
+});
+const widgetError = today.ok
+  ? ""
+  : today.reason === "status"
+    ? words.status(today.status)
+    : words.unreachable;
 ---
 
 <Base page="bridge">
@@ -37,14 +61,33 @@ const error = health.ok
         )
       }
     </div>
-    <section class="field" aria-label={lexicon.bridge.field}>
-      <Orb label={lexicon.agent} />
-      {
-        BRIDGE_NODES.map((node) => (
-          <ModuleNode label={lexicon.nav[node.key]} href={nodeHref(node.key)} x={node.x} y={node.y} />
-        ))
-      }
-    </section>
+    <div class="main">
+      <section class="field" aria-label={lexicon.bridge.field}>
+        <Orb label={lexicon.agent} />
+        {
+          BRIDGE_NODES.map((node) => (
+            <ModuleNode label={lexicon.nav[node.key]} href={nodeHref(node.key)} x={node.x} y={node.y} />
+          ))
+        }
+      </section>
+      <div class="side">
+        {
+          today.ok ? (
+            <HabitsWidget
+              title={lexicon.bridge.routines.title}
+              summary={lexicon.routines.complete(done, total)}
+              done={done}
+              total={total}
+              doneLabel={lexicon.bridge.routines.done}
+              empty={lexicon.bridge.routines.empty}
+              rows={widgetRows}
+            />
+          ) : (
+            <ErrorCard title={lexicon.routines.errorTitle} message={widgetError} />
+          )
+        }
+      </div>
+    </div>
   </div>
 </Base>
 
@@ -68,12 +111,36 @@ const error = health.ok
     display: flex;
     justify-content: center;
   }
+  .main {
+    display: grid;
+    justify-items: center;
+    gap: 24px;
+  }
+  .side {
+    width: 100%;
+    max-width: 360px;
+  }
   .field {
     position: relative;
     width: 100%;
     max-width: 620px;
     aspect-ratio: 1;
     margin: 0 auto;
+  }
+  @media (min-width: 64rem) {
+    .main {
+      grid-template-columns: minmax(16rem, 22rem) minmax(0, 620px);
+      justify-content: center;
+      align-items: center;
+    }
+    .side {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .field {
+      grid-column: 2;
+      grid-row: 1;
+    }
   }
   @media (max-width: 40rem) {
     .field {

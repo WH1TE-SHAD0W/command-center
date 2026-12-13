@@ -113,8 +113,9 @@ describe("PLT-011 #40 forward the Access JWT from the web worker to the API", ()
     it('shows "API ok" when the incoming request carries a valid assertion', async () => {
       const { binding, requests } = stubBinding(accessCheckingApi);
       const html = await renderIndex(binding, incomingRequest(SYNTHETIC_ASSERTION));
-      expect(requests).toHaveLength(1);
-      expect(requests[0].headers.get("cf-access-jwt-assertion")).toBe(SYNTHETIC_ASSERTION);
+      // Health and today's habits (HAB-018): both calls carry the assertion.
+      expect(requests).toHaveLength(2);
+      expect(requests.every((r) => r.headers.get("cf-access-jwt-assertion") === SYNTHETIC_ASSERTION)).toBe(true);
       expect(html).toContain("API ok");
       expect(html).toContain('data-state="ok"');
     });
@@ -184,8 +185,8 @@ describe("PLT-011 #40 forward the Access JWT from the web worker to the API", ()
       const { binding, requests } = stubBinding(accessCheckingApi);
       await renderIndex(binding, incomingRequest(SYNTHETIC_ASSERTION));
       expect(fetchSpy).not.toHaveBeenCalled();
-      expect(requests).toHaveLength(1);
-      expect(new URL(requests[0].url).pathname).toBe("/api/health");
+      // The Bridge reads health and today's habits (HAB-018); both stay on the binding.
+      expect(requests.map((r) => new URL(r.url).pathname).sort()).toEqual(["/api/habits/today", "/api/health"]);
     });
 
     it("has no logging calls in the client or the page", () => {

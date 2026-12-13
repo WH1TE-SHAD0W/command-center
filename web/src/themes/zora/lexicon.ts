@@ -97,7 +97,11 @@ export const lexicon: Lexicon = {
     points: "PTS",
     cardsErrorTitle: "Summary unavailable",
   },
-  bridge: { field: "Bridge modules", greeting: "Welcome back, Captain." },
+  bridge: {
+    field: "Bridge modules",
+    greeting: "Welcome back, Captain.",
+    routines: { title: "Today's routines", done: "Done", empty: "Nothing due today." },
+  },
   health: {
     ok: "API ok",
     errorTitle: "API error",

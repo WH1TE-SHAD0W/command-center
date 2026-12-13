@@ -1,0 +1,102 @@
+---
+import EmptyCard from "../ui/EmptyCard.svelte";
+import Panel from "../ui/Panel.svelte";
+import SectionTitle from "../ui/SectionTitle.svelte";
+import TickRing from "../ui/TickRing.svelte";
+
+// The habits widget on the Bridge (HAB-018). Read-only: it renders the values and words it is given, and
+// the page built them from the API and the theme. Built only from the shared component library (ADR 0011 rule 8).
+export interface HabitRow {
+  id: number;
+  name: string;
+  done: boolean;
+  /** A counted habit's progress for today, already worded by the theme; null for a yes/no habit. */
+  progress: string | null;
+}
+
+interface Props {
+  title: string;
+  /** The done count of the listed habits, already worded by the theme (e.g. "2/4 complete"). */
+  summary: string;
+  done: number;
+  total: number;
+  doneLabel: string;
+  empty: string;
+  rows: HabitRow[];
+}
+
+const { title, summary, done, total, doneLabel, empty, rows } = Astro.props;
+const share = total === 0 ? 0 : done / total;
+---
+
+<Panel>
+  <div class="head">
+    <SectionTitle title={title} suffix={summary} />
+    <TickRing value={share} label={summary} />
+  </div>
+  {
+    rows.length === 0 ? (
+      <EmptyCard message={empty} />
+    ) : (
+      <ul>
+        {rows.map((row) => (
+          <li class="row" data-done={row.done ? "true" : "false"}>
+            <span class="name">{row.name}</span>
+            {row.progress && <span class="progress">{row.progress}</span>}
+            {row.done && <span class="state">{doneLabel}</span>}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Panel>
+
+<style>
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .head :global(h2) {
+    margin-bottom: 0;
+  }
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .row[data-done="true"] .name {
+    text-decoration: line-through;
+    opacity: 0.75;
+  }
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--fg);
+  }
+  .progress,
+  .state {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .state {
+    color: var(--cyan);
+  }
+</style>
