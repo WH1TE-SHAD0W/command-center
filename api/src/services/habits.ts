@@ -120,6 +120,11 @@ export async function createHabit(db: Db, input: unknown): Promise<Habit> {
   return created;
 }
 
+/** Every habit, archived and irregular ones included, in the owner's order (HAB-013 AC1). */
+export async function listHabits(db: Db): Promise<Habit[]> {
+  return db.query.habits.findMany({ orderBy: [asc(habits.sortPosition), asc(habits.id)] });
+}
+
 /** One habit by id, archived ones included (HAB-006 AC2). */
 export async function getHabit(db: Db, id: number): Promise<Habit> {
   const row = await db.query.habits.findFirst({ where: eq(habits.id, id) });

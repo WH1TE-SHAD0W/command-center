@@ -31,11 +31,16 @@ describe("#22 kitchen MCP tools", () => {
     const res = await mcp(worker, "tools/list", {}, token);
     const { result } = await rpcResult<{ tools: { name: string; inputSchema: { properties: object } }[] }>(res);
     expect(result!.tools.map((t) => t.name).sort()).toEqual([
+      "archive_habit",
       "attach_photo",
+      "create_habit",
       "create_recipe",
       "get_recipe",
+      "list_habits",
+      "log_habit_event",
       "request_upload",
       "search_recipes",
+      "update_habit",
       "update_recipe",
     ]);
     const create = result!.tools.find((t) => t.name === "create_recipe")!;
