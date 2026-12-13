@@ -3,11 +3,10 @@ import { env } from "cloudflare:workers";
 import ModuleNode from "../components/bridge/ModuleNode.svelte";
 import Orb from "../components/bridge/Orb.svelte";
 import ErrorCard from "../components/ui/ErrorCard.svelte";
-import HermesLine from "../components/ui/HermesLine.svelte";
 import StatusPill from "../components/ui/StatusPill.svelte";
 import Base from "../layouts/Base.astro";
 import { getApiHealth } from "../lib/api";
-import { BRIDGE_NODES, HERMES_LINE, nodeHref } from "../lib/bridge";
+import { BRIDGE_NODES, nodeHref } from "../lib/bridge";
 import { activeTheme } from "../themes";
 
 // The Bridge (THM-005): Zora at the centre, the modules around it. The API health (PLT-010) stays in
@@ -27,7 +26,7 @@ const error = health.ok
 <Base page="bridge">
   <div class="bridge">
     <div class="top">
-      <HermesLine text={HERMES_LINE} />
+      <p class="greeting">{lexicon.bridge.greeting}</p>
       {
         health.ok ? (
           <div class="health" role="status" data-state="ok">
@@ -60,6 +59,10 @@ const error = health.ok
     flex-direction: column;
     align-items: center;
     gap: 12px;
+  }
+  .greeting {
+    margin: 0;
+    color: var(--gold);
   }
   .health {
     display: flex;

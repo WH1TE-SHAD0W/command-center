@@ -90,6 +90,8 @@ export interface Lexicon {
   bridge: {
     /** The accessible name of the ring of module nodes around the centre (THM-005). */
     field: string;
+    /** The fixed greeting above the centre (THM-005 AC4). Not a line from Hermes. */
+    greeting: string;
   };
   health: {
     ok: string;

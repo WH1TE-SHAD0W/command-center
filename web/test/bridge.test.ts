@@ -48,6 +48,13 @@ describe("#135 the Bridge at the centre", () => {
     expect(await bridge(healthy)).not.toContain('<span aria-hidden="true"></span>');
   });
 
+  it("THM-005 AC4: a fixed greeting from the theme sits above the centre, not from Hermes", async () => {
+    const html = await bridge(healthy);
+    expect(html).toContain(lexicon.bridge.greeting);
+    expect(html.indexOf(lexicon.bridge.greeting)).toBeLessThan(html.indexOf('data-role="centre"'));
+    expect(html).not.toContain('<span aria-hidden="true"></span>');
+  });
+
   it("PLT-010 AC2: the API ok status stays in the Bridge frame, above the orb", async () => {
     const html = await bridge(healthy);
     expect(html).toContain(lexicon.health.ok);
