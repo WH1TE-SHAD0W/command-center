@@ -153,7 +153,8 @@ nothing is ever deleted.
      check-in, but before 03:00, still goes to that day.
 
 ### HAB-009 Today's list shows every active habit; nothing is ever missed
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #119
 - **Acceptance:**
   1. Today's list holds every active habit, with no separate group, each with its tick state (not
      ticked, done, or the count against the target), its due flag (HAB-002 AC4) and its manual

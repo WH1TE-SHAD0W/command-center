@@ -17,5 +17,6 @@ export const rollingWindowSchedule: HabitScheduleDefinition<RollingWindowConfig>
     })
     .strict()
     .refine((config) => config.n <= config.window, "n must not exceed the window"),
+  windowDays: (config) => config.window,
   isDue: (config, context) => context.netCountInWindow < config.n,
 };

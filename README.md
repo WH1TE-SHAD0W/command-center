@@ -61,6 +61,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **HAB-003** A habit holds every field the owner gives it
 - **HAB-004** A habit feeds one or several character stats through an XP equation
 - **HAB-008** The day ends only at the 03:00 Europe/Dublin cutoff
+- **HAB-009** Today's list shows every active habit, with its tick state and due flag; nothing is ever missed
 - **HAB-010** Every event earns decimal points per stat, through a swappable calculation
 
 ### Nightly check-ins ([spec](docs/specs/checkins.md))
