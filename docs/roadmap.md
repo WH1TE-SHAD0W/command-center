@@ -10,7 +10,7 @@ issue per widget, designs in `docs/design/zora/`).
 
 **Features are epics, tasks are issues** (owner, 2026-11-28). An epic is a feature: a page, a module
 and a fully working data flow. Every issue belongs to an epic. How a feature is broken down is in
-`.claude/skills/feature-breakdown/SKILL.md`.
+`.agents/skills/feature-breakdown/SKILL.md`.
 
 ## Where things stand
 

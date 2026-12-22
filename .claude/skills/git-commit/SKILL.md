@@ -8,8 +8,8 @@ disable-model-invocation: true
 # Skill: Git commit (`git-commit`)
 
 1. `git status` and `git diff --staged`. If nothing is staged, show `git status` and ask what to
-   stage — never `git add -A` blindly; never stage `.env`, `*.sqlite`, `.wrangler/` or
-   `.claude/settings.local.json`.
+   stage — never `git add -A` blindly; never stage `.env` or `.dev.vars` files, `*.sqlite`,
+   `.wrangler/`, `node_modules/` or `.claude/settings.local.json`.
 2. Find the issue: `$ARGUMENTS`, else the branch name (`feat/12-…`), else ask.
 3. Write the message:
    ```
@@ -22,5 +22,6 @@ disable-model-invocation: true
    - `type`: feat · fix · test · docs · refactor · chore · ci · perf
    - `scope`: api · web · db · infra · docs · agents
    - One logical change per commit; if the staged diff mixes concerns, propose splitting it.
-4. Append any attribution trailer the session requires, then commit with a heredoc. Never
+4. End the message with exactly one `Co-Authored-By:` trailer, the one the session's attribution
+   note gives (see the `implement` skill, *Commit trailer*), then commit with a heredoc. Never
    `--no-verify`, never amend a pushed commit.

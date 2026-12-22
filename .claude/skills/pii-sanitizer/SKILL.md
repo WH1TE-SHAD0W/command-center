@@ -6,7 +6,7 @@ description: "Privacy rules and the standard TypeScript redaction helper for com
 # Skill: PII sanitizer (`pii-sanitizer`)
 
 The repository is public, and the data in the app is one person's life: habits, check-in
-reflections, meals and travel (`CLAUDE.md`, *Privacy & security*; `context.md` §6).
+reflections, meals and travel (the privacy and security rules in `AGENTS.md`; `context.md` §6).
 
 ## Rules
 1. **Never log** reflections, habit names, recipe contents, locations or session and OAuth tokens.

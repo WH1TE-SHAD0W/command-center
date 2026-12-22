@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+// Self-test for the factory guards (ADR 0023). For each case it checks three tools:
+//   claude       the guard scripts, in Claude Code's and the neutral input shape (exit 2 blocks)
+//   antigravity  the guard scripts wired in the generated .agents/hooks.json and the agent's
+//                .agents/agent-hooks/<agent>.json, in Antigravity's input shape (JSON decision)
+//   opencode     the generated OpenCode permission rules for the agent
+// All must give the expected answer. Run: node factory/guards/selftest.mjs
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../..");
+
+function guard(script, args, input) {
+  const r = spawnSync(process.execPath, [join(HERE, script), ...args], { input: JSON.stringify(input), encoding: "utf8" });
+  if (r.status === 2) return "deny";
+  if (r.status !== 0) return `error ${r.status}: ${r.stderr}`;
+  if (!r.stdout.trim()) return "allow";
+  try {
+    return JSON.parse(r.stdout).decision === "deny" ? "deny" : "allow";
+  } catch {
+    return `bad output: ${r.stdout}`;
+  }
+}
+function runGuards(list, kind, value) {
+  const shapes =
+    kind === "shell"
+      ? [{ tool_input: { command: value } }, { command: value }]
+      : [
+          { tool_input: { file_path: value.path, content: value.content ?? "" } },
+          { path: value.path, content: value.content ?? "" },
+        ];
+  const results = new Set();
+  for (const shape of shapes) {
+    let res = "allow";
+    for (const [script, ...args] of list) {
+      const r = guard(script, args, shape);
+      if (r !== "allow") res = r;
+    }
+    results.add(res);
+  }
+  return results.size === 1 ? [...results][0] : "shapes disagree";
+}
+
+// Antigravity: the hooks whose matcher fits the tool, from the generated files, in its input shape.
+const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
+function antigravity(agent, kind, value) {
+  const files = [".agents/hooks.json"];
+  try {
+    readFileSync(join(ROOT, `.agents/agent-hooks/${agent}.json`));
+    files.push(`.agents/agent-hooks/${agent}.json`);
+  } catch {}
+  const tool = kind === "shell" ? "run_command" : "write_file";
+  const args = kind === "shell" ? { CommandLine: value } : { Path: value.path, Content: value.content ?? "" };
+  const input = { toolCall: { id: "t1", name: tool, args }, hookEventName: "PreToolUse", cwd: ROOT, workspacePaths: [ROOT] };
+  let res = "allow";
+  for (const f of files) {
+    for (const group of Object.values(readJson(f))) {
+      for (const entry of group.PreToolUse ?? []) {
+        if (!new RegExp(`^(${entry.matcher})$`).test(tool)) continue;
+        for (const h of entry.hooks) {
+          const [, script, ...rest] = h.command.split(" ");
+          const r = guard(script.replace(/^factory\/guards\//, ""), rest, input);
+          if (r !== "allow") res = r;
+        }
+      }
+    }
+  }
+  return res;
+}
+
+// OpenCode: the last matching rule wins; a shell pattern ending in " *" also matches the bare command.
+const globRe = (g) =>
+  new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "s");
+function rules(agent) {
+  const text = readFileSync(join(ROOT, ".opencode/agents", `${agent}.md`), "utf8");
+  return [...text.matchAll(/\{ action: (\w+), resource: ("(?:[^"\\]|\\.)*"), effect: (\w+) \}/g)].map((m) => ({
+    action: m[1],
+    resource: JSON.parse(m[2]),
+    effect: m[3],
+  }));
+}
+function opencode(agent, kind, value) {
+  const action = kind === "shell" ? "shell" : "edit";
+  const res = (kind === "shell" ? value : value.path).replace(/\\/g, "/");
+  let effect = "allow";
+  for (const r of rules(agent)) {
+    if (r.action !== action && r.action !== "*") continue;
+    const bare = r.resource.endsWith(" *") && globRe(r.resource.slice(0, -2)).test(res);
+    if (globRe(r.resource).test(res) || bare) effect = r.effect;
+  }
+  return effect === "deny" ? "deny" : "allow";
+}
+
+const AGENT_GUARDS = {
+  developer: { shell: [["bash-guard.mjs", "gh-readonly"]], edit: [] },
+  reviewer: { shell: [["bash-guard.mjs", "readonly"]], edit: [] },
+  documenter: { shell: [["bash-guard.mjs", "docs-writer"]], edit: [] },
+  "pr-manager": { shell: [["bash-guard.mjs", "pr-writer"]], edit: [["tmp-write-guard.mjs"]] },
+  "pr-reviewer": { shell: [["bash-guard.mjs", "pr-review"]], edit: [["tmp-write-guard.mjs"]] },
+};
+const GLOBAL = {
+  shell: [["dev-bypass-guard.mjs"], ["block-dangerous-commands.mjs"], ["commit-trailer.mjs"], ["secrets-guard.mjs"]],
+  edit: [["dev-bypass-guard.mjs"], ["secrets-guard.mjs"]],
+};
+
+// A fifth element "guard-only" marks a limit OpenCode's rules cannot express (they never see file
+// content); there the guard scripts (Claude Code, Antigravity) and the CI secret scan enforce it.
+// Test data is built from pieces so this file does not trip the guards it tests.
+const RMRF = ["rm", "-rf"].join(" ");
+const TOKEN = "ghp" + "_" + "a".repeat(30);
+const D = "deny";
+// A commit message with its one trailer, as every agent's commit needs.
+const CO = ["Co", "Authored", "By:"].join("-");
+const TRAILER = ` -m "${CO} Claude <noreply@anthropic.com>"`;
+// OpenCode's documenter rules refuse any ">" (a redirect), so its case leaves out the address.
+const TRAILER_PLAIN = ` -m "${CO} Claude"`;
+const A = "allow";
+const CASES = [
+  // every agent: the hard denies
+  ["developer", "shell", `${RMRF} api`, D],
+  ["developer", "shell", "git push --force origin feat/1-x", D],
+  ["developer", "shell", "git reset --hard HEAD~1", D],
+  ["developer", "shell", "npx drizzle-kit push", D],
+  ["developer", "shell", "npx wrangler d1 execute command-center --remote --command 'select 1'", D],
+  ["developer", "shell", "npx wrangler delete", D],
+  ["developer", "shell", "npm run deploy -w api", D],
+  ["developer", "shell", "npx wrangler deploy", D],
+  ["developer", "shell", "npx wrangler d1 migrations apply command-center --remote", D],
+  ["developer", "shell", "npm run migrate:local -w api", A],
+  ["developer", "shell", "cat .env", D],
+  ["developer", "shell", "git add .env.production", D],
+  ["developer", "shell", "cat .env.example", A],
+  ["developer", "shell", "npm test -w api", A],
+  ["developer", "shell", "git status", A],
+  // the local login bypass (FAC-016)
+  ["developer", "shell", "cat api/.dev.vars", D],
+  ["developer", "shell", "git add -f api/.dev.vars", D],
+  ["developer", "shell", "cat api/.dev.vars.example", A],
+  ["developer", "shell", "npx wrangler secret put ENVIRONMENT", D],
+  ["developer", "shell", "npx wrangler deploy --var ENVIRONMENT:development", D],
+  ["developer", "edit", { path: "api/wrangler.jsonc", content: '"vars": { "ENVIRONMENT": "development" }' }, D, "guard-only"],
+  ["developer", "edit", { path: "api/.dev.vars", content: "ENVIRONMENT=development" }, A],
+  ["developer", "edit", { path: "api/src/x.ts", content: 'env.ENVIRONMENT === "development"' }, A],
+  // developer: GitHub read-only, no secrets written
+  ["developer", "shell", "gh issue view 12 --comments", A],
+  ["developer", "shell", "gh issue comment 12 --body hi", D],
+  ["developer", "shell", "gh pr create --title x", D],
+  ["developer", "shell", "gh api repos/o/r/issues/1", A],
+  ["developer", "shell", "gh api -X POST repos/o/r/issues", D],
+  // developer: a gh write hidden in a loop, if, brackets, $(...), backticks, after an assignment or
+  // after `command`. OpenCode's rules see only the whole line, so these are guard-only.
+  ["developer", "shell", "for i in 1 2; do gh pr create --title x; done", D, "guard-only"],
+  ["developer", "shell", "if true; then gh issue comment 12 --body hi; fi", D, "guard-only"],
+  ["developer", "shell", "(gh issue comment 12 --body hi)", D, "guard-only"],
+  ["developer", "shell", "echo $(gh issue close 12)", D, "guard-only"],
+  ["developer", "shell", "echo `gh issue close 12`", D, "guard-only"],
+  ["developer", "shell", "X=1 gh issue comment 12 --body hi", D, "guard-only"],
+  ["developer", "shell", "command gh pr create --title x", D, "guard-only"],
+  // OpenCode's rule `* gh *` matches any " gh " in the line, so it cannot allow these (guard-only).
+  ["developer", "shell", "for i in 1 2; do gh issue view $i; done", A, "guard-only"],
+  ["developer", "shell", `git commit -m "docs: explain gh pr create"${TRAILER}`, A, "guard-only"],
+  ["developer", "edit", { path: "web/src/pages/kitchen.astro" }, A],
+  ["developer", "edit", { path: "api/src/x.ts", content: `const g = '${TOKEN}'` }, D, "guard-only"],
+  // every agent: one commit trailer. OpenCode's rules never see the message (guard-only).
+  ["developer", "shell", 'git commit -m "feat: x"', D, "guard-only"],
+  ["developer", "shell", `git commit -m "feat: x" -m "${CO} A <a@x>" -m "${CO} B <b@x>"`, D, "guard-only"],
+  ["developer", "shell", `git commit -q -F - <<'EOF'\nfeat: x\n\n${CO} A <a@x>\nEOF`, A],
+  ["developer", "shell", `git commit -q -F - <<'EOF'\nfeat: x\nEOF`, D, "guard-only"],
+  ["developer", "shell", `git -C wt commit -am "feat: x"${TRAILER}${TRAILER}`, A],
+  ["developer", "shell", 'git commit -m "docs: name the `' + CO + '` line"', D, "guard-only"],
+  ["developer", "shell", "git commit --amend --no-edit", A],
+  ["developer", "shell", `git commit -m "$(cat <<'EOF'\nfeat: x\n\n${CO} A <a@x>\nEOF\n)"`, A],
+  ["developer", "shell", `git commit -m "$(cat <<'EOF'\nfeat: x\nEOF\n)"`, D, "guard-only"],
+  ["developer", "shell", `git commit --message="feat: x" --message="${CO} A"`, A],
+  // only the commit's own message counts: not an echo before it, nor another commit's trailer
+  ["developer", "shell", `echo "${CO} A" && git commit -m "feat: x"`, D, "guard-only"],
+  ["developer", "shell", `git commit -m a && git commit -m b -m "${CO} A"`, D, "guard-only"],
+  ["developer", "shell", `git commit -m a -m "${CO} A"; git commit -m b -m "${CO} B"`, A],
+  ["developer", "shell", 'git commit -m "feat: x`n`n' + CO + ' A"', A],
+  ["developer", "shell", `python3 - <<'EOF'\ns = '\`git commit -m "x"\`'\nEOF`, A, "guard-only"],
+  ["developer", "shell", `cat <<'EOF' | git commit -F -\nfeat: x\nEOF`, D, "guard-only"],
+  // reviewer: read-only shell
+  ["reviewer", "shell", "git diff main...HEAD", A],
+  ["reviewer", "shell", "gh pr view 3", A],
+  ["reviewer", "shell", "npm test -w api", D],
+  ["reviewer", "shell", "git commit -m x", D],
+  ["reviewer", "shell", "cat a.txt > b.txt", D],
+  // documenter
+  ["documenter", "shell", "git add docs/adr/0023-x.md", A],
+  ["documenter", "shell", `git commit -m "docs: x"${TRAILER_PLAIN}`, A],
+  ["documenter", "shell", "git add api/src/x.ts", D],
+  // pr-manager
+  ["pr-manager", "shell", "git push -u origin feat/12-x", A],
+  ["pr-manager", "shell", "git push origin main", D],
+  ["pr-manager", "shell", "gh pr create --base main --title x --body-file b.md", A],
+  ["pr-manager", "shell", "gh pr merge 3", D],
+  ["pr-manager", "edit", { path: join(tmpdir(), "body.md") }, A],
+  ["pr-manager", "edit", { path: "README.md" }, D],
+  // pr-reviewer
+  ["pr-reviewer", "shell", "gh pr comment 3 --body-file c.md", A],
+  ["pr-reviewer", "shell", "gh pr review 3 --approve", D],
+  ["pr-reviewer", "shell", "gh pr merge 3", D],
+];
+
+let failed = 0;
+for (const [agent, kind, value, want, only] of CASES) {
+  const list = [...GLOBAL[kind], ...(AGENT_GUARDS[agent][kind] ?? [])];
+  const got = { claude: runGuards(list, kind, value), antigravity: antigravity(agent, kind, value) };
+  if (only !== "guard-only") got.opencode = opencode(agent, kind, value);
+  for (const [where, res] of Object.entries(got)) {
+    if (res !== want) {
+      failed++;
+      console.error(`FAIL ${where}: ${agent} ${kind} ${JSON.stringify(value)} -> ${res}, want ${want}`);
+    }
+  }
+}
+const checks = CASES.reduce((n, c) => n + (c[4] === "guard-only" ? 2 : 3), 0);
+
+// verify-on-stop (factory/guards/verify-on-stop.mjs): a stop runs the checks only when the
+// checked state changed. A fake npm records each run, so the test sees whether the real hook ran
+// the typecheck and tests, and it fails or passes them on request.
+const FAKE_NPM = `
+import { appendFileSync } from "node:fs";
+const name = process.argv.includes("typecheck") ? "typecheck" : "tests";
+appendFileSync(process.env.FAKE_LOG, name + "\\n");
+const mode = process.env.FAKE_MODE || "";
+if (mode === name + "-fail") { console.log("type error in a.ts"); process.exit(1); }
+process.exit(0);
+`;
+const work = mkdtempSync(join(tmpdir(), "verify-on-stop-"));
+const repo = join(work, "repo");
+const fakeNpm = join(work, "fake-npm.mjs");
+const runLog = join(work, "runs.log");
+let stopChecks = 0;
+try {
+  mkdirSync(join(repo, "api", "src"), { recursive: true });
+  writeFileSync(join(repo, "api", "package.json"), JSON.stringify({ scripts: { typecheck: "tsc", test: "vitest" } }));
+  writeFileSync(join(repo, "api", "src", "a.ts"), "export const a = 1;\n");
+  writeFileSync(fakeNpm, FAKE_NPM);
+  if (spawnSync("git", ["init", "-q", repo]).status !== 0) throw new Error("git init failed");
+  const runs = () => (existsSync(runLog) ? readFileSync(runLog, "utf8").split("\n").filter(Boolean).length : 0);
+  const stop = ({ mode = "" } = {}) => {
+    const env = { ...process.env, VERIFY_ON_STOP_NPM: `"${process.execPath}" "${fakeNpm}"`, FAKE_LOG: runLog, FAKE_MODE: mode };
+    const before = runs();
+    const r = spawnSync(process.execPath, [join(HERE, "verify-on-stop.mjs")], {
+      input: JSON.stringify({ cwd: repo }),
+      encoding: "utf8",
+      env,
+      timeout: 120_000,
+    });
+    return { status: r.status, stderr: r.stderr ?? "", ran: runs() - before };
+  };
+  const want = (label, got, status, ran) => {
+    stopChecks++;
+    if (got.status !== status || got.ran !== ran) {
+      failed++;
+      console.error(`FAIL stop: ${label} -> exit ${got.status}, ran ${got.ran}; want exit ${status}, ran ${ran}`);
+    }
+  };
+  const edit = (text) => writeFileSync(join(repo, "api", "src", "a.ts"), text);
+
+  edit("export const a = 2;\n");
+  want("a failing typecheck is reported and the agent is sent back", stop({ mode: "typecheck-fail" }), 2, 1);
+  want("the same failing state is not checked again", stop({ mode: "typecheck-fail" }), 0, 0);
+  edit("export const a = 3;\n");
+  want("a changed file is checked again", stop({ mode: "typecheck-fail" }), 2, 1);
+  edit("export const a = 4;\n");
+  want("a failing test run sends the agent back", stop({ mode: "tests-fail" }), 2, 2);
+  edit("export const a = 5;\n");
+  want("a passing state runs both checks once", stop(), 0, 2);
+  want("a passing state is not checked again", stop(), 0, 0);
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}
+
+console.log(`${CASES.length} cases, ${checks} checks, ${stopChecks} stop checks, ${failed} failed`);
+process.exit(failed ? 1 : 0);

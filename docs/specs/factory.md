@@ -1,7 +1,7 @@
 # Spec: factory
 
-- **Module:** the software factory: everything in `.claude/`, plus `AGENTS.md` and the Hermes worker skill · **Prefix:** `FAC` · **Epic:** none
-- **Intent:** `CLAUDE.md`, `AGENTS.md` · **ADRs:** 0012, 0014, 0015, 0019
+- **Module:** the software factory: its tool-neutral source in `factory/` and `.agents/skills/`, `AGENTS.md`, `CLAUDE.md`, the tool configs generated from them (`.claude/`, `.opencode/`, `opencode.json`, the rest of `.agents/`), and the Hermes worker skill · **Prefix:** `FAC` · **Epic:** none
+- **Intent:** `AGENTS.md` · **ADRs:** 0012, 0014, 0015, 0019, 0023
 
 ## Purpose
 command-center is built by a software factory of AI agents working under one human owner. This
@@ -32,15 +32,18 @@ end are the factory's promises, at the level you would show a customer.
 8. **Retro.** When a roadmap wave closes, the factory re-checks the delivered work against the
    specs, collects the lessons, and fixes itself with the owner's approval.
 
-## Three lanes, one rulebook
+## Lanes, one rulebook
 
 | Lane | When | How it reads the rules |
 |---|---|---|
-| Claude Code sessions | the owner works on the laptop, one session per issue | `CLAUDE.md`, `AGENTS.md`, `.claude/` |
+| Claude Code sessions | the owner works on the laptop, one session per issue | `CLAUDE.md` (imports `AGENTS.md`), the generated `.claude/` |
+| OpenCode, Antigravity, Codex sessions | the same, from another coding tool (ADR 0023) | `AGENTS.md`, `.agents/skills/`, and the generated `.opencode/` + `opencode.json` or `.agents/` |
 | `/build-feature` | one issue end to end, each step delegated to a subagent | the agents below |
 | Hermes Kanban workers (ADR 0012, paused) | issues labelled `agent:ready`, in the background | the `command-center-worker` skill reads the same files |
 
-## Agents (`.claude/agents/`)
+## Agents (`factory/agents/`)
+
+The source of every agent; `node factory/sync.mjs` writes each tool's copy (ADR 0023).
 
 | Agent | Step | Writes | Limits |
 |---|---|---|---|
@@ -53,9 +56,10 @@ end are the factory's promises, at the level you would show a customer.
 | `pr-manager` | 7 | the PR (push + create) | runs only after the reviewer approves; never merges |
 | `pr-reviewer` | 7 | one verification comment on the PR | read-only otherwise |
 | `feature-builder` | 2–7 | nothing | supervisor: delegates every step, cannot edit |
-| `factory-steward` | 8 | the factory files (`CLAUDE.md`, `AGENTS.md`, `.claude/`, workflows, `ops/hermes-kanban/`) | fixes only lessons the owner approved; never pushes or merges |
+| `builder` | any | what the one skill it loads allows (code, tests, a spec, docs or a factory fix) | a cheaper generalist for one well-scoped task; GitHub read-only; runs `verify-on-stop` |
+| `factory-steward` | 8 | the factory files (`AGENTS.md`, `CLAUDE.md`, `factory/`, `.agents/skills/`, workflows, `ops/hermes-kanban/`), then regenerates the tool configs | fixes only lessons the owner approved; never pushes or merges |
 
-## Skills (`.claude/skills/`)
+## Skills (`.agents/skills/`)
 
 | Skill | What it does |
 |---|---|
@@ -67,19 +71,32 @@ end are the factory's promises, at the level you would show a customer.
 | `adr` | writes an Architecture Decision Record |
 | `github-issues` | issue, label and status conventions |
 | `pii-sanitizer` | privacy rules and the redaction helper |
+| `implement` | the implementation and QA checklist, including the commit-trailer rule |
+| `spec-author` | how to draft and edit a module spec |
+| `docs-sync` | the public docs and ADR checklist for a PR (FAC-005) |
+| `pr-verify` | the final check of an opened PR: body, linked issue, diff scope, privacy, CI |
+| `batch-issues` | runs several non-overlapping issues in parallel, each on its own branch |
 | `tasteofux` | a short UX intake before a new or materially changed screen or flow is designed or built, and a review of the result |
 
-## Hooks (`.claude/hooks/`) and rules (`.claude/rules/`)
+## Guards (`factory/guards/`), rules (`factory/rules/`) and the generator
 
 | Guard | What it enforces |
 |---|---|
+| `sync` (`factory/sync.mjs`) | writes every tool's config from the source; `--check`, run by the architecture test, fails on a hand edit or a stale file (FAC-008) |
+| `selftest` (`factory/guards/selftest.mjs`) | runs the same cases through the guards and the generated Antigravity hooks and OpenCode rules |
 | `block-dangerous-commands` | blocks destructive shell commands for every agent |
+| `commit-trailer` | a commit whose message the guard can see carries exactly one `Co-Authored-By:` value |
+| `secrets-guard` | blocks printing, copying or staging a `.env` file, and writing a real-looking secret into any other file |
 | `dev-bypass-guard` | blocks committing, deploying or printing the local login bypass (FAC-016) |
 | `bash-guard` | per-agent shell modes: GitHub read-only, fully read-only, docs-only commits, branch push only, PR comments only |
 | `tmp-write-guard` | lets `pr-manager` and `pr-reviewer` write only temp files |
 | `verify-on-stop` | runs typecheck and tests when a session or agent stops |
 | drift guard (`api/test/architecture/factory-drift.ts`, run by CI) | fails when a factory file describes another product or cites a file that does not exist (FAC-014) |
 | `rules/api.md`, `web.md`, `migrations.md`, `tests.md` | path-scoped instructions loaded when those files are touched |
+
+`lib.mjs` is the guards' shared helper. Enforcement differs per tool (Claude Code and Antigravity run
+the guards; OpenCode gets generated permission rules; Codex and the Hermes workers get `AGENTS.md`);
+`factory/README.md` has the table, and ADR 0023 the reasons.
 
 ## Requirements
 
@@ -163,18 +180,25 @@ end are the factory's promises, at the level you would show a customer.
 - **Status:** implemented
 - **Delivered by:** #41 (the guards; the bypass itself is not built yet)
 - **Acceptance:**
-  1. A hook blocks every Claude Code agent from putting `ENVIRONMENT=development` into a committed
+  1. A guard blocks every agent, in every tool that runs hooks, from putting `ENVIRONMENT=development` into a committed
      config file, from giving a deployed worker an `ENVIRONMENT` variable or secret, and from
      printing, copying, sending or staging a `.dev.vars` file.
   2. CI fails when a committed config file sets `ENVIRONMENT` to development, or a `.dev.vars` file
      is tracked. This also covers Hermes workers and people, who run no hook.
+- **History:** 2026-12-22: AC1 covers every tool that runs the guards, not only Claude Code; the
+  factory was made tool-neutral (ADR 0023). The status stays `implemented`.
 
 ### FAC-008 The whole factory is described in one place
 - **Status:** implemented
 - **Delivered by:** #94
 - **Acceptance:**
-  1. Every agent, skill, hook and rule in `.claude/` is described in this file, and a test fails when
-     one is missing.
+  1. Every agent, skill, guard and rule in `factory/` and `.agents/skills/` is described in this file,
+     and a test fails when one is missing.
+  2. The tool configs are generated from that source, and a test fails when one is missing, stale
+     or edited by hand.
+- **History:** 2026-12-22: the factory made tool-neutral (ADR 0023): the source moved from `.claude/`
+  to `factory/` and `.agents/skills/`; AC2 added. The status stays `implemented`: the same PR
+  delivers AC2.
 
 ### FAC-009 Running the app from infrastructure as code is documented once it exists
 - **Status:** accepted
@@ -272,7 +296,7 @@ end are the factory's promises, at the level you would show a customer.
 - **Status:** implemented
 - **Delivered by:** #173
 - **Acceptance:**
-  1. No file in `.claude/` or `AGENTS.md` names džingel as the project it works on, describes the
+  1. No file in `factory/`, `.agents/`, `.claude/`, `.opencode/` or `AGENTS.md` names džingel as the project it works on, describes the
      `node:sqlite` runtime, a `Db` interface or its adapters, or the rules of another product, or
      cites a repository file, folder or `CLAUDE.md` section that does not exist.
   2. A CI check fails on any of these and names the file and the stale text.

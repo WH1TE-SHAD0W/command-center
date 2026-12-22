@@ -32,8 +32,15 @@ const testFiles = ["api/test", "api/src", "web/test", "web/src"]
   .flatMap(walk)
   .filter((f) => f.endsWith(".test.ts"));
 
-// docs/specs/factory.md: the factory conformance test reads these files and the .claude/ tree.
-const claudeTree = [...walk(".claude"), ...walk("docs/guide")].filter(
+// docs/specs/factory.md: the factory conformance test reads these files and the factory's tree: the
+// source (factory/, .agents/skills/) and the configs generated from it (ADR 0023).
+const claudeTree = [
+  ...walk(".claude"),
+  ...walk("factory"),
+  ...walk(".agents"),
+  ...walk(".opencode"),
+  ...walk("docs/guide"),
+].filter(
   (f) => !f.startsWith(".claude/worktrees/") && !f.endsWith("settings.local.json"),
 );
 // FAC-014: the folders whose files the factory files may cite.
@@ -46,6 +53,10 @@ const factoryFiles = [
   "ops/hermes-kanban/skills/command-center-worker/SKILL.md",
   ...claudeTree.filter((f) => /\.(md|json|mjs)$/.test(f)),
 ];
+
+// FAC-008 AC2: the generated tool configs match their source.
+const syncRun = spawnSync(process.execPath, [`${repoRoot}factory/sync.mjs`, "--check"], { encoding: "utf8" });
+const sync = { status: syncRun.status, output: `${syncRun.stdout}${syncRun.stderr}` };
 
 // FAC-016: run the bypass hook on sample tool calls, and collect the files that could switch it on.
 const dev = '"ENVIRONMENT": "development"';
@@ -65,12 +76,13 @@ const samples: [name: string, expected: boolean, input: Record<string, string>][
   ["commit about it", false, { command: 'git commit -m "ignore .dev.vars"' }],
 ];
 const hook = samples.map(([name, expected, tool_input]) => {
-  const run = spawnSync(process.execPath, [`${repoRoot}.claude/hooks/dev-bypass-guard.mjs`], {
+  const run = spawnSync(process.execPath, [`${repoRoot}factory/guards/dev-bypass-guard.mjs`], {
     input: JSON.stringify({ tool_input }),
     encoding: "utf8",
   });
-  if (run.status !== 0) throw new Error(`dev-bypass-guard failed on "${name}": ${run.stderr}`);
-  return { name, expected, blocked: run.stdout.includes('"deny"') };
+  // The guards' contract (ADR 0023): exit 0 allows, exit 2 blocks with the reason on stderr.
+  if (run.status !== 0 && run.status !== 2) throw new Error(`dev-bypass-guard failed on "${name}": ${run.stderr}`);
+  return { name, expected, blocked: run.status === 2 };
 });
 const tracked = execFileSync("git", ["ls-files"], { cwd: repoRoot, encoding: "utf8" }).split("\n");
 const bypass = {
@@ -97,6 +109,7 @@ export default defineConfig({
       claudeTree,
       repoTree,
       bypass,
+      sync,
     },
   },
 });

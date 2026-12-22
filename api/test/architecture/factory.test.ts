@@ -8,12 +8,14 @@ declare module "vitest" {
     factoryFiles: Record<string, string>;
     claudeTree: string[];
     repoTree: string[];
+    sync: { status: number | null; output: string };
   }
 }
 
 const files = inject("factoryFiles");
 const tree = inject("claudeTree");
 const repoTree = inject("repoTree");
+const sync = inject("sync");
 const specs = inject("specFiles");
 
 function file(path: string): string {
@@ -46,7 +48,8 @@ function requirementsByStatus(): Map<string, string> {
 describe("FAC-001 every change is specified before it is built", () => {
   it("spec first is the rule, with a spec-writer and issues that cite requirement IDs", () => {
     expect(tree).toContain(".claude/agents/spec-writer.md");
-    expect(file("CLAUDE.md")).toContain("**Behaviour:** the living module specs in `docs/specs/`");
+    expect(file("AGENTS.md")).toContain("**Behaviour:** the living module specs in `docs/specs/`");
+    expect(file("CLAUDE.md")).toContain("@AGENTS.md");
     expect(file("AGENTS.md")).toContain("A gap in a requirement is fixed by a spec PR");
     expect(file(".claude/skills/github-issues/SKILL.md")).toContain("## Implements");
     expect(file(".claude/agents/feature-builder.md")).toContain("`docs/specs/`");
@@ -124,31 +127,38 @@ describe("FAC-007 personal data never enters the repository", () => {
   it("the privacy rules and the redaction skill are in place", () => {
     expect(file(".claude/rules/tests.md")).toContain("**Synthetic data only**");
     expect(tree).toContain(".claude/skills/pii-sanitizer/SKILL.md");
-    expect(file("CLAUDE.md")).toContain("The repo is public.");
+    expect(file("AGENTS.md")).toContain("The repo is public.");
   });
 });
 
 describe("FAC-008 the whole factory is described in one place", () => {
-  it("every agent, skill, hook and rule in .claude/ is named in docs/specs/factory.md", () => {
+  it("FAC-008 AC1: every agent, skill, guard and rule in the factory's source is named in docs/specs/factory.md", () => {
     const spec = file("docs/specs/factory.md");
     const names = tree.flatMap((path) => {
-      const agent = /^\.claude\/agents\/([\w-]+)\.md$/.exec(path)?.[1];
-      const skill = /^\.claude\/skills\/([\w-]+)\/SKILL\.md$/.exec(path)?.[1];
-      const hook = /^\.claude\/hooks\/([\w-]+)\.mjs$/.exec(path)?.[1];
-      const rule = /^\.claude\/rules\/([\w-]+\.md)$/.exec(path)?.[1];
-      // lib.mjs is the hooks' shared helper, not a hook.
-      return [agent, skill, hook === "lib" ? undefined : hook, rule].filter((n): n is string => !!n);
+      const agent = /^factory\/agents\/([\w-]+)\.md$/.exec(path)?.[1];
+      const skill = /^\.agents\/skills\/([\w-]+)\/SKILL\.md$/.exec(path)?.[1];
+      const guard = /^factory\/guards\/([\w-]+)\.mjs$/.exec(path)?.[1];
+      const rule = /^factory\/rules\/([\w-]+\.md)$/.exec(path)?.[1];
+      // lib.mjs is the guards' shared helper, not a guard.
+      return [agent, skill, guard === "lib" ? undefined : guard, rule].filter((n): n is string => !!n);
     });
-    expect(names.length).toBeGreaterThan(10);
+    expect(names.length).toBeGreaterThan(20);
     expect(names.filter((name) => !spec.includes(name))).toEqual([]);
+  });
+
+  it("FAC-008 AC2: the generated tool configs match their source", () => {
+    expect(sync.output).toContain("factory configs up to date");
+    expect(sync.status).toBe(0);
   });
 });
 
 describe("FAC-014 the factory files describe this repository", () => {
-  // The files agents read: everything in .claude/, AGENTS.md and the Hermes worker skill.
+  // The files agents read: the factory's source and generated configs, AGENTS.md and the Hermes worker skill.
   const read = Object.fromEntries(
     Object.entries(files).filter(
-      ([path]) => path.startsWith(".claude/") || path === "AGENTS.md" || path.startsWith("ops/"),
+      ([path]) =>
+        [".claude/", "factory/", ".agents/", ".opencode/", "ops/"].some((dir) => path.startsWith(dir)) ||
+        path === "AGENTS.md",
     ),
   );
 
