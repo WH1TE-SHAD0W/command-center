@@ -1,5 +1,5 @@
-// PreToolUse gate for Edit, Write, Bash and PowerShell (FAC-016). The local login bypass is switched on
-// by ENVIRONMENT=development in a git-ignored `.dev.vars` (ADR 0003). That switch must never reach a
+// Shell and edit guard for every agent (FAC-016). The local login bypass is switched on by
+// ENVIRONMENT=development in a git-ignored `.dev.vars` (ADR 0003). That switch must never reach a
 // committed config file or a deployed worker, and the file's contents must never leave the machine.
 // CI repeats the committed-file checks, because Hermes workers and people do not run this hook.
 import { readInput, deny, segments } from "./lib.mjs";
@@ -17,17 +17,13 @@ const why = (what) =>
   "The bypass lives only in a git-ignored .dev.vars on this machine. Stop and tell the human what you need.";
 
 const input = await readInput();
-const tool = input?.tool_input ?? {};
 
-if (typeof tool.file_path === "string") {
-  const text = [tool.content, tool.new_string].filter((t) => typeof t === "string").join("\n");
-  if (CONFIG.test(tool.file_path) && SWITCH.test(text)) {
-    deny(why("a committed config file must not set ENVIRONMENT to development"));
-  }
+if (input.path && CONFIG.test(input.path) && SWITCH.test(input.text)) {
+  deny(why("a committed config file must not set ENVIRONMENT to development"));
 }
 
-if (typeof tool.command === "string") {
-  for (const segment of segments(tool.command)) {
+if (input.command) {
+  for (const segment of segments(input.command)) {
     if (/\bwrangler\b/i.test(segment) && /\b(deploy|versions|secret)\b/i.test(segment) && /\bENVIRONMENT\b/.test(segment)) {
       deny(why("a deployed worker must not receive an ENVIRONMENT variable or secret from an agent"));
     }

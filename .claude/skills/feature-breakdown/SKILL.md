@@ -7,8 +7,8 @@ argument-hint: "<issue number or feature name>"
 # Feature breakdown
 
 How the owner wants a feature turned into work (decided 2026-11-28, while the modules #1, #2, #3,
-#5 and #4 were broken down). Follow it step by step. The owner is the architect of every decision,
-even small ones (AGENTS.md §1).
+#5 and #4 were broken down). Follow it step by step. The owner sets the defaults and vetoes by exception (AGENTS.md §1): ask
+only what changes the product or the schema, and settle routine gaps at the recommended option.
 
 ## Conventions
 
@@ -53,7 +53,7 @@ even small ones (AGENTS.md §1).
 4. **Draft the task list** from the merged spec, and show it to the owner before filing. The usual
    shape of a module:
    - kinds and enum files (ADR 0011 rules 4 and 5)
-   - schema and first migration (ADR 0013)
+   - schema and first migration (ADRs 0010, 0013; every unsettled schema choice is asked)
    - one service task per behaviour group (create, update and archive, search, …)
    - MCP tools (ADR 0007)
    - HTTP routes (behind the Access check)

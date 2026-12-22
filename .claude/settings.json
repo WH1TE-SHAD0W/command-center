@@ -15,7 +15,9 @@
       "Bash(gh label list*)",
       "Bash(npm run typecheck*)",
       "Bash(npm run -s typecheck*)",
-      "Bash(npm test*)"
+      "Bash(npm test*)",
+      "Bash(node factory/sync.mjs*)",
+      "Bash(node factory/guards/selftest.mjs*)"
     ],
     "deny": [
       "Read(./.env)",
@@ -23,17 +25,18 @@
       "Read(./**/.dev.vars)",
       "Bash(npm run deploy*)",
       "Bash(wrangler deploy*)",
-      "Bash(npx wrangler deploy*)"
+      "Bash(npx wrangler deploy*)",
+      "Bash(wrangler d1 migrations apply*--remote*)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|Bash|PowerShell",
+        "matcher": "Write|Edit|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/dev-bypass-guard.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/factory/guards/dev-bypass-guard.mjs\"",
             "timeout": 10
           }
         ]
@@ -43,7 +46,27 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-dangerous-commands.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/factory/guards/block-dangerous-commands.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/factory/guards/commit-trailer.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/factory/guards/secrets-guard.mjs\"",
             "timeout": 10
           }
         ]
@@ -54,7 +77,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-on-stop.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/factory/guards/verify-on-stop.mjs\"",
             "timeout": 180
           }
         ]

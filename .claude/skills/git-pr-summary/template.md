@@ -1,18 +1,26 @@
-## What
-<!-- 1–2 sentences: what changed and why -->
+## Problem
+<!-- What the issue asks, in one or two sentences -->
 
-Closes #
+## Approach
+<!-- What changed and why; files touched; Decisions taken (choice, alternative rejected, why) -->
 
 ## Tests
-<!-- paste the summary line, e.g. "Tests 353 passed (353)" -->
+<!-- One line per requirement ID → the test that names it; paste the actual test summary line,
+     e.g. "Tests 353 passed (353)" -->
+
+## Risk
+<!-- What could break; migrations generated (yes/no, reviewed?) -->
+
+## Exclusions
+<!-- What you deliberately did not do (or "none") -->
+
+## Questions
+<!-- Open points for the owner (or "none") -->
 
 ## Lessons
-<!-- what the factory should learn (or "none"): retries, re-asked questions, wrong assumptions,
+<!-- What the factory should learn (or "none"): retries, re-asked questions, wrong assumptions,
      hook/CI/tool friction, and the fix you would suggest. No personal data. ADR 0014 -->
 
-## Checklist
-- [ ] Typecheck and tests pass
-- [ ] No personal data in logs; synthetic test data only
-- [ ] `docs/` updated if behaviour changed
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+<!-- One "Closes #N" per issue this PR delivers. A docs/<N>-… PR whose issue stays open
+     (an epic, or a feature built later) ends "Refs #<N>" for its branch's issue instead. -->
+Closes #
