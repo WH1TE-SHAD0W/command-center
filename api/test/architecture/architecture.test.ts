@@ -70,7 +70,8 @@ describe("PLT-015 #104 the schedule sits under the architecture rule", () => {
 
   it("PLT-015 AC2: a schedule entry that reaches past the service fails the check", async () => {
     const v = `${FIXTURES}/schedule-violating/src`;
-    expect(await violations(v)).toEqual([
+    expect((await violations(v)).sort()).toEqual([
+      `schedule-calls-services-only: ${v}/schedule.ts -> ${v}/connectors/alpha/provider.ts`,
       `schedule-calls-services-only: ${v}/schedule.ts -> ${v}/schema/alpha.ts`,
     ]);
   });

@@ -35,7 +35,7 @@ module.exports = {
       severity: "error",
       from: { path: "(?:^|/)src/schedule\\.ts$" },
       to: {
-        path: `(?:^|/)src/${MODULE_FOLDERS}/`,
+        path: `(?:^|/)src/(?:${MODULE_FOLDERS}|connectors|kinds|jobs)/`,
         pathNot: "(?:^|/)src/services/",
       },
     },

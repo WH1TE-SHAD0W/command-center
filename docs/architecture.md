@@ -170,7 +170,8 @@ firing runs every entry in `api/src/schedule.ts`, one after the other in list or
 entry is `{ module, name, run }`:
 
 - `run(env)` only calls a module's service, the same as routes do. The architecture check fails if
-  `schedule.ts` imports a module's controllers, schema, MCP tools, listeners or validation.
+  `schedule.ts` imports a module's controllers, schema, MCP tools, listeners, validation, kinds,
+  jobs or connectors.
 - An entry runs only while its `module` is listed in `modules.ts`.
 - An entry that throws is logged as `schedule.entry_failed` with the module, the entry and the
   error's name, never its message, and the other entries still run.
