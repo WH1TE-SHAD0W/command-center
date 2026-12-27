@@ -96,7 +96,12 @@ sensitive data in the app.
      refused with field errors.
   6. An update finds the check-in by its id and leaves `submitted_at` unchanged.
 - **Default:** the submit tool is `submit_checkin`, and an update replaces the whole answer list.
-- **History:** 2026-12-11: tool name and update behaviour settled. 2026-12-05 (fourth round): the update is an MCP tool, not an HTTP route (owner); its
+  The tool field for `external_id` is `externalId`. An update answers with `duplicate: false`. The
+  refusal of a second check-in for a day also gives the existing check-in's id, so that Hermes can
+  update it. A field that is not accepted is refused without repeating its name, because the name
+  could hold the owner's words.
+- **History:** settled by default, 2026-12-27: the field name, the update's flag, the id in the
+  refusal and the unnamed field above. 2026-12-11: tool name and update behaviour settled. 2026-12-05 (fourth round): the update is an MCP tool, not an HTTP route (owner); its
   name `update_checkin` is a spec-writer proposal; input validated with the submit limits; the
   proposed default is that an update replaces the whole answer list, awaiting the owner's
   confirmation. 2026-12-05 (third round): an update finds the check-in by id and keeps
