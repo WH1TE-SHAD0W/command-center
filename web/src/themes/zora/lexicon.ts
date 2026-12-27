@@ -97,6 +97,14 @@ export const lexicon: Lexicon = {
     points: "PTS",
     cardsErrorTitle: "Summary unavailable",
   },
+  eveningLog: {
+    night: { tonight: "Tonight", last: "Last night", earlier: "Latest log" },
+    submitted: (when) => `Submitted ${when}`,
+    dayClosed: "Day closed",
+    noAnswer: "No answer",
+    empty: "No evening log in the past year.",
+    errorTitle: "Evening log unavailable",
+  },
   bridge: {
     field: "Bridge modules",
     greeting: "Welcome back, Captain.",

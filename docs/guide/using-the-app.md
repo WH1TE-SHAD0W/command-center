@@ -19,8 +19,8 @@ The home page shows whether the API is reachable (PLT-010):
 ## Pages
 
 Every page has the same frame: **Zora** in the header, links to the pages that exist, and the
-stardate next to the real date and time in UTC (THM-008). **Replicator** is the
-[recipe menu](kitchen.md).
+stardate next to the real date and time in UTC (THM-008). **Evening Log** is your
+[latest check-in](checkins.md), and **Replicator** is the [recipe menu](kitchen.md).
 
 ## Connecting Hermes
 
