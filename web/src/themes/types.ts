@@ -1,6 +1,7 @@
 import type { RecipeTag } from "../../../api/src/enums/recipe-tag";
 import type { HabitScheduleKind } from "../../../api/src/enums/habit-schedule-kind";
 import type { RecipeType } from "../../../api/src/enums/recipe-type";
+import type { Night } from "../lib/checkins";
 
 /** What every theme supplies (THM-001). Pages and widgets give meaning; the theme gives the rest. */
 
@@ -86,6 +87,16 @@ export interface Lexicon {
     versus: (change: string) => string;
     points: string;
     cardsErrorTitle: string;
+  };
+  eveningLog: {
+    /** The panel's title: tonight's check-in, last night's, or an older one. */
+    night: Record<Night, string>;
+    submitted: (when: string) => string;
+    dayClosed: string;
+    /** Stands in for an answer the owner left empty. */
+    noAnswer: string;
+    empty: string;
+    errorTitle: string;
   };
   bridge: {
     /** The accessible name of the ring of module nodes around the centre (THM-005). */

@@ -1,0 +1,58 @@
+---
+import { env } from "cloudflare:workers";
+import { ownerDay } from "../../../../api/src/time/day";
+import NightPanel from "../../components/evening-log/NightPanel.astro";
+import ErrorCard from "../../components/ui/ErrorCard.svelte";
+import Base from "../../layouts/Base.astro";
+import { getLatestCheckin } from "../../lib/checkins";
+import { activeTheme } from "../../themes";
+
+// The Evening Log: the latest nightly check-in, read-only. The page carries the owner's private
+// answers, so it is never cached, like the API's answer it is built from.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+const { lexicon } = activeTheme();
+const today = ownerDay(new Date());
+const latest = await getLatestCheckin(env.API, Astro.request, today);
+const error = latest.ok
+  ? ""
+  : latest.reason === "status"
+    ? lexicon.health.status(latest.status)
+    : lexicon.health.unreachable;
+---
+
+<Base page="eveningLog">
+  <h1>{lexicon.nav.eveningLog}</h1>
+  <div class="panels">
+    <div class="night">
+      {
+        latest.ok ? (
+          <NightPanel checkin={latest.checkin} today={today} />
+        ) : (
+          <ErrorCard title={lexicon.eveningLog.errorTitle} message={error} />
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    margin: 0 0 16px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    font: 300 24px var(--display);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  /* A panel beside the night's takes 5 of 12 columns in the design; alone, the night fills the row. */
+  .panels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .night {
+    flex: 7 1 20rem;
+    min-width: 0;
+  }
+</style>

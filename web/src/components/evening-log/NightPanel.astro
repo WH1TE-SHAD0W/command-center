@@ -1,0 +1,118 @@
+---
+import type { Checkin } from "../../lib/checkins";
+import { nightOf, submittedLabel } from "../../lib/checkins";
+import { activeTheme } from "../../themes";
+import EmptyCard from "../ui/EmptyCard.svelte";
+import Panel from "../ui/Panel.svelte";
+import SectionTitle from "../ui/SectionTitle.svelte";
+
+// One night's check-in: every question with its answer, when it was submitted, and whether its day is
+// over. The questions and answers are the owner's private text, so they are only ever escaped.
+interface Props {
+  checkin: Checkin | null;
+  /** The owner's current day, `YYYY-MM-DD`. */
+  today: string;
+}
+
+const { checkin, today } = Astro.props;
+const { lexicon, stardate } = activeTheme();
+const words = lexicon.eveningLog;
+---
+
+<Panel>
+  {
+    checkin === null ? (
+      <EmptyCard message={words.empty} />
+    ) : (
+      <>
+        <header>
+          <SectionTitle title={words.night[nightOf(checkin.day, today)]} suffix={checkin.day} />
+        </header>
+        <dl>
+          {checkin.answers.map(({ question, answer }) => (
+            <div class="entry">
+              <dt>{question}</dt>
+              {answer.trim() === "" ? (
+                <dd class="blank">{words.noAnswer}</dd>
+              ) : (
+                <dd>{answer}</dd>
+              )}
+            </div>
+          ))}
+        </dl>
+        <footer>
+          <time datetime={checkin.submittedAt}>
+            {words.submitted(submittedLabel(checkin))} · {stardate(new Date(checkin.submittedAt))}
+          </time>
+          {checkin.day < today && <span>{words.dayClosed}</span>}
+        </footer>
+      </>
+    )
+  }
+</Panel>
+
+<style>
+  header {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  header :global(h2) {
+    margin: 0;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  dt,
+  dd {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  dt {
+    display: flex;
+    gap: 8px;
+  }
+  dt::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-top: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+  dd {
+    align-self: flex-end;
+    max-width: min(85%, 60ch);
+    margin: 0;
+    padding: 4px 16px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--panel);
+  }
+  .blank {
+    border-style: dashed;
+    color: var(--muted);
+  }
+</style>
