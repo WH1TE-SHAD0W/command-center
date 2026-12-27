@@ -62,3 +62,17 @@ describe("PLT-014 #68 shared day helper import", () => {
     expect(await violations(`${FIXTURES}/shared/src`)).toEqual([]);
   });
 });
+
+describe("PLT-015 #104 the schedule sits under the architecture rule", () => {
+  it("PLT-015 AC2: a schedule entry may call a module's service", async () => {
+    expect(await violations(`${FIXTURES}/schedule/src`)).toEqual([]);
+  });
+
+  it("PLT-015 AC2: a schedule entry that reaches past the service fails the check", async () => {
+    const v = `${FIXTURES}/schedule-violating/src`;
+    expect((await violations(v)).sort()).toEqual([
+      `schedule-calls-services-only: ${v}/schedule.ts -> ${v}/connectors/alpha/provider.ts`,
+      `schedule-calls-services-only: ${v}/schedule.ts -> ${v}/schema/alpha.ts`,
+    ]);
+  });
+});

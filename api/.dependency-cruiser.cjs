@@ -27,6 +27,18 @@ module.exports = {
         pathNot: `(?:^|/)src/${MODULE_FOLDERS}/$1(?:[./]|$)`,
       },
     },
+    {
+      name: "schedule-calls-services-only",
+      comment:
+        "A schedule entry only calls a module's service (PLT-015 AC2, ADR 0011 rule 1), so " +
+        "schedule.ts must not import a module's other files.",
+      severity: "error",
+      from: { path: "(?:^|/)src/schedule\\.ts$" },
+      to: {
+        path: `(?:^|/)src/(?:${MODULE_FOLDERS}|connectors|kinds|jobs)/`,
+        pathNot: "(?:^|/)src/services/",
+      },
+    },
   ],
   options: {
     doNotFollow: { path: "node_modules" },

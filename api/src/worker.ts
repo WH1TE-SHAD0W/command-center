@@ -1,5 +1,6 @@
 import { createWorker, type Bindings } from "./app";
 import { modules } from "./modules";
+import { createScheduledHandler } from "./schedule";
 
 /** Hands a batch to the listed module that consumes its queue. */
 async function queue(batch: MessageBatch<unknown>, env: Bindings) {
@@ -8,5 +9,8 @@ async function queue(batch: MessageBatch<unknown>, env: Bindings) {
   await consume(batch, env);
 }
 
-/** `workers-oauth-provider` wrapping the Hono app (ADR 0007), plus the queue consumers. */
-export default Object.assign(createWorker(), { queue });
+/**
+ * `workers-oauth-provider` wrapping the Hono app (ADR 0007), plus the queue consumers and the
+ * scheduled work (PLT-015).
+ */
+export default Object.assign(createWorker(), { queue, scheduled: createScheduledHandler() });
