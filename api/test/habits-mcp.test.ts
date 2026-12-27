@@ -182,7 +182,7 @@ describe("habit MCP tools", () => {
         throw new Error("D1_ERROR: no such table: habits: SQLITE_ERROR near Synthetic Secret");
       },
     };
-    registerHabitTools(server as never, { env: { DB } as never, props: {} as never });
+    registerHabitTools(server as never, { env: { DB } as never, props: {} as never, events: {} as never });
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
     const result = await handlers.get("list_habits")!({});

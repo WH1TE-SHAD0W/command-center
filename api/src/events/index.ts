@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { EventCatalog, ListenerFor } from "./bus";
+import type { EventBus, EventCatalog, ListenerFor } from "./bus";
 
 export { createEventBus, EventRefusedError } from "./bus";
 export type { EmitResult, EventBus, EventCatalog, ListenerFailure, ListenerFor } from "./bus";
@@ -24,3 +24,6 @@ export const eventCatalog = {
 
 /** A listener of any catalogued event, as listed in a module's `modules.ts` entry. */
 export type Listener = ListenerFor<typeof eventCatalog>;
+
+/** The app's bus: every catalogued event, with the listed modules' listeners (`src/event-bus.ts`). */
+export type AppEvents = EventBus<typeof eventCatalog>;

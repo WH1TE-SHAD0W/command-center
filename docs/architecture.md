@@ -64,8 +64,9 @@ shows every time. Access tokens live 1 h; refresh tokens 30 days, extended on ev
 
 `/mcp` is stateless streamable HTTP (`@modelcontextprotocol/server` v2, `api/src/mcp.ts`). Each
 request builds a fresh server and asks every listed module to register its tools from
-`src/mcp/<module>.ts` (`Module.mcp` in `modules.ts`). A tool gets `{ env, props }`, where `props` is
-`{ actor: "owner", sub }` from the Access login that approved the client. The public origin
+`src/mcp/<module>.ts` (`Module.mcp` in `modules.ts`). A tool gets `{ env, props, events }`: `props` is
+`{ actor: "owner", sub }` from the Access login that approved the client, and `events` is the app's
+event bus (see [Events](#events-plt-013)). The public origin
 `https://app.culak.eu` is fixed in `oauth.ts` (the resource is `https://app.culak.eu/mcp`).
 
 The web worker's middleware (`web/src/middleware.ts`, `web/src/lib/passthrough.ts`) hands `/mcp`,
@@ -98,6 +99,7 @@ api/
     validation/<m>.ts         zod from drizzle-zod        ≈ Http/Requests
     mcp/<m>.ts                MCP tools, usage only       ≈ Mcp/Tools
     events/                   typed event definitions     ≈ Events
+    event-bus.ts              builds the one bus from the catalog and modules.ts
     listeners/<m>.ts          reactions to other modules' events  ≈ Listeners
     jobs/                     Cloudflare Queues consumers ≈ Jobs
     schedule.ts               cron entries                ≈ routes/console.php
@@ -144,6 +146,14 @@ export const routes = new Hono<AppEnv>()
   background work goes on Queues. An architecture test enforces this.
 - The dashboard renders one server-island widget per listed module, each fetching its own
   summary endpoint.
+
+### Events (PLT-013)
+
+`createAppEvents()` in `api/src/event-bus.ts` is the one place the bus is built: the catalog in
+`events/index.ts` plus the `listeners` of each entry in `modules.ts`. `createWorker` builds it at
+startup, so a listener for an unknown event stops the worker from starting. Emitters are handed the
+bus and never import it, which would be an import cycle through `modules.ts`: a controller passes
+`c.var.events` to its service, an MCP tool passes `context.events`.
 
 ## Ingest contract (LAN probe; the Hermes rows are superseded)
 

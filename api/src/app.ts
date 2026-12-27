@@ -1,6 +1,8 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
 import { accessAuth, type AuthBindings, type AuthDeps, type AuthVariables } from "./auth";
+import { createAppEvents } from "./event-bus";
+import type { AppEvents } from "./events";
 import { mcpApiHandler } from "./mcp";
 import { modules as registeredModules, type Module } from "./modules";
 import { authorizeRoutes, oauthOptions, type OAuthBindings } from "./oauth";
@@ -14,7 +16,8 @@ export interface Bindings extends AuthBindings, OAuthBindings {
 
 export interface AppEnv {
   Bindings: Bindings;
-  Variables: AuthVariables;
+  /** `events` is the app's event bus, for the controllers whose services emit (PLT-013). */
+  Variables: AuthVariables & { events: AppEvents };
 }
 
 export interface AppDeps {
@@ -24,16 +27,21 @@ export interface AppDeps {
 /**
  * Builds the API. Only the modules in `moduleList` are mounted; it defaults to
  * the explicit list in `modules.ts`, and tests pass their own. `deps` lets tests
- * replace outside calls (the Access certs fetch).
+ * replace outside calls (the Access certs fetch). `events` is the bus those modules emit on.
  * Core routes are chained so that their types reach `AppType` (Hono RPC).
  */
 export function createApp(
   moduleList: readonly Module[] = registeredModules,
   deps: AppDeps = {},
+  events: AppEvents = createAppEvents(moduleList),
 ) {
   const app = new Hono<AppEnv>()
     // Every request passes the Access JWT check, except the ADR 0007 bypass paths.
     .use("*", accessAuth(deps.auth))
+    .use("*", async (c, next) => {
+      c.set("events", events);
+      await next();
+    })
     .get("/api/health", (c) => {
       return c.json({ ok: true });
     });
@@ -57,10 +65,11 @@ export function createWorker(
   moduleList: readonly Module[] = registeredModules,
   deps: AppDeps = {},
 ) {
-  const app = createApp(moduleList, deps);
+  const events = createAppEvents(moduleList);
+  const app = createApp(moduleList, deps, events);
   return new OAuthProvider<Bindings>({
     ...oauthOptions,
-    apiHandler: mcpApiHandler(moduleList),
+    apiHandler: mcpApiHandler(moduleList, events),
     defaultHandler: {
       fetch: (request, env, ctx) => app.fetch(request as Request, env, ctx),
     },
