@@ -13,7 +13,7 @@ missed-run detection, and alerts belong to the watchtower, not here. Nothing is 
 ## Requirements
 
 ### JOB-001 Every job has a kind, and kinds are pluggable
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #59
 - **Acceptance:**
   1. `api/src/kinds/jobs/` defines a job kind interface and a map of kinds. The first kind, `basic`, accepts runs without a payload.

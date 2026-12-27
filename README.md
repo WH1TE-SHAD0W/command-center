@@ -68,6 +68,9 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **HAB-018** The Bridge shows today's due habits, with how many are done, and an error card if the read fails
 - **HAB-020** The Routines page shows protocol integrity and cycle harvest cards, each against the 30 days before
 
+### Jobs ([spec](docs/specs/jobs.md))
+- **JOB-001** Every job has a kind, and kinds are pluggable
+
 ### Nightly check-ins ([spec](docs/specs/checkins.md))
 - **CHK-002** Hermes submits a check-in in one call, and a second one for the same day is refused
 - **CHK-003** The API works out the check-in's day, and Hermes may backfill
