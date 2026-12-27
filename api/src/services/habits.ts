@@ -189,14 +189,24 @@ export async function archiveHabit(db: Db, id: number): Promise<Habit> {
   return archived ?? (await getHabit(db, id));
 }
 
+async function findEventByExternalId(db: Db, externalId: string): Promise<HabitEvent | undefined> {
+  return db.query.events.findFirst({ where: eq(events.externalId, externalId) });
+}
+
 /**
  * Records a tick (`value` +1) or an untick (`value` -1) as a new append-only event (HAB-007 AC1,
  * AC3). The event keeps a snapshot of its points per stat, taken from the habit's XP equation now
  * (HAB-007 AC2, HAB-010), so later edits never change it. The time is the given datetime, or now
- * (HAB-008 AC1). A future day and an archived or unknown habit are refused (HAB-007 AC5, AC6).
+ * (HAB-008 AC1). A future day and an archived or unknown habit are refused (HAB-007 AC5, AC6). A
+ * retry with the same external id stores nothing and returns the original event, even when the habit
+ * was archived in between (HAB-007 AC8).
  */
 export async function logHabitEvent(db: Db, habitId: number, input: unknown): Promise<HabitEvent> {
   const data = parseShape(logHabitEventSchema, input);
+  if (data.externalId !== undefined) {
+    const original = await findEventByExternalId(db, data.externalId);
+    if (original) return original;
+  }
   const habit = await getHabit(db, habitId);
   if (habit.archivedAt) throw new HabitArchivedError(habitId);
 
@@ -211,12 +221,18 @@ export async function logHabitEvent(db: Db, habitId: number, input: unknown): Pr
     .insert(events)
     .values({
       habitId,
+      externalId: data.externalId ?? null,
       occurredAt,
       value: data.value,
       amounts: pointsCalculation.amounts(habit.xpEquation, data.value),
     })
+    // A retry that raced this one already stored the event: the unique index keeps a single row.
+    .onConflictDoNothing({ target: events.externalId })
     .returning();
-  return created;
+  if (created) return created;
+  const raced = data.externalId === undefined ? undefined : await findEventByExternalId(db, data.externalId);
+  if (!raced) throw new Error("habit event could not be stored");
+  return raced;
 }
 
 /** One active habit for one owner's day: its tick state and whether it is due (HAB-009 AC1). */

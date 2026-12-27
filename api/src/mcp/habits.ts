@@ -96,7 +96,9 @@ export const registerHabitTools: McpRegistrar = (server, context) => {
     {
       description:
         "Log a tick (value 1) or an untick (value -1) of a habit by id. The time defaults to now; " +
-        "occurredAt, a datetime with an offset, backfills it. A future day is refused.",
+        "occurredAt, a datetime with an offset, backfills it. A future day is refused. Send your own " +
+        "unique externalId to make a retry safe: the same id stores nothing new and returns the " +
+        "original event.",
       inputSchema: z.strictObject({ id: habitId, ...logHabitEventSchema.shape }),
     },
     ({ id, ...input }) => answer("log_habit_event", () => logHabitEvent(db, id, input)),

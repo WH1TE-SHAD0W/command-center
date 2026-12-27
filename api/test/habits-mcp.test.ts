@@ -37,13 +37,14 @@ describe("habit MCP tools", () => {
     token = (await connect(worker)).access_token;
   });
 
-  it("the five habit tools are listed, and log_habit_event takes no external_id", async () => {
+  it("HAB-007 AC8: the five habit tools are listed, and log_habit_event takes an optional externalId", async () => {
     const res = await mcp(worker, "tools/list", {}, token);
-    const { result } = await rpcResult<{ tools: { name: string; inputSchema: { properties: object } }[] }>(res);
+    const { result } = await rpcResult<{ tools: { name: string; inputSchema: { properties: object; required?: string[] } }[] }>(res);
     const names = result!.tools.map((t) => t.name);
     expect(names).toEqual(expect.arrayContaining(["list_habits", "create_habit", "update_habit", "archive_habit", "log_habit_event"]));
     const log = result!.tools.find((t) => t.name === "log_habit_event")!;
-    expect(Object.keys(log.inputSchema.properties).sort()).toEqual(["id", "occurredAt", "value"]);
+    expect(Object.keys(log.inputSchema.properties).sort()).toEqual(["externalId", "id", "occurredAt", "value"]);
+    expect(log.inputSchema.required).not.toContain("externalId");
   });
 
   it("list returns every habit, archived ones included, in sort order", async () => {
@@ -112,6 +113,13 @@ describe("habit MCP tools", () => {
     ]);
   });
 
+  it("HAB-007 AC8: a retried log_habit_event returns the original event", async () => {
+    const created = await ok("create_habit", syntheticHabit("Synthetic retry habit"));
+    const args = { id: created.id, value: 1, externalId: "synthetic-mcp-retry" };
+    const original = await ok("log_habit_event", args);
+    expect(await ok("log_habit_event", args)).toEqual(original);
+  });
+
   it("a tick may be backfilled to a past datetime", async () => {
     const created = await ok("create_habit", syntheticHabit("Synthetic backfill habit"));
     const past = new Date(Date.now() - 2 * 86_400_000).toISOString();
@@ -147,12 +155,12 @@ describe("habit MCP tools", () => {
     });
   });
 
-  it("input is validated: bad values, unknown keys and external_id are refused", async () => {
+  it("input is validated: bad values and unknown keys are refused", async () => {
     const created = await ok("create_habit", syntheticHabit("Synthetic validation habit"));
     for (const [name, args] of [
       ["log_habit_event", { id: created.id, value: 2 }],
       ["log_habit_event", { id: created.id, value: 1, note: "a note is not stored" }],
-      ["log_habit_event", { id: created.id, value: 1, external_id: "synthetic-retry-1" }],
+      ["log_habit_event", { id: created.id, value: 1, externalId: "" }],
       ["log_habit_event", { id: created.id, value: 1, occurredAt: "not a datetime" }],
       ["log_habit_event", { id: 0, value: 1 }],
       ["create_habit", syntheticHabit("Synthetic bad kind", { kind: "feast" })],

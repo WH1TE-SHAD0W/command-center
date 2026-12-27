@@ -125,6 +125,18 @@ describe("HAB-014 the habits module has RESTful HTTP routes for the browser", ()
     ]);
   });
 
+  it("HAB-007 AC8: a retried tick over HTTP returns the original event and stores one", async () => {
+    const id = (await makeHabit("Synthetic retry route")).id as number;
+    const tick = { value: 1, occurredAt: "2025-03-20T12:00:00Z", externalId: "synthetic-route-retry" };
+    const original = await (await call("POST", `${BASE}/${id}/events`, tick)).json();
+    const retry = await call("POST", `${BASE}/${id}/events`, tick);
+    expect(retry.ok).toBe(true);
+    expect(await retry.json()).toEqual(original);
+
+    const res = await call("GET", `${BASE}/${id}/events?from=2025-03-20&to=2025-03-20`);
+    expect(((await res.json()) as { events: unknown[] }).events).toHaveLength(1);
+  });
+
   it("HAB-014 AC3: a tick of an archived habit is refused with 409, and its events and habit stay readable", async () => {
     const habit = await makeHabit("Synthetic archived habit");
     const id = habit.id as number;
