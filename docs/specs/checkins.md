@@ -124,7 +124,13 @@ sensitive data in the app.
      30 nights with missed nights marked. Choosing a night shows that day.
   2. A day without a check-in shows an empty state, not an error.
   3. Escaping only, never `{@html}`.
-- **History:** 2026-12-11: the page follows the design instead of a list (owner).
+- **Default:** the page is `/evening-log`. The latest check-in is looked for in the past 366 days
+  (CHK-006). The panel is titled Tonight, Last night or Latest log by the check-in's day. The
+  submitted time is Europe/Dublin, with the date for a backfill. "Day closed" shows once the day has
+  ended (PLT-014). An empty answer shows "No answer". The page is sent with
+  `Cache-Control: private, no-store`.
+- **History:** settled by default, 2026-12-27: the page's address, titles, times and empty answer above.
+  2026-12-11: the page follows the design instead of a list (owner).
 
 ### CHK-008 The dashboard widget shows whether tonight's check-in is done
 - **Status:** accepted
