@@ -125,7 +125,8 @@ nothing is ever deleted.
      added; nothing is edited or deleted (ADR 0009).
   2. An event stores an integer id, `habit_id`, the datetime it happened, a signed integer value,
      the stat amounts as a JSON snapshot taken when it was recorded (`[{ stat, amount }]`, decimals,
-     HAB-010), and `created_at`. Later edits of the habit never change an old event's amounts.
+     HAB-010), an optional `external_id` (a nullable text column with a unique index, AC8), and
+     `created_at`. Later edits of the habit never change an old event's amounts.
   3. Unticking is a new event with a negative value. A yes/no habit's completion for a day is the
      net sum of that day's values clamped to 0..1. A counted habit's tick is +1 and its untick is
      -1; the day's count is the sum.
@@ -138,7 +139,14 @@ nothing is ever deleted.
      `external_id` stores nothing new and returns the original event (context §6).
   9. The event's time is a full datetime, also for a backfilled tick. The owner's day is derived
      from it (PLT-014, HAB-008).
-- **History:** 2026-12-05 (third round): the event time is a full datetime, backfills included;
+- **Default:** the input field is `externalId`, like `occurredAt`; it is 1 to 200 characters after
+  trimming, as for check-ins (CHK-002). It is unique across all habits. A retry is the same id with
+  the same habit and value: it returns the original event (over HTTP with `201`, like the first
+  time), even if the habit was archived in between. The same id with another habit or value is
+  refused as invalid input, so no tick is lost unnoticed.
+- **History:** 2026-12-27: `external_id` is a column on the events table (owner); the field name, the
+  length and the retry rules above are settled by default.
+  2026-12-05 (third round): the event time is a full datetime, backfills included;
   the Open is removed. 2026-12-05: replaces "one row per habit per day, edited in place". Events are
   append-only, an untick is a negative event, future days are refused, no note, `external_id` for
   retries. The Open items on future days and notes are settled.
