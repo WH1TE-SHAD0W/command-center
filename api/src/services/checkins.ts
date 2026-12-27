@@ -1,9 +1,16 @@
 import { and, desc, eq, gte, lte } from "drizzle-orm";
+import type { z } from "zod";
 import type { Db } from "../db";
 import type { AppEvents } from "../events";
 import { diary, type CheckinAnswer, type DiaryEntry } from "../schema/checkins";
 import { ownerDay } from "../time/day";
-import { checkinRangeSchema, daySchema, submitCheckinSchema, type CheckinRange } from "../validation/checkins";
+import {
+  checkinRangeSchema,
+  daySchema,
+  submitCheckinSchema,
+  updateCheckinSchema,
+  type CheckinRange,
+} from "../validation/checkins";
 
 /** The check-ins' logic, and the only place that queries the diary table (ADR 0011). */
 
@@ -26,9 +33,17 @@ export class CheckinDuplicateError extends Error {
   }
 }
 
+/** No check-in exists for the day (CHK-006 AC2) or with the id (CHK-005 AC5). */
+export class CheckinNotFoundError extends Error {
+  constructor() {
+    super("check-in not found");
+    this.name = "CheckinNotFoundError";
+  }
+}
+
 /**
- * What a submit returns (CHK-005 AC2): the id, the day and whether this was a retry of an earlier
- * submission. Never the answers.
+ * What a submit and an update return (CHK-005 AC2): the id, the day and whether this was a retry of
+ * an earlier submission. Never the answers.
  */
 export interface CheckinAcknowledgement {
   id: number;
@@ -48,13 +63,13 @@ function fieldsOf(error: { issues: { path: PropertyKey[]; message: string }[] })
 }
 
 /** Checks the shape with zod and returns the parsed value, or throws the field errors. */
-function parseShape(input: unknown) {
-  const parsed = submitCheckinSchema.safeParse(input);
+function parseShape<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
+  const parsed = schema.safeParse(input);
   if (!parsed.success) throw new CheckinValidationError(fieldsOf(parsed.error));
   return parsed.data;
 }
 
-function acknowledge(row: DiaryEntry, duplicate: boolean): CheckinAcknowledgement {
+function acknowledge(row: Pick<DiaryEntry, "id" | "day">, duplicate: boolean): CheckinAcknowledgement {
   return { id: row.id, day: row.day, duplicate };
 }
 
@@ -89,7 +104,7 @@ export async function submitCheckin(
   input: unknown,
   now: Date = new Date(),
 ): Promise<CheckinAcknowledgement> {
-  const data = parseShape(input);
+  const data = parseShape(submitCheckinSchema, input);
   const today = ownerDay(now);
   if (data.day !== undefined && data.day > today) {
     throw new CheckinValidationError({ day: ["a check-in cannot be for a future day"] });
@@ -134,19 +149,34 @@ export async function submitCheckin(
   return acknowledge(row, false);
 }
 
+/**
+ * Replaces the whole answer list of an existing check-in, found by its id (CHK-005). Its day,
+ * external id and `submitted_at` stay as they were, and `checkin.submitted` is not emitted: it
+ * announces a new check-in, not a correction (CHK-004 AC4), so this takes no bus.
+ */
+export async function updateCheckin(db: Db, input: unknown): Promise<CheckinAcknowledgement> {
+  const { id, answers } = parseShape(updateCheckinSchema, input);
+  let row: Pick<DiaryEntry, "id" | "day"> | undefined;
+  try {
+    [row] = await db
+      .update(diary)
+      .set({ answers })
+      .where(eq(diary.id, id))
+      .returning({ id: diary.id, day: diary.day });
+  } catch {
+    // As in the submit: the driver's message carries the parameters, which are the answers.
+    throw new Error("check-in could not be stored");
+  }
+  if (!row) throw new CheckinNotFoundError();
+  return acknowledge(row, false);
+}
+
 /** The owner's read view of a check-in (CHK-006). The external id and timestamps stay private. */
 export interface CheckinView {
   id: number;
   day: string;
   answers: CheckinAnswer[];
   submittedAt: string;
-}
-
-/** No check-in exists for the day (CHK-006 AC2). */
-export class CheckinNotFoundError extends Error {
-  constructor() {
-    super("check-in not found");
-  }
 }
 
 const view = (row: DiaryEntry): CheckinView => ({
@@ -158,9 +188,7 @@ const view = (row: DiaryEntry): CheckinView => ({
 
 /** Parses the range, or throws `CheckinValidationError` (CHK-006 AC2). */
 export function parseCheckinRange(input: unknown): CheckinRange {
-  const parsed = checkinRangeSchema.safeParse(input);
-  if (!parsed.success) throw new CheckinValidationError(fieldsOf(parsed.error));
-  return parsed.data;
+  return parseShape(checkinRangeSchema, input);
 }
 
 /** The check-ins from `from` to `to`, both included, newest first (CHK-006 AC1). */

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Input validation for the check-ins, shared by the MCP tools (CHK-005). The limits are the
+ * Input validation for the check-ins, shared by the service and the MCP tools (CHK-005). The limits are the
  * owner's (CHK-002 AC5) and the defaults recorded in the check-ins spec: an external id of 1 to 200
  * characters, a question that is not blank, and an answer that may be empty.
  */
@@ -59,8 +59,19 @@ export const checkinRangeSchema = z
 
 export type CheckinRange = z.infer<typeof checkinRangeSchema>;
 
+/**
+ * A strict object whose refusal of an unknown key does not name the key, as zod's own message does.
+ * A malformed call can carry the owner's words there (`{ "<question>": "<answer>" }`), and the
+ * message goes back to the caller (CHK-002 AC4).
+ */
+const strictInput = <S extends z.ZodRawShape>(shape: S) =>
+  z.strictObject(shape, {
+    error: (issue) =>
+      issue.code === "unrecognized_keys" ? "has a field that is not accepted" : undefined,
+  });
+
 /** One question and its answer, both plain strings (CHK-002 AC5). Unknown keys are refused. */
-export const checkinAnswerSchema = z.strictObject({
+export const checkinAnswerSchema = strictInput({
   question: z
     .string()
     .max(CHECKIN_LIMITS.text)
@@ -68,13 +79,16 @@ export const checkinAnswerSchema = z.strictObject({
   answer: z.string().max(CHECKIN_LIMITS.text),
 });
 
+/** The whole list, with the same limits for a submit and an update (CHK-005 AC1). */
+const answersSchema = z.array(checkinAnswerSchema).min(1).max(CHECKIN_LIMITS.answers);
+
 /**
  * The submit input (CHK-002 AC1). Unknown keys are refused, so habit ticks cannot be sent with a
  * check-in (HAB-012 is retired). `day` is optional: without it the API works the day out (CHK-003).
  */
-export const submitCheckinSchema = z.strictObject({
+export const submitCheckinSchema = strictInput({
   externalId: z.string().trim().min(1).max(CHECKIN_LIMITS.externalId),
-  answers: z.array(checkinAnswerSchema).min(1).max(CHECKIN_LIMITS.answers),
+  answers: answersSchema,
   day: z
     .string()
     .regex(DAY_SHAPE, { message: "must be a day as YYYY-MM-DD" })
@@ -83,3 +97,12 @@ export const submitCheckinSchema = z.strictObject({
 });
 
 export type SubmitCheckinInput = z.input<typeof submitCheckinSchema>;
+
+/**
+ * The update input (CHK-005): the check-in's id and the whole new answer list. The day, the external
+ * id and `submitted_at` cannot be changed, so they are refused as unknown keys.
+ */
+export const updateCheckinSchema = strictInput({
+  id: z.number().int().positive(),
+  answers: answersSchema,
+});

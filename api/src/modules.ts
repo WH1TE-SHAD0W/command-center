@@ -3,6 +3,7 @@ import type { Hono } from "hono";
 import type { AppEnv, Bindings } from "./app";
 import type { AppEvents, Listener } from "./events";
 import { kitchenQueues } from "./jobs/kitchen";
+import { registerCheckinTools } from "./mcp/checkins";
 import { registerHabitTools } from "./mcp/habits";
 import { registerKitchenTools } from "./mcp/kitchen";
 import type { OAuthProps } from "./oauth";
@@ -50,7 +51,7 @@ export interface Module {
 
 /** The explicit module list. Add a module here, and remove it here. */
 export const modules: readonly Module[] = [
-  { name: "checkins", routes: checkinRoutes },
+  { name: "checkins", routes: checkinRoutes, mcp: registerCheckinTools },
   { name: "habits", routes: habitRoutes, mcp: registerHabitTools },
   { name: "kitchen", routes: kitchenRoutes, mcp: registerKitchenTools, queues: kitchenQueues },
 ];

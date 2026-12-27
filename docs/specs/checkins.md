@@ -79,7 +79,7 @@ sensitive data in the app.
   not dispatch again.
 
 ### CHK-005 Hermes submits and updates through MCP tools and never reads check-ins back
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #71
 - **Acceptance:**
   1. One tool submits a check-in and one MCP tool, `update_checkin`, updates an existing

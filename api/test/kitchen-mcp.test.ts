@@ -40,6 +40,8 @@ describe("#22 kitchen MCP tools", () => {
       "log_habit_event",
       "request_upload",
       "search_recipes",
+      "submit_checkin",
+      "update_checkin",
       "update_habit",
       "update_recipe",
     ]);

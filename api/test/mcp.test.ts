@@ -109,7 +109,8 @@ describe("PLT-007 #15 Serve the MCP server at /mcp with workers-oauth-provider",
       expect(res.status).toBe(200);
       const names = (await rpcResult<ToolList>(res)).result?.tools.map((tool) => tool.name).sort();
       expect(names).toEqual(["archive_habit", "attach_photo", "create_habit", "create_recipe", "get_recipe",
-"list_habits", "log_habit_event", "request_upload", "search_recipes", "update_habit", "update_recipe"]);
+"list_habits", "log_habit_event", "request_upload", "search_recipes", "submit_checkin", "update_checkin",
+"update_habit", "update_recipe"]);
     });
 
     it("lists a listed module's tools and not an unlisted module's", async () => {

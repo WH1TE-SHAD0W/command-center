@@ -71,6 +71,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 ### Nightly check-ins ([spec](docs/specs/checkins.md))
 - **CHK-002** Hermes submits a check-in in one call, and a second one for the same day is refused
 - **CHK-003** The API works out the check-in's day, and Hermes may backfill
+- **CHK-005** Hermes submits and updates check-ins through MCP tools, and never reads them back
 
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer
