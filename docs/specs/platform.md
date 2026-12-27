@@ -122,7 +122,7 @@ Nothing here belongs to a single module.
 
 ### PLT-013 Modules react to each other through typed synchronous events
 - **Status:** implemented
-- **Delivered by:** #58
+- **Delivered by:** #58, #205
 - **Acceptance:**
   1. `api/src/events/` defines each event as a typed name plus a zod payload schema. Dispatching
      an unknown event, or a payload of the wrong shape, fails to typecheck, and an invalid payload

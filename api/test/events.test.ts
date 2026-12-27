@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { Hono } from "hono";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import type { AppEnv } from "../src/app";
+import { createAppEvents } from "../src/event-bus";
 import { createEventBus, EventRefusedError, eventCatalog } from "../src/events";
 import type { ListeningModule } from "../src/events/bus";
-import { modules } from "../src/modules";
+import { modules, type Module } from "../src/modules";
 
 // A synthetic catalog: the real catalog holds no events yet (PLT-013 AC1 is about the mechanism).
 const catalog = {
@@ -55,9 +58,23 @@ describe("PLT-013 #58 typed synchronous events", () => {
     expect(seen).toEqual([1]);
   });
 
-  // Needs the production bus built from modules.ts; the bus takes its modules as an argument, so this
-  // cannot be shown here. Tracked in #205.
-  it.todo("PLT-013 AC2: a module not listed in modules.ts never runs (#205)");
+  it("PLT-013 AC2: a module not listed in modules.ts never runs when the production bus emits", async () => {
+    const handle = vi.fn();
+    const unlisted: Module = {
+      name: "synthetic-unlisted",
+      routes: new Hono<AppEnv>(),
+      listeners: [{ event: "checkin.submitted", handle }],
+    };
+    const payload = { checkin_id: 1, day: "2040-01-01", submitted_at: "2040-01-01T21:30:00.000Z" };
+
+    // No argument: the bus of modules.ts, exactly as createApp and createWorker build it.
+    await createAppEvents().emit("checkin.submitted", payload);
+    expect(handle).not.toHaveBeenCalled();
+
+    // Listing the module is the only thing that makes the same listener run.
+    await createAppEvents([...modules, unlisted]).emit("checkin.submitted", payload);
+    expect(handle).toHaveBeenCalledExactlyOnceWith(payload);
+  });
 
   it("PLT-013 AC2: with no listener registered, emitting still succeeds", async () => {
     const bus = createEventBus(catalog, [{ name: "empty" }]);

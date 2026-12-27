@@ -1,17 +1,21 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { Hono } from "hono";
 import type { AppEnv, Bindings } from "./app";
-import type { Listener } from "./events";
+import type { AppEvents, Listener } from "./events";
 import { kitchenQueues } from "./jobs/kitchen";
 import { registerHabitTools } from "./mcp/habits";
 import { registerKitchenTools } from "./mcp/kitchen";
 import type { OAuthProps } from "./oauth";
 import { checkinRoutes, habitRoutes, kitchenRoutes } from "./routes";
 
-/** What a module's MCP tools get for one request: the worker's bindings and the token's props. */
+/**
+ * What a module's MCP tools get for one request: the worker's bindings, the token's props and the
+ * app's event bus.
+ */
 export interface McpContext {
   env: Bindings;
   props: OAuthProps;
+  events: AppEvents;
 }
 
 /**

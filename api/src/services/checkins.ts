@@ -1,14 +1,11 @@
 import { and, desc, eq, gte, lte } from "drizzle-orm";
 import type { Db } from "../db";
-import { type EventBus, eventCatalog } from "../events";
+import type { AppEvents } from "../events";
 import { diary, type CheckinAnswer, type DiaryEntry } from "../schema/checkins";
 import { ownerDay } from "../time/day";
 import { checkinRangeSchema, daySchema, submitCheckinSchema, type CheckinRange } from "../validation/checkins";
 
 /** The check-ins' logic, and the only place that queries the diary table (ADR 0011). */
-
-/** The bus the submit emits on. The caller builds it from the catalog and the listed modules. */
-export type CheckinEvents = EventBus<typeof eventCatalog>;
 
 /** Invalid input, as messages per field path (`answers.0.question`). The input is never echoed. */
 export class CheckinValidationError extends Error {
@@ -88,7 +85,7 @@ function isUniqueViolation(error: unknown): boolean {
  */
 export async function submitCheckin(
   db: Db,
-  events: CheckinEvents,
+  events: AppEvents,
   input: unknown,
   now: Date = new Date(),
 ): Promise<CheckinAcknowledgement> {
