@@ -58,7 +58,8 @@ probe silent" alert, and the failed-job alert, which was dropped.
 - **History:** 2026-12-11: caching settled.
 
 ### WTC-005 Check kinds are pluggable, and only HTTPS is used now
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #105
 - **Acceptance:**
   1. `api/src/kinds/watchtower/` defines a check kind interface and a map of kinds. HTTPS, coming
      from UptimeRobot, is the only kind.
@@ -66,7 +67,8 @@ probe silent" alert, and the failed-job alert, which was dropped.
   3. An unknown kind key is refused.
 
 ### WTC-006 A target's status is up, down or no data, from its last check
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #105
 - **Acceptance:**
   1. The status is exactly `up`, `down` or `no_data` (one enum file in `api/src/enums/`), taken from the
      target's last check.

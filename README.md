@@ -72,6 +72,10 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **CHK-002** Hermes submits a check-in in one call, and a second one for the same day is refused
 - **CHK-003** The API works out the check-in's day, and Hermes may backfill
 
+### Watchtower ([spec](docs/specs/watchtower.md))
+- **WTC-005** Check kinds are pluggable, and only HTTPS is used now
+- **WTC-006** A target's status is up, down or no data, from its last check
+
 ### Theme ([spec](docs/specs/theme.md))
 - **THM-001** The interface renders through a swappable theme layer
 - **THM-002** Modules and the API return meaning, never display words or colours
