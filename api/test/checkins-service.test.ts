@@ -10,6 +10,7 @@ import {
   CheckinDuplicateError,
   CheckinValidationError,
   submitCheckin,
+  updateCheckin,
 } from "../src/services/checkins";
 import { CHECKIN_LIMITS } from "../src/validation/checkins";
 
@@ -276,5 +277,25 @@ describe("check-in submit: the event after a submission (PLT-013)", () => {
 
     expect(retry.duplicate).toBe(true);
     expect(seen).toHaveLength(1);
+  });
+});
+
+describe("check-in update: a failing database (CHK-005)", () => {
+  it("CHK-005 AC2: a failed update throws an error that does not carry the answers", async () => {
+    // A trigger makes the real driver fail, so its message has the shape production would see.
+    const ack = await submitCheckin(db, quietBus, input("update-fails", { day: "2040-03-01" }), new Date("2040-03-01T20:00:00Z"));
+    await env.DB.prepare(
+      "CREATE TRIGGER synthetic_refuse BEFORE UPDATE ON diary BEGIN SELECT RAISE(ABORT, 'synthetic refusal'); END",
+    ).run();
+    try {
+      const error = await updateCheckin(db, { id: ack.id, answers: [{ question: "Q?", answer: MARKER }] }).catch(
+        (e: unknown) => e as Error,
+      );
+      expect(error).toBeInstanceOf(Error);
+      expect(`${(error as Error).message} ${String((error as Error).cause)}`).not.toContain(MARKER);
+      expect((error as Error).message).toBe("check-in could not be stored");
+    } finally {
+      await env.DB.prepare("DROP TRIGGER synthetic_refuse").run();
+    }
   });
 });

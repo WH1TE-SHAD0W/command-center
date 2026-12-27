@@ -1,5 +1,6 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import type { Bindings } from "./app";
+import type { AppEvents } from "./events";
 import type { McpContext, Module } from "./modules";
 import type { OAuthProps } from "./oauth";
 
@@ -21,11 +22,11 @@ export function buildMcpServer(moduleList: readonly Module[], context: McpContex
 }
 
 /** The provider's `apiHandler`: `ctx.props` holds what `/authorize` stored with the grant. */
-export function mcpApiHandler(moduleList: readonly Module[]) {
+export function mcpApiHandler(moduleList: readonly Module[], events: AppEvents) {
   return {
     fetch(request: Request, env: Bindings, ctx: ExecutionContext): Promise<Response> {
       const props = (ctx as ExecutionContext & { props: OAuthProps }).props;
-      const handler = createMcpHandler(() => buildMcpServer(moduleList, { env, props }));
+      const handler = createMcpHandler(() => buildMcpServer(moduleList, { env, props, events }));
       return handler.fetch(request);
     },
   };

@@ -40,6 +40,8 @@ describe("#22 kitchen MCP tools", () => {
       "log_habit_event",
       "request_upload",
       "search_recipes",
+      "submit_checkin",
+      "update_checkin",
       "update_habit",
       "update_recipe",
     ]);
@@ -83,7 +85,7 @@ describe("#22 kitchen MCP tools", () => {
         throw new Error("D1_ERROR: no such table: kitchen_recipes: SQLITE_ERROR near Synthetic Secret");
       },
     };
-    registerKitchenTools(server as never, { env: { DB } as never, props: {} as never });
+    registerKitchenTools(server as never, { env: { DB } as never, props: {} as never, events: {} as never });
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
     const result = await handlers.get("create_recipe")!({ name: "Synthetic Secret", type: "main" });
