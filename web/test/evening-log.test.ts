@@ -238,7 +238,7 @@ describe("#73 Evening Log page", () => {
     const { html } = await eveningLog(nights(checkin()));
     expect(html).toContain('class="shell-brand"');
     expect(html).toMatch(new RegExp(`<h1[^>]*>${lexicon.nav.eveningLog}</h1>`));
-    expect(html).not.toContain('<span aria-hidden="true"></span>');
+    expect(html).not.toMatch(/<span aria-hidden="true"[^>]*><\/span>/);
   });
 
   it("THM-008 AC3: the navigation links the page and marks it current", async () => {
