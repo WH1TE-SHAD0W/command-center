@@ -119,7 +119,8 @@ nothing is ever deleted.
   is refused and points stay (context §5.2).
 
 ### HAB-007 A tick is an append-only event
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #118
 - **Acceptance:**
   1. A tick is one row in the `events` table, and each event belongs to one habit. Events are only
      added; nothing is edited or deleted (ADR 0009).

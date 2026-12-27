@@ -60,6 +60,7 @@ anything else is planned (see the [roadmap](docs/roadmap.md)).
 - **HAB-002** Schedule kinds are pluggable: every day, weekdays, N times in a rolling window
 - **HAB-003** A habit holds every field the owner gives it
 - **HAB-004** A habit feeds one or several character stats through an XP equation
+- **HAB-007** A tick is an append-only event, and a retry with the same external id is stored once
 - **HAB-014** The habits module has RESTful HTTP routes for the browser
 - **HAB-008** The day ends only at the 03:00 Europe/Dublin cutoff
 - **HAB-009** Today's list shows every active habit, with its tick state and due flag; nothing is ever missed

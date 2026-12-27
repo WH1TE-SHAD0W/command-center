@@ -66,6 +66,8 @@ export const events = sqliteTable("events", {
   habitId: integer("habit_id")
     .notNull()
     .references(() => habits.id),
+  /** The client's id for the event, when it sends one; a retry with the same id stores nothing (HAB-007 AC8). */
+  externalId: text("external_id").unique(),
   /** The full datetime the tick happened, backfills included (HAB-007 AC9). */
   occurredAt: integer("occurred_at", { mode: "timestamp_ms" }).notNull(),
   /** Signed: +1 for a tick, -1 for an untick (HAB-007 AC3). */

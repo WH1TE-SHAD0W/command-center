@@ -190,17 +190,45 @@ export async function archiveHabit(db: Db, id: number): Promise<Habit> {
 }
 
 /**
+ * The event already stored under this external id, if any. The same habit and value make it a retry;
+ * anything else is another event reusing the id, which is refused so no tick is lost unnoticed
+ * (HAB-007 AC8).
+ */
+async function findRetriedEvent(
+  db: Db,
+  externalId: string,
+  habitId: number,
+  value: number,
+): Promise<HabitEvent | undefined> {
+  const stored = await db.query.events.findFirst({ where: eq(events.externalId, externalId) });
+  if (stored && (stored.habitId !== habitId || stored.value !== value)) {
+    throw new HabitValidationError({ externalId: ["already used for another event"] });
+  }
+  return stored;
+}
+
+/**
  * Records a tick (`value` +1) or an untick (`value` -1) as a new append-only event (HAB-007 AC1,
  * AC3). The event keeps a snapshot of its points per stat, taken from the habit's XP equation now
  * (HAB-007 AC2, HAB-010), so later edits never change it. The time is the given datetime, or now
- * (HAB-008 AC1). A future day and an archived or unknown habit are refused (HAB-007 AC5, AC6).
+ * (HAB-008 AC1). A future day and an archived or unknown habit are refused (HAB-007 AC5, AC6). A
+ * retry with the same external id stores nothing and returns the original event, even when the habit
+ * was archived in between (HAB-007 AC8).
  */
-export async function logHabitEvent(db: Db, habitId: number, input: unknown): Promise<HabitEvent> {
+export async function logHabitEvent(
+  db: Db,
+  habitId: number,
+  input: unknown,
+  now: Date = new Date(),
+): Promise<HabitEvent> {
   const data = parseShape(logHabitEventSchema, input);
+  if (data.externalId !== undefined) {
+    const original = await findRetriedEvent(db, data.externalId, habitId, data.value);
+    if (original) return original;
+  }
   const habit = await getHabit(db, habitId);
   if (habit.archivedAt) throw new HabitArchivedError(habitId);
 
-  const now = new Date();
   const occurredAt = data.occurredAt ? new Date(data.occurredAt) : now;
   // The same future-day rule as the schema, checked again on the server (HAB-007 AC5).
   if (ownerDay(occurredAt) > ownerDay(now)) {
@@ -211,12 +239,19 @@ export async function logHabitEvent(db: Db, habitId: number, input: unknown): Pr
     .insert(events)
     .values({
       habitId,
+      externalId: data.externalId ?? null,
       occurredAt,
       value: data.value,
       amounts: pointsCalculation.amounts(habit.xpEquation, data.value),
     })
+    // A retry that raced this one already stored the event: the unique index keeps a single row.
+    .onConflictDoNothing({ target: events.externalId })
     .returning();
-  return created;
+  if (created) return created;
+  const raced =
+    data.externalId === undefined ? undefined : await findRetriedEvent(db, data.externalId, habitId, data.value);
+  if (!raced) throw new Error("habit event could not be stored");
+  return raced;
 }
 
 /** One active habit for one owner's day: its tick state and whether it is due (HAB-009 AC1). */

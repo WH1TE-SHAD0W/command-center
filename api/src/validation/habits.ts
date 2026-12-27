@@ -14,6 +14,7 @@ export const HABIT_LIMITS = {
   name: 80,
   description: 500,
   weight: 100,
+  externalId: 200,
 } as const;
 
 const text = (max: number) => z.string().trim().max(max);
@@ -75,12 +76,13 @@ export const updateHabitSchema = z.object({
 /**
  * Logging a tick or an untick (HAB-007 AC3, AC5, AC9). The value is +1 for a tick and -1 for an
  * untick. The time is a full datetime; when it is not given the event is taken as now. A future
- * day is refused here and again in the service.
+ * day is refused here and again in the service. The optional external id makes a retry safe (AC8).
  */
 export const logHabitEventSchema = z
   .object({
     value: z.union([z.literal(1), z.literal(-1)]),
     occurredAt: z.iso.datetime({ offset: true }).optional(),
+    externalId: text(HABIT_LIMITS.externalId).min(1).optional(),
   })
   // Strict: a note or any other key is refused, since a tick has no note (HAB-007 AC7).
   .strict()
