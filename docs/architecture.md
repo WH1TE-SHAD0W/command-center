@@ -12,7 +12,7 @@
 | D1 `command-center` | binding `DB` | All structured data, accessed through Drizzle; tables prefixed per module (ADR 0010) |
 | R2 bucket | binding `FILES` on the API worker | Recipe photos. **Private**; served at `/img/<key>` and resized with the Images binding (ADR 0008). Instagram media stays in the existing `img.lynxmedia.ie` bucket, owned by Hermes |
 | KV namespace | binding `OAUTH_KV` on the API worker | The app's one shared KV namespace: OAuth state for `workers-oauth-provider` (ADR 0007) and the Access JWKS cache (`access:jwks:<host>`). Any module may use it for cache-like state under its own key prefix. The API keeps no state in isolate memory: **KV is the memory, D1 is the data** |
-| Cron Trigger | on the API worker | External health checks every 5 min; daily pruning |
+| Cron Trigger | on the API worker | Every 5 minutes; runs the entries in `api/src/schedule.ts` (PLT-015) |
 | Cloudflare Access app | `app.culak.eu` | Owner login and service tokens for machine clients |
 | LAN probe | home lab | Checks `172.16.x.x` services and pushes results |
 | Hermes | home lab | Nous Research's Hermes Agent, used through Telegram. The phone input channel; calls the MCP server (ADRs 0006, 0007) |
@@ -165,12 +165,15 @@ Rules: `content-type: application/json` only; size-capped; `external_id` makes a
 
 ## Scheduled work (`scheduled()` in `worker.ts`)
 
-| Cron | Job |
-|---|---|
-| `*/5 * * * *` | HTTP(S) checks of public endpoints → `checks` rows |
-| `0 3 * * *` | Prune `checks` older than 30 days; mark a LAN target `stale` if no push for 15 min |
+The API worker has one cron trigger, `*/5 * * * *` (`triggers.crons` in `api/wrangler.jsonc`). Each
+firing runs every entry in `api/src/schedule.ts`, one after the other in list order (PLT-015). An
+entry is `{ module, name, run }`:
 
-Entries live in `api/src/schedule.ts`; the `scheduled()` handler dispatches them. Each entry calls
-a service function, the same as routes do. These examples predate the watchtower spec: the
-watchtower now starts with an UptimeRobot sync and stores no check data in D1 (WTC-003, WTC-004),
-and the handler itself is PLT-015 (#104). Nothing here is built yet.
+- `run(env)` only calls a module's service, the same as routes do. The architecture check fails if
+  `schedule.ts` imports a module's controllers, schema, MCP tools, listeners or validation.
+- An entry runs only while its `module` is listed in `modules.ts`.
+- An entry that throws is logged as `schedule.entry_failed` with the module, the entry and the
+  error's name, never its message, and the other entries still run.
+
+The list is empty today. The watchtower's UptimeRobot sync (WTC-003, #108) will be the first entry;
+it stores no check data in D1 (WTC-004), so there is nothing to prune yet.

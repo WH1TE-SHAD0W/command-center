@@ -28,6 +28,7 @@
     "producers": [{ "binding": "PHOTO_QUEUE", "queue": "command-center-photo-resize" }],
     "consumers": [{ "queue": "command-center-photo-resize", "max_retries": 3 }]
   },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "kv_namespaces": [
     {
       "binding": "OAUTH_KV",

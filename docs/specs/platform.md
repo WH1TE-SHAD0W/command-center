@@ -158,7 +158,8 @@ Nothing here belongs to a single module.
   2026-12-05 (third round): the owner confirmed the path; the Open is removed.
 
 ### PLT-015 Scheduled work runs from one `scheduled()` handler and the entries in `schedule.ts`
-- **Status:** accepted
+- **Status:** implemented
+- **Delivered by:** #104
 - **Acceptance:**
   1. The API worker exports a `scheduled()` handler that runs the cron entries listed in
      `api/src/schedule.ts` (ADR 0011). The watchtower's UptimeRobot sync (WTC-003) is the first
