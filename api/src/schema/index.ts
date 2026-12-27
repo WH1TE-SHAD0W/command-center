@@ -2,4 +2,5 @@
 // in their own file, src/schema/<module>.ts, with table names prefixed by the module (ADR 0010).
 export * from "./checkins";
 export * from "./habits";
+export * from "./ideas";
 export * from "./kitchen";

@@ -15,7 +15,7 @@ and maybe LinkedIn and newsletters) may feed events and enrich the people met (I
 ## Requirements
 
 ### IDA-001 An idea holds what the owner noted at a meetup
-- **Status:** accepted
+- **Status:** implemented
 - **Delivered by:** #78
 - **Acceptance:**
   1. An idea (table `ideas_ideas`) has an auto-increment integer id, an `external_id` (unique when present), a title, a note (the raw text), a
