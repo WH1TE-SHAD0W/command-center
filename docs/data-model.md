@@ -1,10 +1,10 @@
 # Data model (draft)
 
 > A sketch for the brainstorm. The real schema is whatever `api/src/schema/<module>.ts` (Drizzle)
-> says once written (ADR 0010). The `ideas`, `watchtower`, `jobs`, `checkins` and `habits` sketches
-> below predate Drizzle and those modules' specs. What each table must hold is now in
-> `docs/specs/` (IDA-001, WTC-001, JOB-002, CHK-001, HAB-003); where a sketch disagrees, the spec
-> wins.
+> says once written (ADR 0010). The `watchtower`, `jobs`, `checkins` and `habits` sketches below
+> predate Drizzle and those modules' specs. What each table must hold is now in `docs/specs/`
+> (WTC-001, JOB-002, CHK-001, HAB-003); where a sketch disagrees, the spec wins. The `ideas` table
+> is built and described as it is.
 
 Rules for every module:
 - Nothing is deleted; owner records are archived (ADR 0009).
@@ -42,14 +42,27 @@ The table layout is **not decided yet**.
 `kitchen_upload_tokens` (KIT-011): `token_hash` (SHA-256, primary key), `expires_at`, `used_at`,
 `r2_key`, `created_at`.
 
-## ideas (#3)
-```sql
-ideas  (id, external_id UNIQUE, captured_at, source /* meetup name */, tags TEXT /* JSON array */,
-        raw TEXT, status TEXT CHECK(status IN ('new','triaged','blueprint','dropped')),
-        blueprint TEXT /* markdown, nullable */)
-```
+## ideas (#77)
+One table, `ideas_ideas` (IDA-001, `api/src/schema/ideas.ts`). There is no category, tag, blueprint
+or meetup table.
+
+| Column | Type | Holds |
+|---|---|---|
+| `id` | integer, auto-increment primary key | |
+| `external_id` | text, unique, nullable | the client's id, so a retried capture is stored once; empty for ideas captured in the browser |
+| `title`, `note` | text | the note is the raw text, never logged |
+| `source` | text, nullable | the meetup or event, as free text |
+| `captured_at` | integer (ms) | when the idea was noted; it also serves as the meetup date |
+| `people` | text, JSON `[{ name, note }]`, default `[]` | the people met: third-party personal data, never logged |
+| `status` | text | `new`, `exploring`, `done` or `dropped` (`api/src/enums/idea-status.ts`); checked at the edge, not in SQL |
+| `status_changed_at` | integer (ms), nullable | the last status change; empty until the first one |
+| `embedding` | text, JSON, nullable | the idea's vector; empty until IDA-012 is built |
+| `archived_at` | integer (ms), nullable | set when archived; ideas are never deleted |
+| `created_at`, `updated_at` | integer (ms) | |
+
 This replaces `ideas_backlog.json` as the source of truth. Hermes may keep its folder as an inbox,
-but once a note is pushed, D1 owns it.
+but once a note is pushed, D1 owns it. The table exists, but nothing reads or writes it yet: the
+service, the MCP tools and the routes are IDA-002 to IDA-007.
 
 ## watchtower (#2)
 ```sql
