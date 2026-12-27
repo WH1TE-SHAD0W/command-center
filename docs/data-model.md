@@ -21,8 +21,10 @@ Agreed concepts (context.md §5.2):
 - A heatmap per stat.
 - The day ends at the check-in, or at 03:00 Europe/Dublin.
 
-The table layout is **not decided yet**. It waits for the module-system decisions, because kinds
-and schedules must be pluggable.
+The tables are `habits` (HAB-003) and `events` (HAB-007) in `api/src/schema/habits.ts`. `events` is
+append-only: `id`, `habit_id`, `external_id` (nullable, unique: the client's id, so a retry is stored
+once), `occurred_at`, `value`, `amounts` (the points snapshot) and `created_at`. The character's own
+tables are not decided yet.
 
 ## kitchen (#6)
 Agreed fields (context.md §5.1):

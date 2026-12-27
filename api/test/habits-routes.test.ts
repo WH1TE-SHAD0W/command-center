@@ -130,7 +130,7 @@ describe("HAB-014 the habits module has RESTful HTTP routes for the browser", ()
     const tick = { value: 1, occurredAt: "2025-03-20T12:00:00Z", externalId: "synthetic-route-retry" };
     const original = await (await call("POST", `${BASE}/${id}/events`, tick)).json();
     const retry = await call("POST", `${BASE}/${id}/events`, tick);
-    expect(retry.ok).toBe(true);
+    expect(retry.status).toBe(201);
     expect(await retry.json()).toEqual(original);
 
     const res = await call("GET", `${BASE}/${id}/events?from=2025-03-20&to=2025-03-20`);

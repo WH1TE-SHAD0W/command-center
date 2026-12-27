@@ -118,6 +118,12 @@ describe("habit MCP tools", () => {
     const args = { id: created.id, value: 1, externalId: "synthetic-mcp-retry" };
     const original = await ok("log_habit_event", args);
     expect(await ok("log_habit_event", args)).toEqual(original);
+
+    const other = await ok("create_habit", syntheticHabit("Synthetic reused id habit"));
+    expect(await tool("log_habit_event", { ...args, id: other.id })).toEqual({
+      failed: true,
+      text: 'Invalid input: {"externalId":["already used for another event"]}',
+    });
   });
 
   it("a tick may be backfilled to a past datetime", async () => {
